@@ -1,0 +1,84 @@
+diff --git a/cpp_native/scripts/build_ios.sh b/cpp_native/scripts/build_ios.sh
+index f1baa90..5245a5c 100755
+--- a/cpp_native/scripts/build_ios.sh
++++ b/cpp_native/scripts/build_ios.sh
+@@ -18,15 +18,36 @@ BUILD_DIR="${DERIVED_SOURCES_DIR:-${CPP_NATIVE_DIR}/build_ios}"
+ 
+ # 构建静态库（arm64 only for device, x86_64 for simulator）
+ ARCHS="${ARCHS_STANDARD:-arm64}"
++
++# 不在 Mac 上时（kxbuild），CMake 默认会找到系统的 c++（gcc）。
++# 改用 kxbuild 带的 clang；它不认 -arch，要用 -target 指定 iPhone。
++CMAKE_EXTRA=()
++JOBS="$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
++if [ "$(uname -s)" != "Darwin" ]; then
++    TC="${DT_TOOLCHAIN_DIR}/usr/bin"
++    IOS_TARGET="arm64-apple-ios${IPHONEOS_DEPLOYMENT_TARGET:-13.0}"
++    CMAKE_EXTRA=(
++        -DCMAKE_C_COMPILER="${TC}/clang"
++        -DCMAKE_CXX_COMPILER="${TC}/clang++"
++        -DCMAKE_C_COMPILER_TARGET="${IOS_TARGET}"
++        -DCMAKE_CXX_COMPILER_TARGET="${IOS_TARGET}"
++        -DCMAKE_OSX_SYSROOT="${SDKROOT}"
++        -DCMAKE_AR="${TC}/llvm-ar"
++        -DCMAKE_RANLIB="${TC}/llvm-ranlib"
++        -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
++    )
++fi
++
+ for ARCH in ${ARCHS}; do
+     cmake -S "${CPP_NATIVE_DIR}" -B "${BUILD_DIR}/${ARCH}" \
+         -DCMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}" \
+         -DNP_LIB_TYPE=STATIC \
+         -DCMAKE_OSX_ARCHITECTURES="${ARCH}" \
+         -DCMAKE_SYSTEM_NAME=iOS \
+-        -DCMAKE_OSX_DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-13.0}"
++        -DCMAKE_OSX_DEPLOYMENT_TARGET="${IPHONEOS_DEPLOYMENT_TARGET:-13.0}" \
++        "${CMAKE_EXTRA[@]}"
+ 
+-    cmake --build "${BUILD_DIR}/${ARCH}" -j$(sysctl -n hw.ncpu)
++    cmake --build "${BUILD_DIR}/${ARCH}" -j"${JOBS}"
+ done
+ 
+ # 如果多架构，用 lipo 合并；单架构则直接复制
+diff --git a/packages/desktop_multi_window/lib/desktop_multi_window.dart b/packages/desktop_multi_window/lib/desktop_multi_window.dart
+index 54f4709..5aafd42 100644
+--- a/packages/desktop_multi_window/lib/desktop_multi_window.dart
++++ b/packages/desktop_multi_window/lib/desktop_multi_window.dart
+@@ -207,8 +207,8 @@ class DesktopMultiWindow {
+       // while the flag is enabled, then keep window creation contained here.
+       binding.windowingOwner = flutter_windowing.createDefaultWindowingOwner();
+       nativeController = flutter_windowing.RegularWindowController(
+-        preferredSize: size,
+-        preferredConstraints: _constraintsFor(
++        size: size ?? const Size(800, 600),
++        constraints: _constraintsFor(
+           minimumSize: minimumSize,
+           maximumSize: maximumSize,
+         ),
+@@ -216,7 +216,6 @@ class DesktopMultiWindow {
+         // Flutter 3.44 throws for `decorated: false` on macOS and Windows.
+         // Create a normal host first, then let the vendored native host turn
+         // only this secondary window into a resizable frameless window.
+-        decorated: frameless ? true : decorated,
+         delegate: delegate,
+       );
+     } finally {
+@@ -343,7 +342,7 @@ class DesktopMultiWindow {
+           parent: parent._nativeController,
+           anchorRect: anchorRect,
+           positioner: _positionerFor(placement, gap),
+-          preferredConstraints: BoxConstraints.tight(size),
++          constraints: BoxConstraints.tight(size),
+           delegate: delegate,
+         ),
+       );
+@@ -418,7 +417,7 @@ class DesktopMultiWindow {
+           parent: parent._nativeController,
+           anchorRect: anchorRect,
+           positioner: _positionerFor(placement, gap),
+-          preferredConstraints: BoxConstraints.tight(size),
++          constraints: BoxConstraints.tight(size),
+           delegate: delegate,
+         ),
+       );

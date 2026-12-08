@@ -1,6 +1,6 @@
 # flutter-ios-without-mac
 
-没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxbuild](https://www.kxbuild.net) 把 24 个 Flutter 开源项目各自编译成 iOS App，装到 iPhone 上。一个项目一条命令：
+没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxbuild](https://www.kxbuild.net) 把 25 个 Flutter 开源项目各自编译成 iOS App，装到 iPhone 上。一个项目一条命令：
 
 ```bash
 ./build.sh flutter-tetris --install
@@ -19,13 +19,13 @@
 | [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) | 修复命令，克隆后 `go build -o kxbuildfix .`，把所在目录加进 `PATH` |
 | Flutter | 每个项目要的版本见下表：3.47.2、3.50.0、3.50.1 三种。怎么装都行，见「Flutter 版本」 |
 | git、bash | |
-| rustup | 只有带 Rust 的项目要：saber、Butterfly、localsend、AppFlowy、rustdesk |
+| rustup | 只有带 Rust 的项目要：saber、Butterfly、localsend、AppFlowy、rustdesk、NipaPlay-Reload |
 
-AppFlowy、rustdesk 还要别的，写在它们各自的 README 里。
+AppFlowy、rustdesk、NipaPlay-Reload 还要别的，写在它们各自的 README 里。
 
-编过这 24 个的环境：Ubuntu 24.04，kxbuild 1.0.2026120105 和 1.0.2026120116，iPhone X（iOS 16.7）。
+编过前 24 个的环境：Ubuntu 24.04，kxbuild 1.0.2026120105 和 1.0.2026120116，iPhone X（iOS 16.7）。NipaPlay-Reload 是后来加的，用的是 kxbuild 1.0.2026120810。
 
-脚本要求 kxbuild 1.0.2026120416 或更新的版本，旧的会直接报错退出：从这个版本起，`kxbuild doctor` 自己会把插件包接进工程、在 Flutter 3.50.x 上改好 Flutter 工具。编这 24 个时用的是之前的版本，要另外跑 `kxbuildfix flutter spm-link`、`spm-enable`，这两个命令现在已经废弃，脚本里也去掉了；各项目 README 里提到它们的地方是当时的记录。
+脚本要求 kxbuild 1.0.2026120416 或更新的版本，旧的会直接报错退出：从这个版本起，`kxbuild doctor` 自己会把插件包接进工程、在 Flutter 3.50.x 上改好 Flutter 工具。编前 24 个时用的是之前的版本，要另外跑 `kxbuildfix flutter spm-link`、`spm-enable`，这两个命令现在已经废弃，脚本里也去掉了；各项目 README 里提到它们的地方是当时的记录。
 
 ## 怎么用
 
@@ -69,7 +69,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 
 项目特有的步骤在 `apps/<项目>/prepare.sh` 里，分两段：`before_doctor`（第 2 步之前）和 `after_doctor`（第 4 步之后）。
 
-## 24 个项目
+## 25 个项目
 
 | 项目 | 是什么 | 上游 | Flutter | 特别的地方 |
 |---|---|---|---|---|
@@ -97,6 +97,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 | [E-commerce-Complete-Flutter-UI](apps/E-commerce-Complete-Flutter-UI/) | 电商界面 | [abuanwar072/E-commerce-Complete-Flutter-UI](https://github.com/abuanwar072/E-commerce-Complete-Flutter-UI) | 3.47.2 |  |
 | [AppFlowy](apps/AppFlowy/) | 笔记和知识库 | [AppFlowy-IO/AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) 的 `frontend/appflowy_flutter` | 3.47.2 | 有补丁；Rust 核心单独编；要 Flutter 3.27.4 生成代码；去掉 3 项能力 |
 | [rustdesk](apps/rustdesk/) | 远程桌面 | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) 的 `flutter` | 3.47.2 | 有补丁；vcpkg、Rust 库单独编；桥接代码要另外准备；去掉 2 项能力 |
+| [NipaPlay-Reload](apps/NipaPlay-Reload/) | 视频播放器 | [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | 3.47.2 | 带 Rust；有补丁：工程里用 CMake 编的 C++ 改用 kxbuild 的 clang |
 
 每个项目的报错原文、改了哪些文件、怎么改的在它自己的 README 里。
 
@@ -106,7 +107,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 
 脚本不管签名的细节：证书和描述文件由你按 kxbuild 的方式准备，`kxbuild build` 自己去找。
 
-编这 24 个时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上（`Provisioning profile "dev" doesn't include the App Groups capability`），见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`，把工程里声明的能力全去掉。24 个里有 6 个声明了能力：
+编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上（`Provisioning profile "dev" doesn't include the App Groups capability`），见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`，把工程里声明的能力全去掉。25 个里有 6 个声明了能力：
 
 | 项目 | 去掉的能力 | 受影响的功能 |
 |---|---|---|
@@ -117,7 +118,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 | flutter-wonderous-app | 推送、App Group（主 App 和小组件扩展） | 桌面小组件多半拿不到数据（没有实测） |
 | FlutterUnit | Apple 登录 | 用 Apple 账号登录多半不能用（没有实测） |
 
-这 24 个去掉之后都能打开、能操作。
+去掉之后都能打开、能操作。
 
 你的描述文件带着这些能力、想保留的话，把 `build.sh` 里 `remove_caps` 那一行去掉。
 
@@ -137,11 +138,10 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 | 项目 | 卡在哪 |
 |---|---|
 | [harmonoid/harmonoid](https://github.com/harmonoid/harmonoid) | 10 个 git 子模块里 9 个要登录才能拉，其中有编译必需的 `taglib`。公开的源码不全，和有没有 Mac 无关 |
-| [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | Rust、26 个原生插件、Dart 代码都编过了，卡在工程里一步用 CMake 编 C++：它直接用系统的 `c++`（`c++: error: unrecognized command-line option '-arch'`） |
 | [fluttercandies/wechat_flutter](https://github.com/fluttercandies/wechat_flutter) | 原生部分编过了，卡在 Dart 代码：项目 8 个月没更新，依赖一个接一个跟不上新 Flutter（`wechat_camera_picker-4.6.0/...: Error: Type 'VideoViewType' not found.`）。和有没有 Mac 无关 |
 | [Chevey339/kelivo](https://github.com/Chevey339/kelivo) | Flutter 部分编完了，卡在工程里另一步要用 meson 把 iSH 编成 iPhone 的库（`error: missing meson llvm; install with: brew install meson ninja llvm lld`） |
 
-NipaPlay 和 kelivo 卡在同一类问题上，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)。rustdesk 里给 clang 包一层、给 vcpkg 写工具链文件的做法应该也能用，没有回头去试。
+kelivo 卡住的这一类见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)。NipaPlay-Reload 原来也在这张表里，后来让它的 CMake 用 kxbuild 的 clang 就编过了；kelivo 没有回头再试。
 
 ## 加一个项目
 
