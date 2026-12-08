@@ -15,12 +15,14 @@
 | 目录 | 是什么 | 怎么编、要先装什么 |
 |---|---|---|
 | [flutter/](flutter/) | 25 个 Flutter 开源项目 | [flutter/README.md](flutter/README.md) |
+| [react-native/](react-native/) | 5 个 React Native / Expo 开源项目（其中 1 个能编过、打不开） | [react-native/README.md](react-native/README.md) |
 
 ## 怎么用
 
 ```bash
 ./build.sh --list                          # 列出所有项目
 ./build.sh flutter/flutter-tetris          # 技术栈/项目
+./build.sh react-native/MusicFree          # React Native 的也一样
 ./build.sh flutter-tetris --install        # 不写技术栈也行；--install 编完装到连着的 iPhone
 ```
 
