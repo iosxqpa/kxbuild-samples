@@ -74,7 +74,7 @@ Dart 和 Rust 之间的桥接代码（6 个文件：`src/bridge_generated.rs`、
 
 | 报错 | 原因 | 怎么改 |
 |---|---|---|
-| `failed to run custom build command for openssl-sys`，`Could not find openssl via pkg-config` | 要 OpenSSL 的开发文件，本机没装，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编) | 把 `libssl-dev` 的包下载下来解开（没有装进系统），用环境变量指过去。包里和架构有关的两个头文件在另一个目录，要拷到一起，不然报 `fatal error: openssl/opensslconf.h: No such file or directory`。只按 x86_64 的电脑写了 |
+| `failed to run custom build command for openssl-sys`，`Could not find openssl via pkg-config` | 要 OpenSSL 的开发文件，本机没装，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编) | 装上 `libssl-dev` 就行。这里没装进系统，是把它的包下载下来解开，用环境变量指过去。包里和架构有关的两个头文件在另一个目录，要拷到一起，不然报 `fatal error: openssl/opensslconf.h: No such file or directory`。只按 x86_64 的电脑写了 |
 | `failed to run custom build command for libsodium-sys`，`Os { code: 2, kind: NotFound }` | 它调 `xcode-select -p` 找 SDK，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编) | 放一个同名的小脚本，输出 kxbuild 的目录 |
 | `cpp/common/platform/linux/linux.cpp:10:10: fatal error: 'sys/prctl.h' file not found` | 硬件编解码库 hwcodec 给 iPhone 编时带上了 Linux 的源文件，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编) | 改成判断目标系统（`hwcodec-build-rs.patch`，改的是 `~/.cargo/git/checkouts` 里那一份）；改完要 `cargo clean -p hwcodec` 才生效 |
 
