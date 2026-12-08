@@ -1,0 +1,81 @@
+--- a/ReactNativeStaticServer.podspec
++++ b/ReactNativeStaticServer.podspec
+@@ -74,6 +74,32 @@
+         EXTRA_CONFIG_ARGS="-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+       fi
+ 
++      if [[ $(uname -s) == "Linux" && ${PLATFORM_FAMILY_NAME} == "iOS" ]]
++      then
++        # On Linux CMake has no Xcode generator: cross-compile with Ninja
++        # and a toolchain file built from this build's SDK and compiler.
++        KX_BIN="$(dirname "$(xcrun -find clang)")"
++        KX_TOOLCHAIN="${TARGET_TEMP_DIR}/kxbuild-ios.toolchain.cmake"
++        mkdir -p "${TARGET_TEMP_DIR}"
++        {
++          echo "set(CMAKE_SYSTEM_NAME iOS)"
++          echo "set(CMAKE_OSX_SYSROOT ${SDKROOT})"
++          echo "set(CMAKE_OSX_ARCHITECTURES arm64)"
++          echo "set(CMAKE_OSX_DEPLOYMENT_TARGET ${IPHONEOS_DEPLOYMENT_TARGET})"
++          echo "set(CMAKE_C_COMPILER ${KX_BIN}/clang)"
++          echo "set(CMAKE_C_COMPILER_TARGET arm64-apple-ios${IPHONEOS_DEPLOYMENT_TARGET})"
++          echo "set(CMAKE_AR ${KX_BIN}/llvm-ar)"
++          echo "set(CMAKE_RANLIB ${KX_BIN}/llvm-ranlib)"
++          echo "set(CMAKE_INSTALL_NAME_TOOL ${KX_BIN}/llvm-install-name-tool)"
++          echo 'set(CMAKE_MACOSX_BUNDLE OFF CACHE BOOL "")'
++          echo 'set(PCRE2_BUILD_PCRE2GREP OFF CACHE BOOL "")'
++          echo 'set(PCRE2_BUILD_TESTS OFF CACHE BOOL "")'
++        } > "${KX_TOOLCHAIN}"
++        EXTRA_CONFIG_ARGS="-DCMAKE_TOOLCHAIN_FILE=${KX_TOOLCHAIN} -DCMAKE_BUILD_TYPE=${LIGHTTPD_CONFIG} -GNinja"
++        BUILD_OUTPUT_FOLDER_LIGHTTPD=""
++        BUILD_OUTPUT_FOLDER_PCRE2=""
++      fi
++
+       cmake ${PODS_TARGET_SRCROOT} -B ${TARGET_TEMP_DIR} \
+         -DBUILD_STATIC=1 -DBUILD_LIBRARY=1 ${EXTRA_CONFIG_ARGS} #{$extraCMakeArgs}
+ 
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -79,12 +79,17 @@
+     -DCMAKE_OSX_ARCHITECTURES=${ESCAPED_ARCHS}
+     -DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}
+     -DCMAKE_IOS_INSTALL_COMBINED=${CMAKE_IOS_INSTALL_COMBINED}
+-    -GXcode
+   )
+-  # This allows to not sign compiled PCRE2 executables for iOS / macOS builds,
+-  # we don't really use them anyway, but we need them build for the install
+-  # command below to work.
+-  set(EXTRA_INSTALL_ARGS "--;CODE_SIGNING_ALLOWED=NO")
++  if(CMAKE_HOST_SYSTEM_NAME MATCHES "Linux")
++    # On Linux CMake has no Xcode generator: build PCRE2 with Ninja.
++    set(EXTRA_BUILD_ARGS ${EXTRA_BUILD_ARGS} -GNinja)
++  else()
++    set(EXTRA_BUILD_ARGS ${EXTRA_BUILD_ARGS} -GXcode)
++    # This allows to not sign compiled PCRE2 executables for iOS / macOS builds,
++    # we don't really use them anyway, but we need them build for the install
++    # command below to work.
++    set(EXTRA_INSTALL_ARGS "--;CODE_SIGNING_ALLOWED=NO")
++  endif()
+ endif()
+ 
+ if(CMAKE_SYSTEM_NAME MATCHES "Android|Windows")
+--- a/lighttpd1.4/src/CMakeLists.txt
++++ b/lighttpd1.4/src/CMakeLists.txt
+@@ -920,7 +920,7 @@
+ 	# a parent CMake config.
+ 	if(NOT CMAKE_HOST_SYSTEM_NAME MATCHES "Windows")
+ 	# custom compile lemon using native compiler
+-	if(CMAKE_SYSTEM_NAME MATCHES "iOS")
++	if(CMAKE_SYSTEM_NAME MATCHES "iOS" AND NOT CMAKE_HOST_SYSTEM_NAME MATCHES "Linux")
+ 		execute_process(
+ 			COMMAND xcrun --sdk macosx --show-sdk-path
+ 			OUTPUT_VARIABLE MACOSX_SDK_PATH
+@@ -932,6 +932,9 @@
+ 			-I ${MACOSX_SDK_PATH}/usr/include
+ 			-L ${MACOSX_SDK_PATH}/usr/lib
+ 		)
++	elseif(CMAKE_SYSTEM_NAME MATCHES "iOS" AND CMAKE_HOST_SYSTEM_NAME MATCHES "Linux")
++		# On Linux, link the host tool lemon with GNU ld
++		set(LEMON_BUILD_FLAGS -fuse-ld=bfd)
+ 	endif()
+ 	add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/lemon
+ 		COMMAND cc

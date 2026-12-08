@@ -1,0 +1,17 @@
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -2,6 +2,13 @@
+   "name": "jkvideo",
+   "version": "1.0.19",
+   "main": "expo-router/entry",
++  "expo": {
++    "autolinking": {
++      "ios": {
++        "exclude": ["expo-av"]
++      }
++    }
++  },
+   "scripts": {
+     "start": "expo start",
+     "android": "expo run:android",
