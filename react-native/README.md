@@ -69,6 +69,7 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 
 项目特有的步骤在 `react-native/<项目>/prepare.sh` 里，分三段：`before_doctor`（第 3 步之后、doctor 之前）、`after_doctor`（doctor 之后）、`after_pod`（`pod install` 之后）。
 
+<!-- projects:list-react-native -->
 ## 5 个项目
 
 | 项目 | 是什么 | 上游 | React Native | Expo | Node | 特别的地方 |
@@ -77,9 +78,10 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 | [MusicFree](MusicFree/) | 插件化音乐播放器 | [maotoumao/MusicFree](https://github.com/maotoumao/MusicFree) | 0.88.1 | 58.1.0 | 22.22.1 | 子模块里还有子模块 |
 | [ReadAny](ReadAny/) | 电子书阅读器 | [codedogQBY/ReadAny](https://github.com/codedogQBY/ReadAny) 的 `packages/app-expo` | 0.81.5 | 54.0.33 | 22.23.2 | pnpm monorepo；改一个依赖；自己做 onnxruntime 的 Pod |
 | [JKVideo](JKVideo/) | B 站第三方客户端 | [tiajinsha/JKVideo](https://github.com/tiajinsha/JKVideo) | 0.83.2 | 55.0.5 | 20.20.2 | 有补丁；改两个依赖；关掉 Sentry 上传 |
-| [lx-music-mobile](lx-music-mobile/) | 洛雪音乐 | [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | 0.73.11 | | 18.20.8 | **能编过，打不开** |
+| [lx-music-mobile](lx-music-mobile/) | 洛雪音乐 | [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | 0.73.11 |  | 18.20.8 | **能编过，打不开** |
+<!-- /projects:list-react-native -->
 
-前 4 个都编成、装上、能打开、点几下不闪退。lx-music-mobile 能编过、能装上，一打开就报错：它依赖的两个包只有 Android 的原生代码，见 [它的 README](lx-music-mobile/README.md)。
+前 <!-- projects:count-react-native-runs -->4<!-- /projects:count-react-native-runs --> 个都编成、装上、能打开、点几下不闪退。lx-music-mobile 能编过、能装上，一打开就报错：它依赖的两个包只有 Android 的原生代码，见 [它的 README](lx-music-mobile/README.md)。
 
 每个项目的报错原文、改了哪些文件、怎么改的在它自己的 README 里。
 

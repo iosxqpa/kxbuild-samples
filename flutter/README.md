@@ -1,6 +1,6 @@
 # Flutter
 
-没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxbuild](https://www.kxbuild.net) 把 25 个 Flutter 开源项目各自编译成 iOS App，装到 iPhone 上。在仓库根目录一个项目一条命令：
+没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxbuild](https://www.kxbuild.net) 把 <!-- projects:count-flutter -->25<!-- /projects:count-flutter --> 个 Flutter 开源项目各自编译成 iOS App，装到 iPhone 上。在仓库根目录一个项目一条命令：
 
 ```bash
 ./build.sh flutter-tetris --install
@@ -69,6 +69,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 
 项目特有的步骤在 `flutter/<项目>/prepare.sh` 里，分两段：`before_doctor`（第 2 步之前）和 `after_doctor`（第 4 步之后）。
 
+<!-- projects:list-flutter -->
 ## 25 个项目
 
 | 项目 | 是什么 | 上游 | Flutter | 特别的地方 |
@@ -98,6 +99,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 | [AppFlowy](AppFlowy/) | 笔记和知识库 | [AppFlowy-IO/AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) 的 `frontend/appflowy_flutter` | 3.47.2 | 有补丁；Rust 核心单独编；要 Flutter 3.27.4 生成代码；去掉 3 项能力 |
 | [rustdesk](rustdesk/) | 远程桌面 | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) 的 `flutter` | 3.47.2 | 有补丁；vcpkg、Rust 库单独编；桥接代码要另外准备；去掉 2 项能力 |
 | [NipaPlay-Reload](NipaPlay-Reload/) | 视频播放器 | [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | 3.47.2 | 带 Rust；有补丁：工程里用 CMake 编的 C++ 改用 kxbuild 的 clang |
+<!-- /projects:list-flutter -->
 
 每个项目的报错原文、改了哪些文件、怎么改的在它自己的 README 里。
 
@@ -107,7 +109,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 
 脚本不管签名的细节：证书和描述文件由你按 kxbuild 的方式准备，`kxbuild build` 自己去找。
 
-编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上（`Provisioning profile "dev" doesn't include the App Groups capability`），见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`，把工程里声明的能力全去掉。25 个里有 6 个声明了能力：
+编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上（`Provisioning profile "dev" doesn't include the App Groups capability`），见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`，把工程里声明的能力全去掉。<!-- projects:count-flutter -->25<!-- /projects:count-flutter --> 个里有 6 个声明了能力：
 
 | 项目 | 去掉的能力 | 受影响的功能 |
 |---|---|---|
