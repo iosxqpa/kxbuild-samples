@@ -14,6 +14,7 @@ before_doctor() {
 
   # 依赖装在仓库根目录的 node_modules（pnpm workspace，node-linker=hoisted）。
   # 在 packages/app-expo/node_modules 里建三个链接指向根目录的同名包，doctor 才会生成 ios/。
+  # kxbuild-workaround: expo-monorepo-hoisted-node-modules
   local p
   mkdir -p "$APP_DIR/node_modules"
   for p in react-native expo react-native-screens; do

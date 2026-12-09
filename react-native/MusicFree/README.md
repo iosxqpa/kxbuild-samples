@@ -30,5 +30,11 @@
 - 递归取子模块 `cpp/taglib-engine/third_party/taglib`。
 - `npm ci`。
 - `prepare.sh`，doctor 之后：在 `ios/.xcode.env.local`（doctor 写的本机设置，不进 git）里设 `HERMES_CLI_PATH`，指向 `node_modules/hermes-compiler/hermesc/linux64-bin/hermesc`。打包 JS 时用它把 JS 编成 Hermes 字节码，这样才编得过。
+
+  <!-- kxbuild-workaround: hermesc-custom-bundle-script -->
+  > **等 kxbuild 修复**：工程的打包脚本经过自己的 `ios/bundle-with-expo.sh` 再调 `react-native-xcode.sh` 时，用的还是 macOS 版的 hermesc，报 `hermesc/osx-bin/hermesc: 无法执行二进制文件：可执行文件格式错误`。修好后这一步会去掉。
 - `pod install`（第一次约 7 分钟）。
 - 编译时加 `-D CLANG_WARN_DOCUMENTATION_COMMENTS=NO`，关掉文档注释的检查，这样 `expo-modules-core` 才编得过（`lib/common.sh` 对每个项目都加）。
+
+  <!-- kxbuild-workaround: wdocumentation-clang-crash -->
+  > **等 kxbuild 修复**：编 `expo-modules-core` 时 clang 崩溃，报 `clang frontend command failed with exit code 139`。修好后这一步会去掉。

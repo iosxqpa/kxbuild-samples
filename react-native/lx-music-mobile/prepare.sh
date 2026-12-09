@@ -4,6 +4,7 @@
 after_pod() {
   # pod install 时生成的 glog 配置里写了有 <syscall.h>，iPhone 的 SDK 里没有这个头文件，
   # 去掉这一项才编得过。重新 pod install 会再生成，所以每次都检查。
+  # kxbuild-workaround: xcrun-cc-ignores-arch
   local h="$APP_DIR/ios/Pods/glog/src/config.h"
   [ -f "$h" ] || die "找不到 $h"
   if grep -q '^#define HAVE_SYSCALL_H 1' "$h"; then
@@ -15,6 +16,7 @@ after_pod() {
 
   # glog 的 module map 改成把头文件当普通头文件（textual header），这样 RCT-Folly 才编得过。
   # 这个文件也是 pod install 生成的。
+  # kxbuild-workaround: cxx-module-map-file
   local mm="$APP_DIR/ios/Pods/Target Support Files/glog/glog.modulemap"
   [ -f "$mm" ] || die "找不到 $mm"
   if grep -q 'textual header' "$mm"; then
@@ -26,6 +28,7 @@ after_pod() {
 
   # Yoga 用 -Werror 编，编译时多出来的一个没用上的参数会被当成错误。只给 Yoga 把这一类警告留作警告，
   # 这样 Yoga 才编得过。改的是 pod install 生成的 xcconfig。
+  # kxbuild-workaround: cxx-module-map-file
   local xc
   for xc in "$APP_DIR/ios/Pods/Target Support Files/Yoga/Yoga".{debug,release}.xcconfig; do
     [ -f "$xc" ] || die "找不到 $xc"

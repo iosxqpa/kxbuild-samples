@@ -200,6 +200,7 @@ remove_caps() {
 # kxbuild build，输出写到工程目录里的下一个 buildN.log。
 # 关掉文档注释的检查（-Wdocumentation，只是警告）：MusicFree 的 expo-modules-core 要这样才编得过，
 # 对别的项目没有影响，所以每个项目都加。
+# kxbuild-workaround: wdocumentation-clang-crash
 BUILD_SETTINGS=(-D CLANG_WARN_DOCUMENTATION_COMMENTS=NO)
 build_app() {
   local log ws rc=0

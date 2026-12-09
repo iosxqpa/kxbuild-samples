@@ -33,7 +33,13 @@
   - `ReactNativeStaticServer.podspec`：编译时按这次编译的 `SDKROOT`、部署版本和 `xcrun -find clang` 写一份 CMake 工具链文件，用 Ninja 编。
   - `CMakeLists.txt`：PCRE2 的子构建也用 Ninja。
   - `lighttpd1.4/src/CMakeLists.txt`：编 lemon（编译过程中在本机运行的代码生成工具）时不去找 macOS 的 SDK，用 `-fuse-ld=bfd` 链接，这样才编得过。
+
+    <!-- kxbuild-workaround: script-phase-ld-macho -->
+    > **等 kxbuild 修复**：只是 `-fuse-ld=bfd` 这一处：不加的话编 lemon 报 `ld64.lld: error: unknown argument '-plugin'`（本机的 `cc` 调到了 PATH 上 kxbuild 工具链里的 `ld`）。修好后这一步会去掉。
 - `patches/react-native-screens.patch`：`ios/RNSScreenStackHeaderConfig.mm` 里两个 `static constexpr auto DEFAULT_TITLE_..._FONT_SIZE = @17/@34` 改成 `static NSNumber *const`，这里的版本是 4.16.0，这样才编得过（新版的 react-native-screens 自己也改成了 `NSNumber` 常量）。
+
+  <!-- kxbuild-workaround: rnscreens-constexpr-patch-dropped -->
+  > **等 kxbuild 修复**：不改的话报 `error: constexpr variable 'DEFAULT_TITLE_FONT_SIZE' must be initialized by a constant expression`。kxbuild 的 doctor 以前会做这个修改，新版不做了。修好后这一步会去掉。
 - 仓库里提交的文件一个没改。
 
 ## onnxruntime-c 从哪来
@@ -54,6 +60,9 @@
 - `prepare.sh`，doctor 之前：
   - `node scripts/build-reader.js` 生成阅读器页面（上游的 `preprebuild` 也先跑它；生成的和仓库里提交的一样）。
   - 在 `packages/app-expo/node_modules` 里建 `react-native`、`expo`、`react-native-screens` 三个链接，指向仓库根目录 `node_modules` 里的同名包，doctor 才会生成 `ios/`。
+
+    <!-- kxbuild-workaround: expo-monorepo-hoisted-node-modules -->
+    > **等 kxbuild 修复**：依赖装在 monorepo 根目录时，doctor 只在 `packages/app-expo/node_modules` 里找 `expo`、`react-native`，找不到就认不出是 Expo 工程，不 prebuild，也不报错。修好后这一步会去掉。
 - `prepare.sh`，doctor 之后：做 `onnxruntime-c` 的 Pod，`ios/Podfile` 里加那一行。
 - `pod install`。
 

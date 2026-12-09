@@ -1,3 +1,4 @@
+kxbuild-workaround: script-phase-ld-macho（只有 lighttpd1.4/src/CMakeLists.txt 里 lemon 的 -fuse-ld=bfd 那一处）
 --- a/ReactNativeStaticServer.podspec
 +++ b/ReactNativeStaticServer.podspec
 @@ -74,6 +74,32 @@

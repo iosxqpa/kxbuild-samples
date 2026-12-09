@@ -1,3 +1,4 @@
+kxbuild-workaround: rnscreens-constexpr-patch-dropped
 --- a/ios/RNSScreenStackHeaderConfig.mm
 +++ b/ios/RNSScreenStackHeaderConfig.mm
 @@ -38,8 +38,8 @@

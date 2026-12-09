@@ -29,8 +29,14 @@
 - `NO_FLIPPER=1 pod install`。
 - `prepare.sh`，`pod install` 之后，改三处 `pod install` 生成的文件（每次 `pod install` 之后都要改），这样才编得过：
   - `ios/Pods/glog/src/config.h` 里的 `#define HAVE_SYSCALL_H 1` 改成 `/* #undef HAVE_SYSCALL_H */`（iPhone 的 SDK 里没有 `<syscall.h>`）。
+
+    <!-- kxbuild-workaround: xcrun-cc-ignores-arch -->
+    > **等 kxbuild 修复**：不改的话报 `ios/Pods/glog/src/raw_logging.cc:54:10: error: 'syscall.h' file not found`：`pod install` 时 glog 的配置脚本用 `xcrun` 给的 `cc` 检查头文件，它带着 `-arch arm64 -isysroot <iOS SDK>` 测到的还是本机 Linux 的头文件。修好后这一步会去掉。
   - `ios/Pods/Target Support Files/glog/glog.modulemap` 改成把头文件当普通头文件：`module glog { textual header "glog-umbrella.h" export * }`。
   - Yoga 的两个 xcconfig 加 `OTHER_CFLAGS = $(inherited) -Wno-error=unused-command-line-argument`（Yoga 用 `-Werror` 编）。
+
+    <!-- kxbuild-workaround: cxx-module-map-file -->
+    > **等 kxbuild 修复**：上面两项（glog 的 module map、Yoga）：不改的话 RCT-Folly 报 `import of module 'glog.glog.log_severity' appears within namespace 'google'`，Yoga 报 `argument unused during compilation: '-fmodules-cache-path=...'`。原因是编 C++ 文件时也带上了依赖的 `-fmodule-map-file` 和 `-fmodules-cache-path`。修好后这一步会去掉。
 
 ## 为什么打不开
 
