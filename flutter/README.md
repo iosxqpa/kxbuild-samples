@@ -70,6 +70,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 项目特有的步骤在 `flutter/<项目>/prepare.sh` 里，分两段：`before_doctor`（第 2 步之前）和 `after_doctor`（第 4 步之后）。
 
 <!-- projects:list-flutter -->
+
 ## 25 个项目
 
 | 项目 | 是什么 | 上游 | Flutter | 特别的地方 |
@@ -99,6 +100,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 | [AppFlowy](AppFlowy/) | 笔记和知识库 | [AppFlowy-IO/AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) 的 `frontend/appflowy_flutter` | 3.47.2 | 有补丁；Rust 核心单独编；要 Flutter 3.27.4 生成代码；去掉 3 项能力 |
 | [rustdesk](rustdesk/) | 远程桌面 | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) 的 `flutter` | 3.47.2 | 有补丁；vcpkg、Rust 库单独编；桥接代码要另外准备；去掉 2 项能力 |
 | [NipaPlay-Reload](NipaPlay-Reload/) | 视频播放器 | [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | 3.47.2 | 带 Rust；有补丁：工程里用 CMake 编的 C++ 改用 kxbuild 的 clang |
+
 <!-- /projects:list-flutter -->
 
 每个项目的报错原文、改了哪些文件、怎么改的在它自己的 README 里。
