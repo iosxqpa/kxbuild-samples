@@ -174,6 +174,12 @@ apply_patch() {
     echo "补丁已经打过：$patch"
     return 0
   fi
+  # 没有记号，但克隆里的改动就是这个补丁（手动打的，或者以前的脚本打的）：补上记号
+  if git -C "$SRC_DIR" apply -R --check "$patch" 2>/dev/null; then
+    echo "$sum" > "$mark"
+    echo "补丁已经打过：$patch"
+    return 0
+  fi
   [ ! -f "$mark" ] || die "补丁变了，而 $SRC_DIR 里打的是旧的。用 --new 克隆到新目录，或者 --fresh 删掉重新克隆。"
   git -C "$SRC_DIR" apply --check "$patch" || die "补丁打不上：$patch"
   git -C "$SRC_DIR" apply "$patch"
