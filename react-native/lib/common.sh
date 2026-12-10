@@ -44,7 +44,8 @@ check_node() {
 
 # 装 JS 依赖，按锁文件装，不升级。锁文件没变、node_modules 还在就跳过。
 install_deps() {
-  local dir="$SRC_DIR/${INSTALL_DIR:-$SUBDIR}" lock mark sum log
+  local sub="${INSTALL_DIR:-$SUBDIR}" dir lock mark sum log
+  dir="$SRC_DIR${sub:+/$sub}"
   local -a cmd
   case "$PKG_MANAGER" in
     npm)  lock=package-lock.json; cmd=(npm ci) ;;

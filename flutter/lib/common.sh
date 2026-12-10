@@ -116,7 +116,7 @@ build_app() {
   log=$(next_log build)
   ws=ios/Runner.xcworkspace
   [ -d "$APP_DIR/$ws" ] || ws=ios/Runner.xcodeproj
-  say "kxbuild build $ws -c Release $*（输出在 $log）"
+  say "kxbuild build $ws -c Release${*:+ $*}（输出在 $log）"
   SECONDS=0
   (cd "$APP_DIR" && run kxbuild build "$ws" -c Release "$@" >> "$log" 2>&1) || rc=$?
   if [ $rc -ne 0 ]; then
