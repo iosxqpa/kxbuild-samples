@@ -13,6 +13,7 @@
 #   --dir <目录>   用 WORK_DIR 下的这个目录
 # --skips          列出这个项目绕开了哪些 kxbuild 问题，在现在的克隆里能不能跳过
 # --skip [问题]    不做绕开这个 kxbuild 问题的那一步（看 kxbuild 修没修好），可以写几次；不写问题就跳过所有能跳过的
+# --extra <名字>   打上这个项目的额外补丁（extras/<名字>.patch，给上游加的小功能），可以写几次；--extras 全打；不写就是原版
 #
 # 环境变量（也可以写在仓库根目录的 local.env 里）：
 #   WORK_DIR         上游克隆到哪里，默认是仓库根目录下的 work/
@@ -27,7 +28,7 @@ REPO_ROOT="$(dirname "$ROOT")"
 # shellcheck source=lib/common.sh
 source "$ROOT/lib/common.sh"
 
-usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; }
 
 list_apps() {
   local d
@@ -74,6 +75,7 @@ need_cmd git "请先安装 git。"
 refresh_clone
 fetch_source
 apply_patch
+apply_extras
 [ "$STOP_AFTER" = patch ] && exit 0
 
 check_tools

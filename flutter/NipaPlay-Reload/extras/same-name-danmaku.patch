@@ -1,0 +1,46 @@
+# 用「输入链接」播放时，链接旁边有同名的 .json 弹幕（a.mp4 → a.json）就一起加载
+diff --git a/lib/themes/nipaplay/widgets/video_upload_ui.dart b/lib/themes/nipaplay/widgets/video_upload_ui.dart
+index 1384d42..3b90dc0 100644
+--- a/lib/themes/nipaplay/widgets/video_upload_ui.dart
++++ b/lib/themes/nipaplay/widgets/video_upload_ui.dart
+@@ -1,4 +1,6 @@
+ import 'dart:async';
++import 'dart:convert';
++import 'package:http/http.dart' as http;
+ import 'package:nipaplay/plugins/url_resolver.dart';
+ import 'package:nipaplay/services/plugin_playback_service.dart';
+ import 'package:flutter/cupertino.dart' as cupertino;
+@@ -163,6 +165,25 @@ class _VideoUploadUIState extends State<VideoUploadUI>
+     );
+   }
+ 
++  // 链接旁边有同名的 .json 弹幕就一起加载：a.mp4 → a.json
++  Future<void> _loadSameNameDanmaku(
++      VideoPlayerState videoState, String videoUrl) async {
++    final danmakuUrl =
++        videoUrl.replaceFirst(RegExp(r'\.\w+(?=$|[?#])'), '.json');
++    if (danmakuUrl == videoUrl) return;
++    try {
++      final response = await http.get(Uri.parse(danmakuUrl));
++      if (response.statusCode != 200) return;
++      final data =
++          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
++      final count = (data['comments'] as List).length;
++      await videoState.loadDanmakuFromLocal(data, trackName: '同名弹幕');
++      if (mounted) BlurSnackBar.show(context, '加载了同名弹幕 $count 条');
++    } catch (e) {
++      debugPrint('同名弹幕没加载上：$e');
++    }
++  }
++
+   Future<bool> _handlePlayFromUrl(BuildContext dialogContext) async {
+     final inputRoute = ModalRoute.of(dialogContext);
+     bool cancelled() =>
+@@ -210,6 +231,7 @@ class _VideoUploadUIState extends State<VideoUploadUI>
+         historyItem: playableItem.historyItem,
+         manualMatchHandled: resolved != null,
+       );
++      await _loadSameNameDanmaku(videoState, rawInput);
+       return true;
+     } on PluginResolutionCancelled {
+       return false;

@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
       for s in $(stacks); do printf '\n[%s]\n' "$s"; "$ROOT/$s/build.sh" --list; done
       exit 0 ;;
     -h|--help) usage; exit 0 ;;
-    --dir|--skip) [ $# -ge 2 ] || die "$1 后面要跟一个值"; rest+=("$1" "$2"); shift ;;   # 带一个值的参数
+    --dir|--skip|--extra) [ $# -ge 2 ] || die "$1 后面要跟一个值"; rest+=("$1" "$2"); shift ;;   # 带一个值的参数
     -*) rest+=("$1") ;;
     *) [ -z "$app" ] || die "一次只编一个项目"; app="$1" ;;
   esac

@@ -74,6 +74,17 @@
 
 报错的原因写在博客 [iosxqpa.github.io](https://iosxqpa.github.io/) 的文章里，各项目的 README 只写报错原文和改法，原因链过去。
 
+### 额外补丁
+
+有的项目带着几个额外补丁，放在项目目录的 `extras/` 里，是在上游之外加的小功能。比如 NipaPlay-Reload 的 `same-name-danmaku`：用「输入链接」播放视频时，链接旁边有同名的 `.json` 弹幕就一起加载。默认不打，编出来就是上游原版。要的时候加上：
+
+```bash
+./build.sh NipaPlay-Reload --extra same-name-danmaku   # 打上这一个，可以写几次
+./build.sh NipaPlay-Reload --extras                    # 这个项目的额外补丁全打上
+```
+
+同一份克隆下次不加这个选项，打过的会自动退回去；补丁改过了，也会先退掉旧的再打新的。
+
 ## 许可证
 
 本仓库自己写的脚本和文档用 MIT 许可证（`LICENSE`）。各项目目录里的补丁和从上游带来的文件是上游代码的改动，各自沿用上游项目的许可证。

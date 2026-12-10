@@ -23,7 +23,7 @@ check_kxbuild_version() {
 # 各技术栈 build.sh 共用的参数。设好 APP STOP_AFTER BUILD_ARGS SOURCE_MODE SOURCE_DIR SKIP SKIP_ALL LIST_SKIPS。
 # 要先定义 usage、list_apps 两个函数。
 parse_args() {
-  APP="" STOP_AFTER="" BUILD_ARGS=() SOURCE_MODE="" SOURCE_DIR="" SKIP=() SKIP_ALL="" LIST_SKIPS=""
+  APP="" STOP_AFTER="" BUILD_ARGS=() SOURCE_MODE="" SOURCE_DIR="" SKIP=() SKIP_ALL="" LIST_SKIPS="" EXTRA=() EXTRA_ALL=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --list) list_apps; exit 0 ;;
@@ -46,6 +46,11 @@ parse_args() {
         [ -z "$SOURCE_MODE" ] || die "--fresh、--new、--dir 只能用一个"
         SOURCE_MODE=dir SOURCE_DIR=${1#--dir=} ;;
       --skip=*) SKIP+=("${1#--skip=}") ;;
+      --extras) EXTRA_ALL=1 ;;
+      --extra)
+        [ $# -ge 2 ] || die "$1 后面要跟额外补丁的名字"
+        set -- "$1=$2" "${@:3}"; continue ;;
+      --extra=*) EXTRA+=("${1#--extra=}") ;;
       -*) die "不认识的参数：$1" ;;
       *) [ -z "$APP" ] || die "一次只编一个项目"; APP="$1" ;;
     esac
@@ -185,6 +190,46 @@ apply_patch() {
   git -C "$SRC_DIR" apply "$patch"
   echo "$sum" > "$mark"
   echo "补丁打上了：$patch"
+}
+
+# 额外补丁：<项目>/extras/<名字>.patch，给上游加的小功能（比如视频里演示改代码时做的），第一行是「# 一句说明」。
+# 默认不打；--extra <名字> 打这一个（可以写几次），--extras 全打。打上时把补丁存一份在 .git/extra-<项目>-<名字> 当记号；
+# 下次这份克隆没要它、或者补丁变了，就用这份退回去：不加选项编出来的就是原版
+wanted_extra() {
+  [ -n "$EXTRA_ALL" ] && return 0
+  local n; for n in "${EXTRA[@]}"; do [ "$n" = "$1" ] && return 0; done
+  return 1
+}
+apply_extras() {
+  local dir="$APP_CONF_DIR/extras" app f name mark n
+  app=$(basename "$APP_CONF_DIR")
+  for n in "${EXTRA[@]}"; do
+    [ -f "$dir/$n.patch" ] || die "没有这个额外补丁：$n（有：$(ls "$dir" 2>/dev/null | sed 's/\.patch$//' | tr '\n' ' ')）"
+  done
+  # 先退：以前打过、这次没要，或者补丁变了的
+  for mark in "$SRC_DIR/.git/extra-$app-"*; do
+    [ -f "$mark" ] || continue
+    name=${mark##*/extra-"$app"-}
+    if wanted_extra "$name" && cmp -s "$mark" "$dir/$name.patch"; then continue; fi
+    git -C "$SRC_DIR" apply -R "$mark" || die "退不掉以前打的额外补丁 $name（克隆里这几个文件后来又改过？）。用 --new 或 --fresh 换一份克隆。"
+    rm "$mark"
+    echo "额外补丁退掉了：$name"
+  done
+  [ -d "$dir" ] || return 0
+  for f in "$dir"/*.patch; do
+    [ -f "$f" ] || continue
+    name=$(basename "$f" .patch)
+    wanted_extra "$name" || continue
+    mark="$SRC_DIR/.git/extra-$app-$name"
+    if [ -f "$mark" ]; then echo "额外补丁已经打过：$name"; continue; fi
+    if git -C "$SRC_DIR" apply -R --check "$f" 2>/dev/null; then
+      cp "$f" "$mark"; echo "额外补丁已经打过：$name"; continue   # 克隆里已经是打过的样子（手动打的），补上记号
+    fi
+    git -C "$SRC_DIR" apply --check "$f" || die "额外补丁打不上：$f"
+    git -C "$SRC_DIR" apply "$f"
+    cp "$f" "$mark"
+    echo "额外补丁打上了：$name（$(sed -n '1s/^# *//p' "$f")）"
+  done
 }
 
 # 绕开 kxbuild 问题的一步：kxbuild-workaround <问题> <命令>...
