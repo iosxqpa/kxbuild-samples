@@ -94,15 +94,21 @@ setup_dirs() {
   export WORK_DIR LOG_DIR CACHE_DIR APP_LOG_DIR SRC_DIR APP_DIR
 }
 
-# --fresh：删掉克隆，下面 fetch_source 重新克隆。克隆里还有日志（以前的版本把日志写在克隆里）就不删。
-remove_clone() {
+# --fresh：换成一份干净的克隆。先从现在这份克隆取要的提交（本地，不用联网）克隆到旁边的 <目录>.fresh，
+# 再删掉旧的、把新的挪回原来的位置；中途失败旧的不动。现在这份里没有这个提交才从上游下载。
+# 克隆里还有日志（以前的版本把日志写在克隆里）就不删。
+refresh_clone() {
   [ "$SOURCE_MODE" = fresh ] && [ -d "$SRC_DIR" ] || return 0
-  local logs
+  local logs tmp="$SRC_DIR.fresh"
   logs=$(cd "$SRC_DIR" && find . \( -name node_modules -o -name Pods -o -name .git \) -prune -o -name '*.log' -type f -print |
     while read -r f; do git ls-files --error-unmatch "$f" >/dev/null 2>&1 || echo "$f"; done | head -3)
   [ -z "$logs" ] || die "$SRC_DIR 里还有日志（$(echo "$logs" | tr '\n' ' ')…），先挪走再 --fresh。"
-  say "删掉 $SRC_DIR，重新克隆"
+  say "重新克隆：先克隆到 $tmp，再换掉 $SRC_DIR"
+  rm -rf "$tmp"
+  ( PREV_SRC_DIR="$SRC_DIR" SRC_DIR="$tmp"; fetch_source ) || { rm -rf "$tmp"; die "重新克隆失败，$SRC_DIR 没动"; }
   rm -rf "$SRC_DIR"
+  mv "$tmp" "$SRC_DIR"
+  echo "换好了：$SRC_DIR"
 }
 
 # 日志：APP_LOG_DIR 里的下一个 <名字>N.log。N 接着这个目录（连同子目录）里同名日志最大的号往下数，不覆盖以前的。
@@ -117,7 +123,8 @@ next_log() {
 }
 
 # 把上游克隆到 SRC_DIR 并停在 COMMIT。已经在这个提交上就什么都不做。
-# --new 时前一份克隆里有这个提交，就从它取（本地，不用联网），remote 还是上游。
+# PREV_SRC_DIR（--new 时的前一份、--fresh 时被换掉的那份）里有这个提交，就从它取（本地，不用联网），remote 还是上游。
+# 子模块照样从网上取。
 fetch_source() {
   if [ -d "$SRC_DIR/.git" ]; then
     local head

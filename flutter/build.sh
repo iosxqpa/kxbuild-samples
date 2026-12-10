@@ -9,7 +9,7 @@
 #
 # 用哪一份克隆（默认用已有的，没有就克隆）：
 #   --new          克隆到新目录 <仓库名>2、<仓库名>3……，旧的留着对照；之后不加参数就用这个最新的
-#   --fresh        删掉现在这份克隆，重新克隆
+#   --fresh        换一份干净的克隆：从现在这份取提交克隆到旁边，再换掉它（不用重新下载）
 #   --dir <目录>   用 WORK_DIR 下的这个目录
 # --skip <问题>    不做绕开这个 kxbuild 问题的那一步（看 kxbuild 修没修好），可以写几次
 #
@@ -61,7 +61,7 @@ say "$app：$REPO @ ${COMMIT:0:7}，Flutter $FLUTTER"
 echo "克隆：$SRC_DIR"
 echo "日志：$APP_LOG_DIR"
 need_cmd git "请先安装 git。"
-remove_clone
+refresh_clone
 fetch_source
 apply_patch
 copy_files
