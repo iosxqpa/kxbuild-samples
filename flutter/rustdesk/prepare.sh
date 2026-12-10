@@ -1,7 +1,7 @@
 # RustDesk 特有的步骤，由 build.sh 引入。很长：6 个 C/C++ 库、桥接代码、Rust 库都要在 doctor 之前备好。
 #
 # 环境变量：
-#   VCPKG_ROOT            vcpkg 的目录。不设就克隆到 work/vcpkg（官方 CI 用的那个提交）
+#   VCPKG_ROOT            vcpkg 的目录。不设就克隆到 CACHE_DIR/vcpkg（官方 CI 用的那个提交）
 #   RUSTDESK_BRIDGE_DIR   已经有桥接代码（6 个文件，按仓库里的相对路径放）的目录，设了就从这里拷；
 #                         不设就用本仓库带的那一份 apps/rustdesk/bridge/（只对 app.conf 里的那个提交有效）
 
@@ -16,12 +16,6 @@ BRIDGE_FILES=(
   flutter/ios/Runner/bridge_generated.h
 )
 
-next_log() {  # next_log <前缀>：仓库根的下一个 <前缀>N.log
-  local n
-  n=$(find "$SRC_DIR" -maxdepth 1 -name "$1[0-9]*.log" | sed "s/.*$1\([0-9]*\)\.log/\1/" | sort -n | tail -1)
-  echo "$SRC_DIR/$1$(( ${n:-0} + 1 )).log"
-}
-
 # 第 0 步：官方给 Flutter 3.44 准备的补丁脚本（DialogTheme、TabBarTheme 改名，升 extended_text、google_fonts）。
 flutter_344_patches() {
   if grep -q 'dialogTheme: DialogThemeData(' "$APP_DIR/lib/common.dart"; then
@@ -35,7 +29,7 @@ flutter_344_patches() {
 # 第 1 步：用 vcpkg 把 aom、libjpeg-turbo、opus、libvpx、libyuv、ffmpeg 编成 iPhone 的。
 vcpkg_libs() {
   if [ -z "${VCPKG_ROOT:-}" ]; then
-    export VCPKG_ROOT="$WORK_DIR/vcpkg"
+    export VCPKG_ROOT="$CACHE_DIR/vcpkg"
     if [ ! -x "$VCPKG_ROOT/vcpkg" ]; then
       # 要完整的历史：vcpkg 按 vcpkg.json 里的基线从 git 历史里取各个库的版本
       [ -d "$VCPKG_ROOT/.git" ] || git clone https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
@@ -136,7 +130,9 @@ rust_lib() {
   done
 
   # 和官方同一条命令：cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
-  RUST="$RUST_VERSION" bash "$SRC_DIR/ios-linux/build_rust.sh" || die "Rust 库没编过，看 $SRC_DIR 里最新的 cargoN.log"
+  local log; log=$(next_log cargo)
+  echo "编 Rust 库（输出在 $log）"
+  CARGO_LOG="$log" RUST="$RUST_VERSION" bash "$SRC_DIR/ios-linux/build_rust.sh" || die "Rust 库没编过，看 $log"
 }
 
 before_doctor() {

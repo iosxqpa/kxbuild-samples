@@ -18,7 +18,9 @@ rust_core() {
   rustup toolchain install 1.85 --profile minimal -c clippy -c rustfmt -t aarch64-apple-ios
   # 各个 crate 的 build.rs 要用 protoc-gen-dart 生成 Dart 的 protobuf 代码（版本同上游 scripts/makefile/protobuf.toml）
   [ -x "$PUB/bin/protoc-gen-dart" ] || run dart pub global activate protoc_plugin 21.1.2
-  run bash "$SRC_DIR/frontend/build_rust_ios_linux.sh" || die "Rust 核心没编过，看 $SRC_DIR/frontend 里最新的 cargoN.log"
+  local log; log=$(next_log cargo)
+  echo "编 Rust 核心（输出在 $log）"
+  CARGO_LOG="$log" run bash "$SRC_DIR/frontend/build_rust_ios_linux.sh" || die "Rust 核心没编过，看 $log"
 }
 
 # 第三步：生成代码（*.g.dart、*.freezed.dart），仓库里不带。
@@ -27,30 +29,33 @@ rust_core() {
 # 所以另开一份没改过的源码，用 Flutter 3.27.4 在里面生成，再把生成的文件拷回来。
 generate_code() {
   # 多语言文件和图标：编译用的 Flutter 就能生成
+  local l10n svg
+  l10n=$(next_log gen_l10n) svg=$(next_log gen_svg)
   (cd "$SRC_DIR/frontend" &&
-    run bash scripts/code_generation/language_files/generate_language_files.sh > gen_l10n.log 2>&1 &&
-    run bash scripts/code_generation/flowy_icons/generate_flowy_icons.sh > gen_svg.log 2>&1) ||
-    die "多语言文件或图标没生成出来，看 $SRC_DIR/frontend/gen_l10n.log、gen_svg.log"
+    run bash scripts/code_generation/language_files/generate_language_files.sh >> "$l10n" 2>&1 &&
+    run bash scripts/code_generation/flowy_icons/generate_flowy_icons.sh >> "$svg" 2>&1) ||
+    die "多语言文件或图标没生成出来，看 $l10n、$svg"
   [ -f "$APP_DIR/lib/generated/locale_keys.g.dart" ] && [ -f "$APP_DIR/lib/generated/flowy_svgs.g.dart" ] ||
-    die "多语言文件或图标没生成出来，看 $SRC_DIR/frontend/gen_l10n.log、gen_svg.log"
+    die "多语言文件或图标没生成出来，看 $l10n、$svg"
 
   if [ -f "$APP_DIR/.codegen-done" ]; then
     echo "生成的代码已经有了"
     return 0
   fi
   need_cmd rsync "sudo apt install rsync"
-  local cg="$WORK_DIR/AppFlowy-codegen" app
+  local cg="$SRC_DIR-codegen" app log
   app="$cg/frontend/appflowy_flutter"
   [ -d "$cg" ] || git -C "$SRC_DIR" worktree add --detach "$cg" "$COMMIT"
   # Rust 那一步生成的 Dart 代码（protobuf、事件）也要在，生成器要读它们
   rsync -a "$APP_DIR/$BACKEND/lib/protobuf" "$APP_DIR/$BACKEND/lib/dispatch" "$app/$BACKEND/lib/"
-  echo "用 Flutter $CODEGEN_FLUTTER 生成代码（几分钟，输出在 $cg/frontend/gen_freezed.log）"
+  log=$(next_log gen_freezed)
+  echo "用 Flutter $CODEGEN_FLUTTER 生成代码（几分钟，输出在 $log）"
   (cd "$cg/frontend" && run_flutter "$CODEGEN_FLUTTER" FLUTTER_3_27_4_ROOT \
-      bash scripts/code_generation/generate.sh > gen_freezed.log 2>&1) || die "生成代码失败，看 $cg/frontend/gen_freezed.log"
+      bash scripts/code_generation/generate.sh >> "$log" 2>&1) || die "生成代码失败，看 $log"
   local n
   n=$(cd "$app" && find lib packages \( -name '*.g.dart' -o -name '*.freezed.dart' \) -not -path 'lib/generated/*' \
         -not -path '*/.dart_tool/*' -not -path "$BACKEND/*" | wc -l)
-  [ "$n" -gt 100 ] || die "只生成了 $n 个文件，不对，看 $cg/frontend/gen_freezed.log"
+  [ "$n" -gt 100 ] || die "只生成了 $n 个文件，不对，看 $log"
   (cd "$app" && find lib packages \( -name '*.g.dart' -o -name '*.freezed.dart' \) -not -path 'lib/generated/*' \
         -not -path '*/.dart_tool/*' -not -path "$BACKEND/*" -print0 | rsync -a --from0 --files-from=- . "$APP_DIR/")
   touch "$APP_DIR/.codegen-done"

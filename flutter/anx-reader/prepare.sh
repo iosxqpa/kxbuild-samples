@@ -8,7 +8,8 @@ before_doctor() {
 
 after_doctor() {
   # 生成的代码（*.g.dart、*.freezed.dart）不在仓库里，上游 README 写了要自己生成。
-  (cd "$APP_DIR" && run dart run build_runner build --delete-conflicting-outputs > build_runner.log 2>&1) ||
-    die "生成代码失败，看 $APP_DIR/build_runner.log"
-  tail -1 "$APP_DIR/build_runner.log"
+  local log; log=$(next_log build_runner)
+  (cd "$APP_DIR" && run dart run build_runner build --delete-conflicting-outputs >> "$log" 2>&1) ||
+    die "生成代码失败，看 $log"
+  tail -1 "$log"
 }

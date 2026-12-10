@@ -1,8 +1,10 @@
-# 通用步骤。由 build.sh 引入，不单独运行。
-# 用到的变量：REPO COMMIT SUBDIR FLUTTER SUBMODULES（app.conf），SRC_DIR APP_DIR APP_CONF_DIR（build.sh 算出来的）。
+# Flutter 的步骤。由 build.sh 引入，不单独运行。
+# 用到的变量：REPO COMMIT SUBDIR FLUTTER SUBMODULES（app.conf），SRC_DIR APP_DIR APP_CONF_DIR APP_LOG_DIR（build.sh 算出来的）。
 
-say() { printf '\n==> %s\n' "$*"; }
-die() { printf '错误：%s\n' "$*" >&2; exit 1; }
+# shellcheck source=../../lib/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
+
+SUBMODULE_ARGS=()
 
 # 用项目要的 Flutter 版本运行一条命令。
 # 设了 FLUTTER_CMD_PREFIX 就把里面的 %s 换成版本号放在命令前面，
@@ -19,10 +21,6 @@ run() {
   fi
 }
 
-need_cmd() {
-  command -v "$1" >/dev/null 2>&1 || die "找不到命令 $1。$2"
-}
-
 check_tools() {
   need_cmd git "请先安装 git。"
   need_cmd kxbuild "请先安装 kxbuild（https://www.kxbuild.net），并把它的 bin 目录加进 PATH。"
@@ -33,13 +31,6 @@ check_tools() {
 # 1.0.2026120416 起 kxbuild doctor 自己把插件包接进工程、在 Flutter 3.50.x 上也能改好 Flutter 工具，
 # 之前的版本要另外跑 kxbuildfix flutter spm-link、spm-enable（已废弃），所以要求这个版本以上。
 KXBUILD_MIN=1.0.2026120416
-check_kxbuild_version() {
-  local have
-  have=$(kxbuild version 2>&1 | grep -oE 'kxbuild Version=[^ ]+' | cut -d= -f2)
-  [ -n "$have" ] || die "读不到 kxbuild 的版本（kxbuild version）。"
-  [ "$(printf '%s\n%s\n' "$KXBUILD_MIN" "$have" | sort -V | head -1)" = "$KXBUILD_MIN" ] ||
-    die "kxbuild 是 $have，要 $KXBUILD_MIN 或更新的版本，请先更新 kxbuild。"
-}
 
 check_flutter() {
   local have
@@ -51,50 +42,6 @@ check_flutter() {
 运行不了 flutter。请先安装 Flutter $FLUTTER；用 mise 的话设 FLUTTER_CMD_PREFIX=\"mise exec flutter@%s --\"。"
   [ "$have" = "$FLUTTER" ] || die "这个项目要 Flutter $FLUTTER，现在的是 $have。
 换成 $FLUTTER 再运行；用 mise 的话设 FLUTTER_CMD_PREFIX=\"mise exec flutter@%s --\"，脚本会自己切。"
-}
-
-# 把上游克隆到 SRC_DIR 并停在 COMMIT。已经在这个提交上就什么都不做。
-fetch_source() {
-  if [ -d "$SRC_DIR/.git" ]; then
-    local head
-    head=$(git -C "$SRC_DIR" rev-parse HEAD 2>/dev/null || true)
-    if [ "$head" = "$COMMIT" ]; then
-      echo "已经有了：$SRC_DIR（${COMMIT:0:7}）"
-    elif [ -z "$head" ] || [ "$head" = HEAD ]; then
-      # 上次没取完
-      git -C "$SRC_DIR" fetch --depth 1 origin "$COMMIT"
-      git -C "$SRC_DIR" checkout -q FETCH_HEAD
-    else
-      die "$SRC_DIR 停在 ${head:0:7}，不是这个项目要的 ${COMMIT:0:7}。删掉这个目录再运行。"
-    fi
-  else
-    mkdir -p "$SRC_DIR"
-    git -C "$SRC_DIR" init -q
-    git -C "$SRC_DIR" remote add origin "$REPO"
-    git -C "$SRC_DIR" fetch --depth 1 origin "$COMMIT"
-    git -C "$SRC_DIR" checkout -q FETCH_HEAD
-  fi
-  if [ -n "${SUBMODULES:-}" ]; then
-    # shellcheck disable=SC2086
-    git -C "$SRC_DIR" submodule update --init --depth 1 $SUBMODULES
-  fi
-}
-
-# 打 project.patch。打过之后在 .git 里留一个记号，下次跳过。
-apply_patch() {
-  local patch="$APP_CONF_DIR/project.patch" mark sum
-  [ -f "$patch" ] || return 0
-  mark="$SRC_DIR/.git/patched-$(basename "$APP_CONF_DIR")"
-  sum=$(sha256sum < "$patch")
-  if [ -f "$mark" ] && [ "$(cat "$mark")" = "$sum" ]; then
-    echo "补丁已经打过：$patch"
-    return 0
-  fi
-  [ ! -f "$mark" ] || die "补丁变了，而 $SRC_DIR 里打的是旧的。删掉这个目录再运行。"
-  git -C "$SRC_DIR" apply --check "$patch" || die "补丁打不上：$patch"
-  git -C "$SRC_DIR" apply "$patch"
-  echo "$sum" > "$mark"
-  echo "补丁打上了：$patch"
 }
 
 # 把 flutter/<项目>/files/ 里的文件按同样的相对路径放进上游仓库（上游没带、但编译要用的文件）。
@@ -116,14 +63,16 @@ copy_files() {
 }
 
 # kxbuild doctor <工程>：装依赖、生成 Flutter 的文件。依赖没解出来时它的退出码也是 0，所以要看输出。
+# 输出在下一个 doctorN.log，记在 DOCTOR_LOG 里（pod_install 要看）。
 doctor() {
-  say "kxbuild doctor"
-  run kxbuild doctor "$APP_DIR" > "$APP_DIR/doctor.log" 2>&1 || { tail -20 "$APP_DIR/doctor.log"; die "kxbuild doctor 失败，看 $APP_DIR/doctor.log"; }
-  if grep -q -E "version solving failed|pub get failed" "$APP_DIR/doctor.log"; then
-    grep -E "version solving failed|Because |because |requires " "$APP_DIR/doctor.log" | cut -c1-300 | head -10
-    die "依赖没装上，看 $APP_DIR/doctor.log"
+  DOCTOR_LOG=$(next_log doctor)
+  say "kxbuild doctor（输出在 $DOCTOR_LOG）"
+  run kxbuild doctor "$APP_DIR" >> "$DOCTOR_LOG" 2>&1 || { tail -20 "$DOCTOR_LOG"; die "kxbuild doctor 失败，看 $DOCTOR_LOG"; }
+  if grep -q -E "version solving failed|pub get failed" "$DOCTOR_LOG"; then
+    grep -E "version solving failed|Because |because |requires " "$DOCTOR_LOG" | cut -c1-300 | head -10
+    die "依赖没装上，看 $DOCTOR_LOG"
   fi
-  [ -f "$APP_DIR/ios/Flutter/Generated.xcconfig" ] || die "doctor 之后没有 ios/Flutter/Generated.xcconfig，看 $APP_DIR/doctor.log"
+  [ -f "$APP_DIR/ios/Flutter/Generated.xcconfig" ] || die "doctor 之后没有 ios/Flutter/Generated.xcconfig，看 $DOCTOR_LOG"
 }
 
 # doctor 之后、编译之前，每个项目都做的修复。每一步都可以重复运行。
@@ -141,15 +90,16 @@ fix_project() {
 # 有 Podfile，并且有插件只支持 CocoaPods，或者工程里留着 CocoaPods 的检查步骤，就 pod install。
 pod_install() {
   [ -f "$APP_DIR/ios/Podfile" ] || return 0
-  if ! grep -q "No plugin needs CocoaPods" "$APP_DIR/doctor.log" ||
+  if ! grep -q "No plugin needs CocoaPods" "$DOCTOR_LOG" ||
      grep -q "Check Pods Manifest.lock" "$APP_DIR/ios/Runner.xcodeproj/project.pbxproj"; then
     need_cmd pod "CocoaPods 随 kxbuild 一起装，在 kxbuild 的 bin 目录里。"
-    say "pod install"
-    (cd "$APP_DIR/ios" && run pod install > ../pod.log 2>&1) || {
-      grep -E "^\[!\]|error" "$APP_DIR/pod.log" | cut -c1-300 | head -10
-      die "pod install 失败，看 $APP_DIR/pod.log"
+    local log; log=$(next_log pod)
+    say "pod install（输出在 $log）"
+    (cd "$APP_DIR/ios" && run pod install >> "$log" 2>&1) || {
+      grep -E "^\[!\]|error" "$log" | cut -c1-300 | head -10
+      die "pod install 失败，看 $log"
     }
-    grep -E "Pod installation complete" "$APP_DIR/pod.log" || true
+    grep -E "Pod installation complete" "$log" || true
   fi
 }
 
@@ -160,20 +110,19 @@ remove_caps() {
   run kxbuildfix appcaps rm-cap "$APP_DIR" --all | tail -6
 }
 
-# kxbuild build，输出写到工程目录里的下一个 buildN.log。
+# kxbuild build，输出写到下一个 buildN.log。
 build_app() {
-  local n ws rc=0
-  n=$(find "$APP_DIR" -maxdepth 1 -name 'build[0-9]*.log' | sed 's/.*build\([0-9]*\)\.log/\1/' | sort -n | tail -1)
-  n=$(( ${n:-0} + 1 ))
+  local log ws rc=0
+  log=$(next_log build)
   ws=ios/Runner.xcworkspace
   [ -d "$APP_DIR/$ws" ] || ws=ios/Runner.xcodeproj
-  say "kxbuild build $ws -c Release $*（输出在 $APP_DIR/build$n.log）"
+  say "kxbuild build $ws -c Release $*（输出在 $log）"
   SECONDS=0
-  (cd "$APP_DIR" && run kxbuild build "$ws" -c Release "$@" > "build$n.log" 2>&1) || rc=$?
+  (cd "$APP_DIR" && run kxbuild build "$ws" -c Release "$@" >> "$log" 2>&1) || rc=$?
   if [ $rc -ne 0 ]; then
-    grep -n -E "Error:|error:|fatal" "$APP_DIR/build$n.log" |
+    grep -n -E "Error:|error:|fatal" "$log" |
       grep -v -E "frontend_server|flutter --verbose assemble|gen_snapshot|impellerc" | cut -c1-300 | head -12
-    die "编译失败（${SECONDS} 秒），完整输出在 $APP_DIR/build$n.log。日志最后一行常常只是 PhaseScriptExecution failed，真正的原因在前面，搜 Error: 或 error:"
+    die "编译失败（${SECONDS} 秒），完整输出在 $log。日志最后一行常常只是 PhaseScriptExecution failed，真正的原因在前面，搜 Error: 或 error:"
   fi
   echo "编译成功，${SECONDS} 秒。"
   find "$APP_DIR/ios/build" -maxdepth 1 -name '*.ipa' 2>/dev/null | sed 's/^/ipa：/'

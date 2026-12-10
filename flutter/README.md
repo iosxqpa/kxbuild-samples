@@ -37,9 +37,8 @@ AppFlowy、rustdesk、NipaPlay-Reload 还要别的，写在它们各自的 READM
 ./build.sh <项目> --prepare-only     # 做到编译之前为止
 ```
 
-- 上游克隆到 `work/<上游仓库名>/`（用 `WORK_DIR` 换地方），按提交号取，只取那一个提交。
-- 可以重复运行：克隆过的不再克隆，补丁打过的不再打，其余每一步都是做过就跳过。想从头来就删掉 `work/<上游仓库名>/`。
-- 每次 `kxbuild build` 的完整输出留在工程目录里的 `buildN.log`，N 每次加一。`kxbuild doctor`、`pod install` 的输出在旁边的 `doctor.log`、`pod.log`。
+- 上游按提交号取，只取那一个提交。克隆、日志放在哪，怎么换一份干净的克隆，见[仓库的 README](../README.md#克隆日志下载的东西放在哪)。
+- 每一步的输出分开放：`doctorN.log`、`podN.log`、`buildN.log`，有的项目还有生成代码、编 Rust 的日志。
 - 编译失败时，日志最后一行常常只是 `PhaseScriptExecution failed`，见[日志里找真正的报错](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#日志里找真正的报错)。
 
 ### Flutter 版本
@@ -57,7 +56,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 
 ## 每个项目都做的步骤
 
-`lib/common.sh` 里，一个函数一步：
+`lib/common.sh`（克隆、打 `project.patch` 在仓库根目录的 `lib/common.sh`）里，一个函数一步：
 
 1. 克隆上游到指定提交，打 `project.patch`，把 `files/` 里的文件放进去。
 2. `kxbuild doctor <工程>`：装依赖、生成 Flutter 的文件，把 Flutter 生成的插件包接进 iOS 工程；Flutter 3.50.x 上还会改好 Flutter 工具，不然插件包是空的。依赖没解出来时它的退出码也是 0，脚本会看输出，见[依赖解不出来](https://iosxqpa.github.io/blog/flutter-apps-without-mac/#依赖解不出来)。

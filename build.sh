@@ -21,15 +21,17 @@ stacks() {
 }
 
 app="" rest=()
-for arg in "$@"; do
-  case "$arg" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --list)
       for s in $(stacks); do printf '\n[%s]\n' "$s"; "$ROOT/$s/build.sh" --list; done
       exit 0 ;;
     -h|--help) usage; exit 0 ;;
-    -*) rest+=("$arg") ;;
-    *) [ -z "$app" ] || die "一次只编一个项目"; app="$arg" ;;
+    --dir|--skip) [ $# -ge 2 ] || die "$1 后面要跟一个值"; rest+=("$1" "$2"); shift ;;   # 带一个值的参数
+    -*) rest+=("$1") ;;
+    *) [ -z "$app" ] || die "一次只编一个项目"; app="$1" ;;
   esac
+  shift
 done
 [ -n "$app" ] || { usage; exit 1; }
 

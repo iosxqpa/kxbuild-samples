@@ -44,7 +44,7 @@
 
 ## onnxruntime-c 从哪来
 
-`prepare.sh` 的 `onnxruntime_c_pod` 自己做出来，放在 `WORK_DIR/onnxruntime-c-1.24.3/`：
+`prepare.sh` 的 `onnxruntime_c_pod` 自己做出来，放在 `CACHE_DIR/onnxruntime-c-1.24.3/`（默认是 `work/cache/`）：
 
 1. 从 NuGet 下载 [Microsoft.ML.OnnxRuntime 1.24.3](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.24.3)（约 120 MB，核对 sha256）。已经下载过的话用 `ONNXRUNTIME_NUPKG=<文件>` 指过去。
 2. 取出里面的 `runtimes/ios/native/onnxruntime.xcframework.zip` 和 `LICENSE`，按 CocoaPods 上 `onnxruntime-c` 1.24.3 的 podspec 要的样子（`onnxruntime.xcframework`、`Headers/*.h`、`LICENSE`）打成 zip。

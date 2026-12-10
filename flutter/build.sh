@@ -7,8 +7,16 @@
 #   flutter/build.sh <项目> --prepare-only   做到编译之前为止
 #   （在仓库根目录也可以用 ./build.sh flutter/<项目>，或者直接 ./build.sh <项目>）
 #
-# 环境变量：
+# 用哪一份克隆（默认用已有的，没有就克隆）：
+#   --new          克隆到新目录 <仓库名>2、<仓库名>3……，旧的留着对照；之后不加参数就用这个最新的
+#   --fresh        删掉现在这份克隆，重新克隆
+#   --dir <目录>   用 WORK_DIR 下的这个目录
+# --skip <问题>    不做绕开这个 kxbuild 问题的那一步（看 kxbuild 修没修好），可以写几次
+#
+# 环境变量（也可以写在仓库根目录的 local.env 里）：
 #   WORK_DIR            上游克隆到哪里，默认是仓库根目录下的 work/
+#   LOG_DIR             日志放哪里，默认是 WORK_DIR/logs/，每个项目在 <技术栈>/<项目>/ 下
+#   CACHE_DIR           下载、编出来给几个项目共用的东西放哪里，默认是 WORK_DIR/cache/
 #   FLUTTER_CMD_PREFIX  怎么切到项目要的 Flutter 版本，%s 是版本号，
 #                       例如 "mise exec flutter@%s --"；不设就用 PATH 上的 flutter
 set -euo pipefail
@@ -18,7 +26,7 @@ REPO_ROOT="$(dirname "$ROOT")"
 # shellcheck source=lib/common.sh
 source "$ROOT/lib/common.sh"
 
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; }
 
 list_apps() {
   local d
@@ -34,19 +42,10 @@ list_apps() {
   done
 }
 
-app="" stop_after="" build_args=()
-for arg in "$@"; do
-  case "$arg" in
-    --list) list_apps; exit 0 ;;
-    -h|--help) usage; exit 0 ;;
-    --install) build_args+=(--install) ;;
-    --patch-only) stop_after=patch ;;
-    --prepare-only) stop_after=prepare ;;
-    -*) die "不认识的参数：$arg" ;;
-    *) [ -z "$app" ] || die "一次只编一个项目"; app="$arg" ;;
-  esac
-done
-[ -n "$app" ] || { usage; exit 1; }
+STACK=flutter
+parse_args "$@"
+app=$APP
+load_local_env
 
 APP_CONF_DIR="$ROOT/$app"
 [ -f "$APP_CONF_DIR/app.conf" ] || die "没有这个项目：$app。用 ./build.sh --list 看有哪些。"
@@ -55,17 +54,18 @@ SUBDIR="" SUBMODULES="" KEEP_FILES=""
 # shellcheck disable=SC1091
 source "$APP_CONF_DIR/app.conf"
 
-WORK_DIR="${WORK_DIR:-$REPO_ROOT/work}"
-SRC_DIR="$WORK_DIR/$(basename "$REPO" .git)"   # 上游仓库
-APP_DIR="$SRC_DIR${SUBDIR:+/$SUBDIR}"          # 里面的 Flutter 工程
-export SRC_DIR APP_DIR APP_CONF_DIR FLUTTER
+setup_dirs   # WORK_DIR、LOG_DIR、CACHE_DIR、SRC_DIR（上游仓库）、APP_DIR（里面的 Flutter 工程）
+export APP_CONF_DIR FLUTTER
 
 say "$app：$REPO @ ${COMMIT:0:7}，Flutter $FLUTTER"
+echo "克隆：$SRC_DIR"
+echo "日志：$APP_LOG_DIR"
 need_cmd git "请先安装 git。"
+remove_clone
 fetch_source
 apply_patch
 copy_files
-[ "$stop_after" = patch ] && exit 0
+[ "$STOP_AFTER" = patch ] && exit 0
 
 check_tools
 check_flutter
@@ -82,6 +82,6 @@ fix_project
 if declare -F after_doctor >/dev/null; then say "$app 特有的步骤（doctor 之后）"; after_doctor; fi
 pod_install
 remove_caps
-[ "$stop_after" = prepare ] && exit 0
+[ "$STOP_AFTER" = prepare ] && exit 0
 
-build_app "${build_args[@]}"
+build_app "${BUILD_ARGS[@]}"

@@ -2,7 +2,7 @@
 # 在 Linux 上用 kxbuild 自带的 clang 和 iPhoneOS SDK 把 dart-ffi 交叉编译到 iPhone 真机。
 # 代替 `cargo make --profile production-ios-arm64 appflowy-core-dev-ios`（它用 cargo lipo，要 Mac）。
 # 要求 PATH 上有 kxbuild、cargo、dart（编译用的那个 Flutter 带的）、protoc-gen-dart。
-# 用法：bash build_rust_ios_linux.sh [cargo 的额外参数]   输出写到本目录的下一个 cargoN.log
+# 用法：bash build_rust_ios_linux.sh [cargo 的额外参数]   输出接在 CARGO_LOG 后面，不设就写到本目录的下一个 cargoN.log
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET=aarch64-apple-ios
@@ -36,12 +36,15 @@ export FLUTTER_FLOWY_SDK_PATH="appflowy_flutter/packages/appflowy_backend"
 export RUST_LOG=info
 
 cd "$HERE/rust-lib" || exit 1
-n=$(( $(ls "$HERE"/cargo*.log 2>/dev/null | sed 's/.*cargo\([0-9]*\)\.log/\1/' | sort -n | tail -1) + 1 ))
-LOG="$HERE/cargo$n.log"
+if [ -z "${CARGO_LOG:-}" ]; then
+  n=$(( $(ls "$HERE"/cargo*.log 2>/dev/null | sed 's/.*cargo\([0-9]*\)\.log/\1/' | sort -n | tail -1) + 1 ))
+  CARGO_LOG="$HERE/cargo$n.log"
+fi
+LOG="$CARGO_LOG"
 SECONDS=0
-cargo build --release --target "$TARGET" --features dart --package=dart-ffi "$@" > "$LOG" 2>&1
+cargo build --release --target "$TARGET" --features dart --package=dart-ffi "$@" >> "$LOG" 2>&1
 rc=$?
-echo "cargo$n.log exit=$rc ${SECONDS}s"
+echo "$LOG exit=$rc ${SECONDS}s"
 if [ $rc -eq 0 ]; then
   dst="$HERE/appflowy_flutter/packages/appflowy_backend/ios"
   cp "target/$TARGET/release/libdart_ffi.a" "$dst/libdart_ffi.a"

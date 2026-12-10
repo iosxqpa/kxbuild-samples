@@ -30,7 +30,37 @@
 ./build.sh flutter-tetris --install        # 不写技术栈也行；--install 编完装到连着的 iPhone
 ```
 
-上游克隆到 `work/<上游仓库名>/`（用 `WORK_DIR` 换地方）。其余参数、环境变量见各技术栈目录里的 README。
+其余参数、环境变量见各技术栈目录里的 README。
+
+### 克隆、日志、下载的东西放在哪
+
+| 是什么 | 默认在 | 换地方 |
+|---|---|---|
+| 上游的克隆 | `work/<上游仓库名>/` | `WORK_DIR` |
+| 每一步的完整输出 | `work/logs/<技术栈>/<项目>/`：`buildN.log`、`doctorN.log`、`podN.log` …，N 每次加一，不覆盖以前的；第一行写着是哪份克隆、哪个提交 | `LOG_DIR` |
+| 下载、做出来给几个项目共用的东西（比如 ReadAny 的 onnxruntime） | `work/cache/` | `CACHE_DIR` |
+
+日志不放在克隆里面，删掉克隆、重新克隆都还在。这几个变量也可以写在仓库根目录的 `local.env` 里（不进 git），脚本运行时先读它。
+
+可以重复运行：克隆过的不再克隆，补丁打过的不再打，其余每一步都是做过就跳过。要换一份干净的克隆：
+
+```bash
+./build.sh <项目> --new      # 克隆到新目录 <上游仓库名>2、<上游仓库名>3 …，旧的留着对照；之后不加参数就用最新的这份
+./build.sh <项目> --fresh    # 删掉现在这份，重新克隆（克隆里还有以前留下的日志就不删）
+./build.sh <项目> --dir <目录>   # 用 work/ 下指定的那一份
+```
+
+`--new` 时旧的那份里有要的提交，就直接从它取，不用联网。
+
+### 等 kxbuild 修复的步骤
+
+有几步是为了绕开 kxbuild 自己的问题，README 里标着「等 kxbuild 修复」，脚本里写成 `kxbuild-workaround <问题> <函数>`，默认都做。kxbuild 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
+
+```bash
+./build.sh MusicFree --skip wdocumentation-clang-crash
+```
+
+加这样的步骤时：写成 `prepare.sh` 里的一个函数，用 `kxbuild-workaround <问题> <函数>` 调；下次运行不会自己消失的改动（比如往 `.xcode.env.local` 里加的一行），再写一个 `<函数>_undo` 改回去。整个补丁都是为了绕开一个问题的，补丁第一行写 `kxbuild-workaround: <问题>`，`--skip` 时不打、打过的撤掉。
 
 报错的原因写在博客 [iosxqpa.github.io](https://iosxqpa.github.io/) 的文章里，各项目的 README 只写报错原文和改法，原因链过去。
 

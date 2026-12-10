@@ -3,7 +3,7 @@
 # 代替 flutter/ios_arm64.sh（官方在 Mac 上跑）。先运行过 setup.sh。
 # 用法：VCPKG_ROOT=<vcpkg 目录> bash ios-linux/build_rust.sh [cargo 的额外参数]
 # 环境变量：FEATURES（默认 flutter,hwcodec）、RUST（默认 1.75）、DEPLOY（默认 15.0）。
-# 输出写到仓库根的下一个 cargoN.log。
+# 输出接在 CARGO_LOG 后面，不设就写到仓库根的下一个 cargoN.log。
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; ROOT="$(dirname "$HERE")"
 : "${VCPKG_ROOT:?先设 VCPKG_ROOT（vcpkg 的目录）}"
@@ -37,12 +37,15 @@ if [ -d "$HERE/host-openssl/root" ]; then
   export X86_64_UNKNOWN_LINUX_GNU_OPENSSL_STATIC=1
 fi
 cd "$ROOT"
-n=$(( $(ls "$ROOT"/cargo*.log 2>/dev/null | sed 's/.*cargo\([0-9]*\)\.log/\1/' | sort -n | tail -1) + 1 ))
-LOG="$ROOT/cargo$n.log"
+if [ -z "${CARGO_LOG:-}" ]; then
+  n=$(( $(ls "$ROOT"/cargo*.log 2>/dev/null | sed 's/.*cargo\([0-9]*\)\.log/\1/' | sort -n | tail -1) + 1 ))
+  CARGO_LOG="$ROOT/cargo$n.log"
+fi
+LOG="$CARGO_LOG"
 SECONDS=0
-echo "+ cargo +$RUST ${CARGO_CMD:-build} --locked --features $FEATURES --release --target $TARGET --lib $*" > "$LOG"
+echo "+ cargo +$RUST ${CARGO_CMD:-build} --locked --features $FEATURES --release --target $TARGET --lib $*" >> "$LOG"
 cargo "+$RUST" ${CARGO_CMD:-build} --locked --features "$FEATURES" --release --target $TARGET --lib "$@" >> "$LOG" 2>&1
 rc=$?
-echo "cargo$n.log exit=$rc ${SECONDS}s"
+echo "$LOG exit=$rc ${SECONDS}s"
 [ $rc -eq 0 ] && ls -la "target/$TARGET/release/liblibrustdesk.a"
 exit $rc

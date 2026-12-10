@@ -34,9 +34,9 @@
 ./build.sh <项目> --prepare-only     # 做到编译之前为止
 ```
 
-- 上游克隆到 `work/<上游仓库名>/`（用 `WORK_DIR` 换地方），按提交号取，只取那一个提交。
-- 可以重复运行：克隆过的不再克隆，补丁打过的不再打，锁文件没变就不再装 JS 依赖。想从头来就删掉 `work/<上游仓库名>/`。
-- 每一步的完整输出留在工程目录里，按步骤分开、N 每次加一：`installN.log`（装 JS 依赖）、`doctorN.log`、`podN.log`、`buildN.log`。
+- 上游按提交号取，只取那一个提交。克隆、日志放在哪，怎么换一份干净的克隆，怎么跳过「等 kxbuild 修复」的步骤，见[仓库的 README](../README.md#克隆日志下载的东西放在哪)。
+- 可以重复运行：锁文件没变就不再装 JS 依赖。
+- 每一步的输出分开放：`installN.log`（装 JS 依赖）、`doctorN.log`、`podN.log`、`buildN.log`。
 - 编译失败时，日志最后一行常常只是 `PhaseScriptExecution failed`，见[日志里找真正的报错](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#日志里找真正的报错)。
 
 ### Node 版本
@@ -54,7 +54,7 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 
 ## 每个项目都做的步骤
 
-`lib/common.sh` 里，一个函数一步：
+`lib/common.sh`（克隆、打 `project.patch` 在仓库根目录的 `lib/common.sh`）里，一个函数一步：
 
 1. 克隆上游到指定提交（有子模块的连子模块的子模块一起取），打 `project.patch`。
 2. 装 JS 依赖，按锁文件装：npm 是 `npm ci`，yarn 是 `corepack yarn install --frozen-lockfile`，pnpm 是 `corepack pnpm install --frozen-lockfile`。上游没提交锁文件的就不带 `--frozen-lockfile`。
