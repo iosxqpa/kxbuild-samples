@@ -57,10 +57,20 @@
 有几步是为了绕开 kxbuild 自己的问题，README 里标着「等 kxbuild 修复」，脚本里写成 `kxbuild-workaround <问题> <函数>`，默认都做。kxbuild 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
 
 ```bash
+./build.sh MusicFree --skips                                # 看这个项目绕开了哪些问题、能不能跳过
 ./build.sh MusicFree --skip wdocumentation-clang-crash
+./build.sh MusicFree --skip                                 # 不写问题：跳过所有能跳过的
 ```
 
-加这样的步骤时：写成 `prepare.sh` 里的一个函数，用 `kxbuild-workaround <问题> <函数>` 调；下次运行不会自己消失的改动（比如往 `.xcode.env.local` 里加的一行），再写一个 `<函数>_undo` 改回去。整个补丁都是为了绕开一个问题的，补丁第一行写 `kxbuild-workaround: <问题>`，`--skip` 时不打、打过的撤掉。
+`--skips` 按问题列出每一处，以及在现在这份克隆里能不能跳过：
+
+- 能跳过：每次运行都会重新做的步骤、写了改回去的步骤，还有整个都是为了绕开它的补丁（打过的会撤掉）。
+- 要新克隆：这一步改过的东西留在克隆里、没写怎么改回去，要加 `--new` 或 `--fresh`，在新克隆里跳过。
+- 跳不了：补丁里只有一处是为了绕开它，别的改动还要，所以照样打。
+
+只写 `--skip`（后面不跟问题）就跳过这个项目里所有能跳过的问题，一处都跳不了的照样做，会提示一句。`--skip` 写了这个项目里没有的问题、要新克隆却没加 `--new`、`--fresh`，或者一处都跳不了，脚本会直接停下来说明。
+
+加这样的步骤时：写成 `prepare.sh` 里的一个函数，单独一行用 `kxbuild-workaround <问题> <函数>` 调，再写一个 `<函数>_undo` 把它改过的东西改回去（比如往 `.xcode.env.local` 里加的一行）；改的是每次运行都会重新生成的文件，`_undo` 写成空的 `{ :; }`。没有 `_undo` 的只能在新克隆里跳过。整个补丁都是为了绕开一个问题的，补丁第一行写 `kxbuild-workaround: <问题>`，`--skip` 时不打、打过的撤掉。
 
 报错的原因写在博客 [iosxqpa.github.io](https://iosxqpa.github.io/) 的文章里，各项目的 README 只写报错原文和改法，原因链过去。
 

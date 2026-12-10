@@ -122,10 +122,12 @@ build_app() {
   if [ $rc -ne 0 ]; then
     grep -n -E "Error:|error:|fatal" "$log" |
       grep -v -E "frontend_server|flutter --verbose assemble|gen_snapshot|impellerc" | cut -c1-300 | head -12
+    skip_result fail
     die "编译失败（${SECONDS} 秒），完整输出在 $log。日志最后一行常常只是 PhaseScriptExecution failed，真正的原因在前面，搜 Error: 或 error:"
   fi
   echo "编译成功，${SECONDS} 秒。"
   find "$APP_DIR/ios/build" -maxdepth 1 -name '*.ipa' 2>/dev/null | sed 's/^/ipa：/'
+  skip_result ok
 }
 
 # 用另一个版本的 Flutter 运行一条命令（只用来生成代码，不参与编译，所以不用被 kxbuild 支持）。

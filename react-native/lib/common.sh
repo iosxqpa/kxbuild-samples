@@ -153,24 +153,28 @@ remove_caps() {
 # 对别的项目没有影响，所以每个项目都加。
 BUILD_SETTINGS=()
 no_documentation_warnings() { BUILD_SETTINGS+=(-D CLANG_WARN_DOCUMENTATION_COMMENTS=NO); }
+no_documentation_warnings_undo() { :; }   # 只加在这一次的编译参数里，没有留下什么
 
 # kxbuild build，输出写到下一个 buildN.log。
 build_app() {
   local log ws rc=0
-  kxbuild-workaround wdocumentation-clang-crash no_documentation_warnings
   log=$(next_log build)
   ws=$(workspace)
-  say "kxbuild build $ws -c Release ${BUILD_SETTINGS[*]}${*:+ $*}（输出在 $log）"
+  say "kxbuild build（输出在 $log）"
+  kxbuild-workaround wdocumentation-clang-crash no_documentation_warnings
+  echo "kxbuild build $ws -c Release${BUILD_SETTINGS[*]:+ ${BUILD_SETTINGS[*]}}${*:+ $*}"
   SECONDS=0
   # CI=1：打包 JS 时 Metro 不监视文件（编 Release 用不到）。开着 VS Code 之类的编辑器时 inotify 的额度可能被占满，
   # Metro 一监视就报 ENOSPC: System limit for number of file watchers reached。
   (cd "$APP_DIR" && run env CI=1 kxbuild build "$ws" -c Release "${BUILD_SETTINGS[@]}" "$@" >> "$log" 2>&1) || rc=$?
   if [ $rc -ne 0 ]; then
     grep -n -E "error:|Error:|fatal" "$log" | cut -c1-300 | head -12 || true
+    skip_result fail
     die "编译失败（${SECONDS} 秒），完整输出在 $log。日志最后一行常常只是 PhaseScriptExecution failed，真正的原因在前面，搜 error: 或 Error:"
   fi
   echo "编译成功，${SECONDS} 秒。"
   find "$APP_DIR/ios/build" -maxdepth 1 -name '*.ipa' 2>/dev/null | sed 's/^/ipa：/'
+  skip_result ok
 }
 
 # 往 ios/.xcode.env.local（doctor 写的本机设置，不进 git）里设一个变量，已经有同名的就换掉。

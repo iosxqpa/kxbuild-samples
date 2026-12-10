@@ -13,6 +13,14 @@ glog_no_syscall_h() {
     echo "ios/Pods/glog/src/config.h：已经改过"
   fi
 }
+# 这个文件是下载 glog 时生成的，pod install 不一定重新生成，所以要改回去
+glog_no_syscall_h_undo() {
+  local h="$APP_DIR/ios/Pods/glog/src/config.h"
+  if [ -f "$h" ] && grep -q '^/\* #undef HAVE_SYSCALL_H \*/$' "$h"; then
+    sed -i 's|^/\* #undef HAVE_SYSCALL_H \*/$|#define HAVE_SYSCALL_H 1|' "$h"
+    echo "ios/Pods/glog/src/config.h：HAVE_SYSCALL_H 改回去了"
+  fi
+}
 
 # glog 的 module map 改成把头文件当普通头文件（textual header），这样 RCT-Folly 才编得过。
 # 这个文件也是 pod install 生成的。
@@ -26,6 +34,7 @@ glog_textual_header() {
     echo "Pods/Target Support Files/glog/glog.modulemap：头文件改成 textual header"
   fi
 }
+glog_textual_header_undo() { :; }   # Target Support Files 每次 pod install 都重新生成，刚生成的就是原样
 
 # Yoga 用 -Werror 编，编译时多出来的一个没用上的参数会被当成错误。只给 Yoga 把这一类警告留作警告，
 # 这样 Yoga 才编得过。改的是 pod install 生成的 xcconfig。
@@ -41,6 +50,7 @@ yoga_unused_argument_not_error() {
     fi
   done
 }
+yoga_unused_argument_not_error_undo() { :; }   # 同上，pod install 重新生成
 
 after_pod() {
   kxbuild-workaround xcrun-cc-ignores-arch glog_no_syscall_h

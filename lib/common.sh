@@ -9,22 +9,25 @@ need_cmd() {
   command -v "$1" >/dev/null 2>&1 || die "找不到命令 $1。$2"
 }
 
+kxbuild_version() { kxbuild version 2>&1 | grep -oE 'kxbuild Version=[^ ]+' | cut -d= -f2; }
+
 # kxbuild 的版本不低于技术栈要求的 KXBUILD_MIN
 check_kxbuild_version() {
   local have
-  have=$(kxbuild version 2>&1 | grep -oE 'kxbuild Version=[^ ]+' | cut -d= -f2)
+  have=$(kxbuild_version)
   [ -n "$have" ] || die "读不到 kxbuild 的版本（kxbuild version）。"
   [ "$(printf '%s\n%s\n' "$KXBUILD_MIN" "$have" | sort -V | head -1)" = "$KXBUILD_MIN" ] ||
     die "kxbuild 是 $have，要 $KXBUILD_MIN 或更新的版本，请先更新 kxbuild。"
 }
 
-# 各技术栈 build.sh 共用的参数。设好 APP STOP_AFTER BUILD_ARGS SOURCE_MODE SOURCE_DIR SKIP。
+# 各技术栈 build.sh 共用的参数。设好 APP STOP_AFTER BUILD_ARGS SOURCE_MODE SOURCE_DIR SKIP SKIP_ALL LIST_SKIPS。
 # 要先定义 usage、list_apps 两个函数。
 parse_args() {
-  APP="" STOP_AFTER="" BUILD_ARGS=() SOURCE_MODE="" SOURCE_DIR="" SKIP=()
+  APP="" STOP_AFTER="" BUILD_ARGS=() SOURCE_MODE="" SOURCE_DIR="" SKIP=() SKIP_ALL="" LIST_SKIPS=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --list) list_apps; exit 0 ;;
+      --skips) LIST_SKIPS=1 ;;
       -h|--help) usage; exit 0 ;;
       --install) BUILD_ARGS+=(--install) ;;
       --patch-only) STOP_AFTER=patch ;;
@@ -32,7 +35,11 @@ parse_args() {
       --fresh|--new)
         [ -z "$SOURCE_MODE" ] || die "--fresh、--new、--dir 只能用一个"
         SOURCE_MODE=${1#--} ;;
-      --dir|--skip)
+      --skip)
+        # 只写 --skip（后面没有、是别的参数或者项目名）：跳过所有能跳过的
+        if [ $# -lt 2 ] || [[ $2 == -* ]] || [ -f "$ROOT/$2/app.conf" ]; then SKIP_ALL=1
+        else set -- "$1=$2" "${@:3}"; continue; fi ;;
+      --dir)
         [ $# -ge 2 ] || die "$1 后面要跟一个值"
         set -- "$1=$2" "${@:3}"; continue ;;
       --dir=*)
@@ -190,4 +197,98 @@ skipped() {
   local s
   for s in "${SKIP[@]}"; do [ "$s" = "$1" ] && return 0; done
   return 1
+}
+
+# 这个项目里绕开 kxbuild 问题的地方，一处一行：<问题>\t<在哪>\t<哪一步>\t<能不能跳过：yes、new、no>\t<说明>
+#   脚本里的 kxbuild-workaround <问题> <函数>：有 <函数>_undo 就能在现在的克隆里跳过；没有的话，这一步改过的东西留在克隆里，
+#     要在新克隆里（--new、--fresh，或者还没克隆）才能跳过
+#   patches/ 里第一行只写着「kxbuild-workaround: <问题>」的补丁能跳过；后面还有说明的（只有其中一处是）跳不了
+# 要在 build.sh 引入 prepare.sh 之后调用（要知道有哪些 _undo）。
+workaround_sites() {
+  local f id fn rest clean=""
+  [ ! -d "$SRC_DIR/.git" ] || [ "$SOURCE_MODE" = new ] || [ "$SOURCE_MODE" = fresh ] || clean=no
+  for f in "$STACK_DIR/lib/common.sh" "$APP_CONF_DIR/prepare.sh"; do
+    [ -f "$f" ] || continue
+    while read -r id fn; do
+      if declare -F "${fn}_undo" >/dev/null; then
+        printf '%s\t%s\t%s\tyes\t能跳过\n' "$id" "${f#"$STACK_DIR"/}" "$fn"
+      elif [ -z "$clean" ]; then
+        printf '%s\t%s\t%s\tyes\t能跳过（新克隆）\n' "$id" "${f#"$STACK_DIR"/}" "$fn"
+      else
+        printf '%s\t%s\t%s\tnew\t要新克隆：这一步改过的东西留在克隆里撤不掉\n' "$id" "${f#"$STACK_DIR"/}" "$fn"
+      fi
+    done < <(sed -n -E 's/^[[:space:]]*kxbuild-workaround ([a-z0-9-]+) ([A-Za-z_][A-Za-z0-9_]*).*/\1 \2/p' "$f")
+  done
+  for f in "$APP_CONF_DIR"/patches/*.patch; do
+    [ -f "$f" ] || continue
+    rest=$(sed -n '1s/^kxbuild-workaround: //p' "$f")
+    [ -n "$rest" ] || continue
+    id=$(grep -oE '^[a-z0-9-]+' <<<"$rest")
+    if [ "$rest" = "$id" ]; then
+      printf '%s\t%s\t补丁\tyes\t能跳过（打过的会撤掉）\n' "$id" "${f#"$STACK_DIR"/}"
+    else
+      printf '%s\t%s\t补丁\tno\t跳不了：补丁里还有别的改动，照样打\n' "$id" "${f#"$STACK_DIR"/}"
+    fi
+  done
+}
+
+# 用了 --skip 时，编译完说一句结果：跳过了绕开的步骤照样编得过，就是这个 kxbuild 编译时不再出这些问题。
+# 用法：skip_result ok|fail
+skip_result() {
+  [ ${#SKIP[@]} -gt 0 ] || return 0
+  if [ "$1" = ok ]; then
+    echo "跳过了绕开 ${SKIP[*]} 的步骤，照样编译成功：kxbuild $(kxbuild_version) 编译时不再出这些问题。"
+  else
+    echo "跳过了绕开 ${SKIP[*]} 的步骤，编译失败：kxbuild $(kxbuild_version) 可能还没修好其中的问题，也可能是别的原因，看上面的报错；一次只 --skip 一个能分清是哪个。"
+  fi
+}
+
+# --skips：列出这个项目能跳过哪些问题
+list_skips() {
+  local sites
+  sites=$(workaround_sites)
+  if [ -z "$sites" ]; then echo "$APP 没有绕开 kxbuild 问题的步骤。"; return 0; fi
+  echo "$APP 绕开了这些 kxbuild 问题（克隆：$SRC_DIR${SOURCE_MODE:+，--$SOURCE_MODE}）："
+  # 按问题分组：先写这个问题能不能跳过，下面列每一处
+  awk -F'\t' '
+    !($1 in n) { order[++k] = $1 }
+    { n[$1]++; c[$1, $4]++; line[$1, n[$1]] = sprintf("      %s%s  %s", $2, ($3 == "补丁" ? "" : "：" $3), $5) }
+    END {
+      for (i = 1; i <= k; i++) {
+        id = order[i]
+        if (c[id, "new"]) v = "要新克隆（--new、--fresh）"
+        else if (!c[id, "yes"]) v = "跳不了"
+        else if (c[id, "no"]) v = "能跳过一部分"
+        else v = "能跳过"
+        printf "\n  %s：%s\n", id, v
+        for (j = 1; j <= n[id]; j++) print line[id, j]
+      }
+    }' <<<"$sites"
+  echo
+  echo "用 --skip <问题> 跳过，上次留下的改动会改回去。"
+}
+
+# --skip 写的问题要在这个项目里有、能跳过；有一处跳不了的提醒一下。
+# 只写 --skip：跳过这个项目里所有能跳过的问题，一处都跳不了的照样做
+check_skips() {
+  local id sites s
+  [ ${#SKIP[@]} -gt 0 ] || [ -n "$SKIP_ALL" ] || return 0
+  sites=$(workaround_sites)
+  if [ -n "$SKIP_ALL" ]; then
+    [ -n "$sites" ] || { echo "$APP 没有绕开 kxbuild 问题的步骤，--skip 不用跳什么。"; return 0; }
+    awk -F'\t' '!($1 in y) { order[++k] = $1; y[$1] = 0 } $4 == "yes" { y[$1] = 1 }
+      END { for (i = 1; i <= k; i++) if (!y[order[i]]) print "注意：" order[i] " 一处都跳不了，照样做。" }' <<<"$sites"
+    mapfile -t SKIP < <(awk -F'\t' '$4 == "yes" && !seen[$1]++ { print $1 }' <<<"$sites")
+    [ ${#SKIP[@]} -gt 0 ] || return 0
+    echo "跳过所有能跳过的：${SKIP[*]}"
+  fi
+  for id in "${SKIP[@]}"; do
+    s=$(awk -F'\t' -v id="$id" '$1 == id' <<<"$sites")
+    [ -n "$s" ] || die "$APP 里没有绕开 $id 的步骤。用 --skips 看能跳过哪些。"
+    if awk -F'\t' '$4 == "new"' <<<"$s" | grep -q .; then
+      die "--skip $id：$(awk -F'\t' '$4 == "new" { print $2 "：" $3; exit }' <<<"$s") 改过的东西留在 $SRC_DIR 里撤不掉，加 --new 或 --fresh 在新克隆里跳过。"
+    fi
+    awk -F'\t' '$4 == "yes"' <<<"$s" | grep -q . || die "--skip $id：绕开它的地方都跳不了（$(cut -f2 <<<"$s" | tr '\n' ' ')）。"
+    awk -F'\t' '$4 == "no" { print "注意：--skip " $1 " 时 " $2 " 跳不了，照样打。" }' <<<"$s"
+  done
 }
