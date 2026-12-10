@@ -31,8 +31,8 @@ check_tools() {
   need_cmd kxbuildfix "它在 https://github.com/iosxqpa/kxbuildfix ，克隆后 go build -o kxbuildfix . ，再把所在目录加进 PATH。"
 }
 
-# 编这几个项目用的是这个版本，更早的没有试过。
-KXBUILD_MIN=1.0.2026120609
+# 要这个版本或更新的：更早的版本编 MusicFree 时会碰上 kxbuild 的两个问题（hermesc 用成 macOS 版、-Wdocumentation 让 clang 崩溃），这个版本修好了。
+KXBUILD_MIN=1.0.2026121013
 
 check_node() {
   local have
@@ -150,24 +150,16 @@ remove_caps() {
   run kxbuildfix appcaps rm-cap "$APP_DIR/$(workspace)" --all | tail -6
 }
 
-# 关掉文档注释的检查（-Wdocumentation，只是警告）：MusicFree 的 expo-modules-core 要这样才编得过，
-# 对别的项目没有影响，所以每个项目都加。
-BUILD_SETTINGS=()
-no_documentation_warnings() { BUILD_SETTINGS+=(-D CLANG_WARN_DOCUMENTATION_COMMENTS=NO); }
-no_documentation_warnings_undo() { :; }   # 只加在这一次的编译参数里，没有留下什么
-
 # kxbuild build，输出写到下一个 buildN.log。
 build_app() {
   local log ws rc=0
   log=$(next_log build)
   ws=$(workspace)
-  say "kxbuild build（输出在 $log）"
-  kxbuild-workaround wdocumentation-clang-crash no_documentation_warnings
-  echo "kxbuild build $ws -c Release${BUILD_SETTINGS[*]:+ ${BUILD_SETTINGS[*]}}${*:+ $*}"
+  say "kxbuild build $ws -c Release${*:+ $*}（输出在 $log）"
   SECONDS=0
   # CI=1：打包 JS 时 Metro 不监视文件（编 Release 用不到）。开着 VS Code 之类的编辑器时 inotify 的额度可能被占满，
   # Metro 一监视就报 ENOSPC: System limit for number of file watchers reached。
-  (cd "$APP_DIR" && run env CI=1 kxbuild build "$ws" -c Release "${BUILD_SETTINGS[@]}" "$@" >> "$log" 2>&1) || rc=$?
+  (cd "$APP_DIR" && run env CI=1 kxbuild build "$ws" -c Release "$@" >> "$log" 2>&1) || rc=$?
   if [ $rc -ne 0 ]; then
     grep -n -E "error:|Error:|fatal" "$log" | cut -c1-300 | head -12 || true
     skip_result fail

@@ -57,9 +57,9 @@
 有几步是为了绕开 kxbuild 自己的问题，README 里标着「等 kxbuild 修复」，脚本里写成 `kxbuild-workaround <问题> <函数>`，默认都做。kxbuild 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
 
 ```bash
-./build.sh MusicFree --skips                                # 看这个项目绕开了哪些问题、能不能跳过
-./build.sh MusicFree --skip wdocumentation-clang-crash
-./build.sh MusicFree --skip                                 # 不写问题：跳过所有能跳过的
+./build.sh lx-music-mobile --skips                          # 看这个项目绕开了哪些问题、能不能跳过
+./build.sh lx-music-mobile --skip cxx-module-map-file
+./build.sh lx-music-mobile --skip                           # 不写问题：跳过所有能跳过的
 ```
 
 `--skips` 按问题列出每一处，以及在现在这份克隆里能不能跳过：

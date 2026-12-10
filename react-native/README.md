@@ -22,7 +22,7 @@
 | cmake、ninja | ReadAny、JKVideo 要（`sudo apt install cmake ninja-build`） |
 | curl、unzip、zip | ReadAny 要 |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。脚本要求 kxbuild 是 1.0.2026120609 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。脚本要求 kxbuild 是 1.0.2026121013 或更新的版本。
 
 ## 怎么用
 
@@ -62,10 +62,7 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 4. `kxbuild doctor <工程>`：认出是 React Native 还是 Expo 工程，改好工程里的几处；没有 `ios/` 的 Expo 工程由它跑 `expo prebuild` 生成。
 5. `pod install`。
 6. `kxbuildfix appcaps rm-cap --all`：去掉工程里声明的能力，见「签名和能力」。
-7. `kxbuild build ios/<工程>.xcworkspace -c Release -D CLANG_WARN_DOCUMENTATION_COMMENTS=NO`（加 `--install` 就装到手机）。后面的 `-D` 关掉文档注释的检查（只是警告），MusicFree 要这样才编得过，对别的项目没有影响，所以都加。编译时还设了 `CI=1`，打包 JS 时 Metro 就不监视文件：开着 VS Code 之类的编辑器时 inotify 的额度可能被占满，Metro 一监视就报 `ENOSPC: System limit for number of file watchers reached`。
-
-   <!-- kxbuild-workaround: wdocumentation-clang-crash -->
-   > **等 kxbuild 修复**：`-D CLANG_WARN_DOCUMENTATION_COMMENTS=NO` 这一项：不加的话编 MusicFree 的 `expo-modules-core` 时 clang 崩溃，报 `clang frontend command failed with exit code 139`。修好后这一项会去掉。
+7. `kxbuild build ios/<工程>.xcworkspace -c Release`（加 `--install` 就装到手机）。编译时设了 `CI=1`，打包 JS 时 Metro 就不监视文件：开着 VS Code 之类的编辑器时 inotify 的额度可能被占满，Metro 一监视就报 `ENOSPC: System limit for number of file watchers reached`。
 
 项目特有的步骤在 `react-native/<项目>/prepare.sh` 里，分三段：`before_doctor`（第 3 步之后、doctor 之前）、`after_doctor`（doctor 之后）、`after_pod`（`pod install` 之后）。
 
