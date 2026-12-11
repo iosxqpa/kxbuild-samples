@@ -36,10 +36,6 @@
 
     <!-- kxbuild-workaround: script-phase-ld-macho -->
     > **等 kxbuild 修复**：只是 `-fuse-ld=bfd` 这一处：不加的话编 lemon 报 `ld64.lld: error: unknown argument '-plugin'`（本机的 `cc` 调到了 PATH 上 kxbuild 工具链里的 `ld`）。修好后这一步会去掉。
-- `patches/react-native-screens.patch`：`ios/RNSScreenStackHeaderConfig.mm` 里两个 `static constexpr auto DEFAULT_TITLE_..._FONT_SIZE = @17/@34` 改成 `static NSNumber *const`，这里的版本是 4.16.0，这样才编得过（新版的 react-native-screens 自己也改成了 `NSNumber` 常量）。
-
-  <!-- kxbuild-workaround: rnscreens-constexpr-patch-dropped -->
-  > **等 kxbuild 修复**：不改的话报 `error: constexpr variable 'DEFAULT_TITLE_FONT_SIZE' must be initialized by a constant expression`。kxbuild 的 doctor 以前会做这个修改，新版不做了。修好后这一步会去掉。
 - 仓库里提交的文件一个没改。
 
 ## onnxruntime-c 从哪来
@@ -56,7 +52,7 @@
 ## 脚本做的步骤（doctor 和编译之外）
 
 - 在仓库根目录 `corepack pnpm install --frozen-lockfile`，带上 `npm_config_onnxruntime_node_install_cuda=skip`。
-- 给 `node_modules` 里的 `react-native-static-server`、`react-native-screens` 打补丁。
+- 给 `node_modules` 里的 `react-native-static-server` 打补丁。
 - `prepare.sh`，doctor 之前：
   - `node scripts/build-reader.js` 生成阅读器页面（上游的 `preprebuild` 也先跑它；生成的和仓库里提交的一样）。
   - 在 `packages/app-expo/node_modules` 里建 `react-native`、`expo`、`react-native-screens` 三个链接，指向仓库根目录 `node_modules` 里的同名包，doctor 才会生成 `ios/`。

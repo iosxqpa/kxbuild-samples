@@ -33,15 +33,11 @@ Expo 工程，没有 `ios/`，doctor 跑 `expo prebuild` 生成。`app.json` 里
 - `project.patch`：`package.json` 加 `"expo": {"autolinking": {"ios": {"exclude": ["expo-av"]}}}`。
 - `patches/@dr.pogodin+react-native-static-server.patch`：同 ReadAny。
 - `patches/expo-router.patch`：`ios/LinkPreview/LinkPreviewNativeActionView.swift` 里给 `subtitle` 加 iOS 16 的判断。
-- `patches/react-native-screens.patch`：`ios/RNSScreenStackHeaderConfig.mm` 里两个 `static constexpr auto DEFAULT_TITLE_..._FONT_SIZE = @17/@34` 改成 `static NSNumber *const`，这里的版本是 4.23.0，这样才编得过（新版的 react-native-screens 自己也改成了 `NSNumber` 常量）。
-
-  <!-- kxbuild-workaround: rnscreens-constexpr-patch-dropped -->
-  > **等 kxbuild 修复**：不改的话报 `error: constexpr variable 'DEFAULT_TITLE_FONT_SIZE' must be initialized by a constant expression`。kxbuild 的 doctor 以前会做这个修改，新版不做了。修好后这一步会去掉。
 
 ## 脚本做的步骤（doctor 和编译之外）
 
 - `npm ci`。
-- 给 `node_modules` 里的 `react-native-static-server`、`expo-router`、`react-native-screens` 打补丁。
+- 给 `node_modules` 里的 `react-native-static-server`、`expo-router` 打补丁。
 - `prepare.sh`，doctor 之后：`ios/.xcode.env.local` 里设 `SENTRY_DISABLE_AUTO_UPLOAD=true`；prebuild 生成的 `ios/JKVideo.xcodeproj/project.pbxproj` 里，Sentry 的两处 `/bin/sh` 改成 `/bin/bash`。
 - `pod install`。
 

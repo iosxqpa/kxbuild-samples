@@ -22,7 +22,7 @@
 | cmake、ninja | ReadAny、JKVideo 要（`sudo apt install cmake ninja-build`） |
 | curl、unzip、zip | ReadAny 要 |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。脚本要求 kxbuild 是 1.0.2026121013 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。脚本要求 kxbuild 是 1.0.2026121115 或更新的版本。
 
 ## 怎么用
 

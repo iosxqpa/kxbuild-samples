@@ -58,7 +58,7 @@
 
 ```bash
 ./build.sh lx-music-mobile --skips                          # 看这个项目绕开了哪些问题、能不能跳过
-./build.sh lx-music-mobile --skip cxx-module-map-file
+./build.sh lx-music-mobile --skip xcrun-cc-ignores-arch
 ./build.sh lx-music-mobile --skip                           # 不写问题：跳过所有能跳过的
 ```
 

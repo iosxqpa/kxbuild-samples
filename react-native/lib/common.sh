@@ -31,8 +31,9 @@ check_tools() {
   need_cmd kxbuildfix "它在 https://github.com/iosxqpa/kxbuildfix ，克隆后 go build -o kxbuildfix . ，再把所在目录加进 PATH。"
 }
 
-# 要这个版本或更新的：更早的版本编 MusicFree 时会碰上 kxbuild 的两个问题（hermesc 用成 macOS 版、-Wdocumentation 让 clang 崩溃），这个版本修好了。
-KXBUILD_MIN=1.0.2026121013
+# 要这个版本或更新的：更早的版本会碰上 kxbuild 的几个问题（hermesc 用成 macOS 版、-Wdocumentation 让 clang 崩溃、
+# doctor 不再改 react-native-screens、C++ 文件带上依赖的 module map），到这个版本都修好了。
+KXBUILD_MIN=1.0.2026121115
 
 check_node() {
   local have
