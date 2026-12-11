@@ -20,30 +20,36 @@ stacks() {
   done
 }
 
-app="" rest=()
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --list)
-      for s in $(stacks); do printf '\n[%s]\n' "$s"; "$ROOT/$s/build.sh" --list; done
-      exit 0 ;;
-    -h|--help) usage; exit 0 ;;
-    --dir|--skip|--extra) [ $# -ge 2 ] || die "$1 后面要跟一个值"; rest+=("$1" "$2"); shift ;;   # 带一个值的参数
-    -*) rest+=("$1") ;;
-    *) [ -z "$app" ] || die "一次只编一个项目"; app="$1" ;;
-  esac
-  shift
-done
-[ -n "$app" ] || { usage; exit 1; }
-
-if [[ "$app" == */* ]]; then
-  stack="${app%%/*}" name="${app#*/}"
-  [ -x "$ROOT/$stack/build.sh" ] || die "没有这个技术栈：$stack。有：$(stacks | tr '\n' ' ')"
-else
-  name="$app" stack=""
+# 找到项目在哪个技术栈：参数是 <技术栈>/<项目> 或 <项目>、而且有这个项目的目录，才算项目名
+find_app() {
+  local s
+  if [[ "$1" == */* ]]; then
+    [ -x "$ROOT/${1%%/*}/build.sh" ] && [ -f "$ROOT/$1/app.conf" ] && { stack="${1%%/*}" name="${1#*/}"; return 0; }
+    return 1
+  fi
   for s in $(stacks); do
-    [ -d "$ROOT/$s/$name" ] && { stack="$s"; break; }
+    [ -f "$ROOT/$s/$1/app.conf" ] && { stack="$s" name="$1"; return 0; }
   done
-  [ -n "$stack" ] || die "没有这个项目：$name。用 ./build.sh --list 看有哪些。"
+  return 1
+}
+
+# 这里只认项目名，别的参数（连同它们的值）原样交给技术栈的 build.sh，由它来解析
+stack="" name="" rest=()
+for arg in "$@"; do
+  if [ -z "$name" ] && [[ "$arg" != -* ]] && find_app "$arg"; then continue; fi
+  rest+=("$arg")
+done
+
+if [ -z "$name" ]; then
+  for arg in "$@"; do
+    case "$arg" in
+      --list) for s in $(stacks); do printf '\n[%s]\n' "$s"; "$ROOT/$s/build.sh" --list; done; exit 0 ;;
+      -h|--help) usage; exit 0 ;;
+      -*) ;;
+      *) die "没有这个项目：$arg。用 ./build.sh --list 看有哪些。" ;;
+    esac
+  done
+  usage; exit 1
 fi
 
 exec "$ROOT/$stack/build.sh" "$name" "${rest[@]}"
