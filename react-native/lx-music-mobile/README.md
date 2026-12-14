@@ -27,10 +27,6 @@
 
 - `npm ci`。
 - `NO_FLIPPER=1 pod install`。
-- `prepare.sh`，`pod install` 之后（每次 `pod install` 之后都要改），这样才编得过：`ios/Pods/glog/src/config.h` 里的 `#define HAVE_SYSCALL_H 1` 改成 `/* #undef HAVE_SYSCALL_H */`（iPhone 的 SDK 里没有 `<syscall.h>`）。
-
-  <!-- kxbuild-workaround: xcrun-cc-ignores-arch -->
-  > **等 kxbuild 修复**：不改的话报 `ios/Pods/glog/src/raw_logging.cc:54:10: error: 'syscall.h' file not found`：`pod install` 时 glog 的配置脚本用 `xcrun` 给的 `cc` 检查头文件，它带着 `-arch arm64 -isysroot <iOS SDK>` 测到的还是本机 Linux 的头文件。修好后这一步会去掉。
 
 ## 为什么打不开
 

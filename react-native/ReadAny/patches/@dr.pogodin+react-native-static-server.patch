@@ -1,4 +1,3 @@
-kxbuild-workaround: script-phase-ld-macho（只有 lighttpd1.4/src/CMakeLists.txt 里 lemon 的 -fuse-ld=bfd 那一处）
 --- a/ReactNativeStaticServer.podspec
 +++ b/ReactNativeStaticServer.podspec
 @@ -74,6 +74,32 @@
@@ -59,24 +58,3 @@ kxbuild-workaround: script-phase-ld-macho（只有 lighttpd1.4/src/CMakeLists.tx
  endif()
  
  if(CMAKE_SYSTEM_NAME MATCHES "Android|Windows")
---- a/lighttpd1.4/src/CMakeLists.txt
-+++ b/lighttpd1.4/src/CMakeLists.txt
-@@ -920,7 +920,7 @@
- 	# a parent CMake config.
- 	if(NOT CMAKE_HOST_SYSTEM_NAME MATCHES "Windows")
- 	# custom compile lemon using native compiler
--	if(CMAKE_SYSTEM_NAME MATCHES "iOS")
-+	if(CMAKE_SYSTEM_NAME MATCHES "iOS" AND NOT CMAKE_HOST_SYSTEM_NAME MATCHES "Linux")
- 		execute_process(
- 			COMMAND xcrun --sdk macosx --show-sdk-path
- 			OUTPUT_VARIABLE MACOSX_SDK_PATH
-@@ -932,6 +932,9 @@
- 			-I ${MACOSX_SDK_PATH}/usr/include
- 			-L ${MACOSX_SDK_PATH}/usr/lib
- 		)
-+	elseif(CMAKE_SYSTEM_NAME MATCHES "iOS" AND CMAKE_HOST_SYSTEM_NAME MATCHES "Linux")
-+		# On Linux, link the host tool lemon with GNU ld
-+		set(LEMON_BUILD_FLAGS -fuse-ld=bfd)
- 	endif()
- 	add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/lemon
- 		COMMAND cc

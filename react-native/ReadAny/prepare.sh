@@ -8,36 +8,9 @@ ONNXRUNTIME_VERSION=1.24.3   # 和 JS 包 onnxruntime-react-native 的版本一�
 ONNXRUNTIME_NUPKG_URL=https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/$ONNXRUNTIME_VERSION/microsoft.ml.onnxruntime.$ONNXRUNTIME_VERSION.nupkg
 ONNXRUNTIME_NUPKG_SHA256=e4ab3b236c1b803e1e7167fe9a75caa1b82a2fd4ae82abbd130937c07517bcdb
 
-# 依赖装在仓库根目录的 node_modules（pnpm workspace，node-linker=hoisted）。
-# 在 packages/app-expo/node_modules 里建三个链接指向根目录的同名包，doctor 才会生成 ios/。
-HOISTED_LINKS=(react-native expo react-native-screens)
-link_hoisted_packages() {
-  local p
-  mkdir -p "$APP_DIR/node_modules"
-  for p in "${HOISTED_LINKS[@]}"; do
-    [ -d "$SRC_DIR/node_modules/$p" ] || die "根目录的 node_modules 里没有 $p"
-    if [ -e "$APP_DIR/node_modules/$p" ]; then
-      echo "packages/app-expo/node_modules/$p 已经有了"
-    else
-      ln -s "../../../node_modules/$p" "$APP_DIR/node_modules/$p"
-      echo "packages/app-expo/node_modules/$p → node_modules/$p"
-    fi
-  done
-}
-link_hoisted_packages_undo() {
-  local p
-  for p in "${HOISTED_LINKS[@]}"; do
-    if [ -L "$APP_DIR/node_modules/$p" ]; then
-      rm "$APP_DIR/node_modules/$p"
-      echo "去掉了链接 packages/app-expo/node_modules/$p"
-    fi
-  done
-}
-
 before_doctor() {
   # 阅读器页面 assets/reader/reader.html。上游的 preprebuild、preios 都先跑这一步。
   (cd "$APP_DIR" && run node scripts/build-reader.js) || die "生成阅读器页面失败"
-  kxbuild-workaround expo-monorepo-hoisted-node-modules link_hoisted_packages
 }
 
 # onnxruntime-react-native 依赖的 onnxruntime-c 这个 Pod 只能从 download.onnxruntime.ai 下载，这个地址取不到。

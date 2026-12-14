@@ -25,17 +25,13 @@
 |---|---|---|
 | 装依赖时：`node_modules/onnxruntime-node postinstall: Error: Failed to download the binaries: 404 Not Found.` | 桌面端用的 `onnxruntime-node` 的安装脚本在 Linux 上没找到 `nvcc`，就当成有 CUDA 12 去下 GPU 版，那个地址 404，见[装依赖时去下 GPU 版](https://iosxqpa.github.io/blog/react-native-apps-without-mac/#装依赖时去下-gpu-版) | 装依赖时设 `npm_config_onnxruntime_node_install_cuda=skip`（报错里提示的开关），写在 `app.conf` 的 `INSTALL_ENV` |
 | `pod install`：`[!] Error installing onnxruntime-c`，`curl: (60) SSL: no alternative certificate subject name matches target host name 'download.onnxruntime.ai'` | `onnxruntime-c` 这个 Pod 只能从 `download.onnxruntime.ai` 下载，这个地址取不到，见[下载地址失效](https://iosxqpa.github.io/blog/react-native-apps-without-mac/#下载地址失效) | 改用 NuGet 上微软的 `Microsoft.ML.OnnxRuntime` 1.24.3 里的 iOS 库自己打一个 Pod，见下面 |
-| `CMake Error: Could not create named generator Xcode`，接着 `error: PhaseScriptExecution failed (in target 'ReactNativeStaticServer' from project 'Pods')` | 依赖 `@dr.pogodin/react-native-static-server`（给阅读器页面开本地 HTTP 服务）在编译时用 CMake 的 Xcode 生成器编 lighttpd，Linux 上的 CMake 没有它，见[CMake 没有 Xcode 生成器](https://iosxqpa.github.io/blog/react-native-apps-without-mac/#cmake-没有-xcode-生成器) | 改这个依赖的三个文件，只在 Linux 上生效：用 Ninja 和一份按这次编译的 SDK 写的 CMake 工具链文件编（`patches/@dr.pogodin+react-native-static-server.patch`） |
+| `CMake Error: Could not create named generator Xcode`，接着 `error: PhaseScriptExecution failed (in target 'ReactNativeStaticServer' from project 'Pods')` | 依赖 `@dr.pogodin/react-native-static-server`（给阅读器页面开本地 HTTP 服务）在编译时用 CMake 的 Xcode 生成器编 lighttpd，Linux 上的 CMake 没有它，见[CMake 没有 Xcode 生成器](https://iosxqpa.github.io/blog/react-native-apps-without-mac/#cmake-没有-xcode-生成器) | 改这个依赖的两个文件，只在 Linux 上生效：用 Ninja 和一份按这次编译的 SDK 写的 CMake 工具链文件编（`patches/@dr.pogodin+react-native-static-server.patch`） |
 
 ## 改了什么
 
 - `patches/@dr.pogodin+react-native-static-server.patch`，改的是 `node_modules` 里的这个依赖，只在 Linux 上生效：
   - `ReactNativeStaticServer.podspec`：编译时按这次编译的 `SDKROOT`、部署版本和 `xcrun -find clang` 写一份 CMake 工具链文件，用 Ninja 编。
   - `CMakeLists.txt`：PCRE2 的子构建也用 Ninja。
-  - `lighttpd1.4/src/CMakeLists.txt`：编 lemon（编译过程中在本机运行的代码生成工具）时不去找 macOS 的 SDK，用 `-fuse-ld=bfd` 链接，这样才编得过。
-
-    <!-- kxbuild-workaround: script-phase-ld-macho -->
-    > **等 kxbuild 修复**：只是 `-fuse-ld=bfd` 这一处：不加的话编 lemon 报 `ld64.lld: error: unknown argument '-plugin'`（本机的 `cc` 调到了 PATH 上 kxbuild 工具链里的 `ld`）。修好后这一步会去掉。
 - 仓库里提交的文件一个没改。
 
 ## onnxruntime-c 从哪来
@@ -55,10 +51,6 @@
 - 给 `node_modules` 里的 `react-native-static-server` 打补丁。
 - `prepare.sh`，doctor 之前：
   - `node scripts/build-reader.js` 生成阅读器页面（上游的 `preprebuild` 也先跑它；生成的和仓库里提交的一样）。
-  - 在 `packages/app-expo/node_modules` 里建 `react-native`、`expo`、`react-native-screens` 三个链接，指向仓库根目录 `node_modules` 里的同名包，doctor 才会生成 `ios/`。
-
-    <!-- kxbuild-workaround: expo-monorepo-hoisted-node-modules -->
-    > **等 kxbuild 修复**：依赖装在 monorepo 根目录时，doctor 只在 `packages/app-expo/node_modules` 里找 `expo`、`react-native`，找不到就认不出是 Expo 工程，不 prebuild，也不报错。修好后这一步会去掉。
 - `prepare.sh`，doctor 之后：做 `onnxruntime-c` 的 Pod，`ios/Podfile` 里加那一行。
 - `pod install`。
 
