@@ -1,4 +1,5 @@
-kxbuild-workaround: toolchain-missing-tools（build_xcframework.sh：没有模拟器 SDK 时只编真机，自己写 XCFramework 的 Info.plist）
+kxbuild-workaround: toolchain-no-simulator-sdk（build_xcframework.sh：没有模拟器 SDK 时只编真机）
+kxbuild-workaround: toolchain-no-create-xcframework（build_xcframework.sh：自己写 XCFramework 的 Info.plist）
 kxbuild-workaround: apple-libtool-not-on-path（build_xcframework.sh：libtool 改成 xcrun libtool）
 
 diff --git a/ios/Vendor/LXLibFLAC/build_xcframework.sh b/ios/Vendor/LXLibFLAC/build_xcframework.sh
