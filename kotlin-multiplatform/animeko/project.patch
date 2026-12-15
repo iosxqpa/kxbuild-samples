@@ -1,0 +1,73 @@
+kxbuild-workaround: kxbuild-kmp-cocoapods-tasks（app/shared/application/build.gradle.kts 里放开 Kotlin CocoaPods 插件只在 macOS 上跑的任务、写空的 SwiftPM 链接参数文件这两段；去掉 getOs() 判断、加 Sentry 的 Pod、本机 spec 仓库是项目自己的事）
+diff --git a/app/shared/application/build.gradle.kts b/app/shared/application/build.gradle.kts
+index 3b7051210..affb4a72c 100644
+--- a/app/shared/application/build.gradle.kts
++++ b/app/shared/application/build.gradle.kts
+@@ -44,7 +44,7 @@ kotlin {
+ }
+ 
+ kotlin {
+-    if (enableIos && buildIosFramework && getOs() == Os.MacOS) {
++    if (enableIos && buildIosFramework) {
+         // Sentry requires cocoapods for its dependencies
+         extensions.configure<CocoapodsExtension> {
+             // https://kotlinlang.org/docs/native-cocoapods.html#configure-existing-project
+@@ -55,10 +55,45 @@ kotlin {
+                 transitiveExport = false
+                 export(projects.app.shared.appPlatform)
+             }
++            // 本机的 spec 仓库 (local.properties 的 ani.ios.podSpecRepo): 替换下载地址失效的 Pod
++            getPropertyOrNull("ani.ios.podSpecRepo")?.let { repo -> specRepos { url(repo) } }
+             pod("onnxruntime-objc") {
+                 version = libs.versions.onnxruntime.get()
+             }
+             // iOS Firebase SDKs are linked from the host Podfile
++            // Sentry 的 Gradle 插件只在 macOS 上自动加这个 Pod (只链接), 别的系统上照它的写法加上
++            if (getOs() != Os.MacOS) {
++                pod("Sentry") {
++                    version = "~> 8.49.0"
++                    linkOnly = true
++                    extraOpts += listOf("-compiler-option", "-fmodules")
++                }
++            }
++        }
++        // Kotlin 的 CocoaPods 插件只在 macOS 上运行这几个任务 (onlyIf hostIsMac); kxbuild 提供 pod、xcodebuild, 让它们照常运行
++        tasks.matching { t ->
++            t.name == "podGenIos" || t.name == "podInstallSyntheticIos" || t.name.startsWith("podSetupBuild") ||
++                t.name.startsWith("podBuild") || t.name.startsWith("cinteropOnnxruntime") || t.name.startsWith("linkPod")
++        }.configureEach { setOnlyIf { true } }
++        // 链接前要读 SwiftPM 导入写的链接参数 (一行); 在 macOS 上由 dumpXcodebuildArgsIphoneos 写, 别的系统上跳过了。
++        // 这个工程没有 SwiftPM 依赖, 参数是空的, 写一个空行
++        val emptySwiftImportLdDump = tasks.register("emptySwiftImportLdDump") {
++            val dump = layout.buildDirectory.file("kotlin/swiftImportLdDump/iphoneos/arm64.framework.ld")
++            outputs.file(dump)
++            doLast { dump.get().asFile.run { parentFile.mkdirs(); if (!exists()) writeText("\n") } }
++        }
++        tasks.matching { it.name.startsWith("linkPod") && it.name.endsWith("IosArm64") }
++            .configureEach { dependsOn(emptySwiftImportLdDump) }
++        // 插件总把 CocoaPods 主仓库写在 Podfile 第一行, 同一版本的 podspec 取排在前面的源; 把本机的 spec 仓库挪到最前面
++        getPropertyOrNull("ani.ios.podSpecRepo")?.let { repo ->
++            val syntheticPodfile = layout.buildDirectory.file("cocoapods/synthetic/ios/Podfile")
++            tasks.named("podGenIos") {
++                doLast {
++                    val f = syntheticPodfile.get().asFile
++                    val line = "source '$repo'\n"
++                    f.writeText(line + f.readText().replace(line, ""))
++                }
++            }
+         }
+ 
+         val httpDownloaderProject = project(":utils:http-downloader")
+diff --git a/build-logic/src/main/kotlin/aniIos.kt b/build-logic/src/main/kotlin/aniIos.kt
+index 0bad6d8c1..3dd87ff3e 100644
+--- a/build-logic/src/main/kotlin/aniIos.kt
++++ b/build-logic/src/main/kotlin/aniIos.kt
+@@ -31,7 +31,7 @@ fun Project.configureAniIosTestResources() {
+ 
+ /** CocoaPods 集成, 只在 macOS 上有意义 (需要本机 pod 工具链). */
+ fun Project.configureAniCocoapods() {
+-    if (!enableIos || getOs() != Os.MacOS) return
++    if (!enableIos) return
+ 
+     apply(plugin = "org.jetbrains.kotlin.native.cocoapods")
+ 

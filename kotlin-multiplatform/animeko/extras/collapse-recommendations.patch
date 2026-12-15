@@ -1,0 +1,162 @@
+# 播放页的「相关推荐」默认折叠，点标题展开；设置 → 外观 → 条目标题里可以关掉（open-ani/animeko#2717）
+diff --git a/app/shared/app-data/src/commonMain/kotlin/data/models/preference/UISettings.kt b/app/shared/app-data/src/commonMain/kotlin/data/models/preference/UISettings.kt
+index c5e729843..5690902c8 100644
+--- a/app/shared/app-data/src/commonMain/kotlin/data/models/preference/UISettings.kt
++++ b/app/shared/app-data/src/commonMain/kotlin/data/models/preference/UISettings.kt
+@@ -96,6 +96,8 @@ data class MyCollectionsSettings(
+ data class SubjectAppearanceSettings(
+     /** 优先显示条目原名 (通常为日文), 而非 Bangumi 简体中文名. */
+     val useOriginalTitle: Boolean = false,
++    /** 播放页的「相关推荐」默认折叠, 点标题才展开 (#2717). */
++    val collapseEpisodeRecommendations: Boolean = true,
+ ) {
+     companion object {
+         @Stable
+diff --git a/app/shared/app-lang/src/androidMain/res/values-zh-rCN/strings.xml b/app/shared/app-lang/src/androidMain/res/values-zh-rCN/strings.xml
+index 3e09a0f93..8a517323d 100644
+--- a/app/shared/app-lang/src/androidMain/res/values-zh-rCN/strings.xml
++++ b/app/shared/app-lang/src/androidMain/res/values-zh-rCN/strings.xml
+@@ -1629,6 +1629,9 @@
+     <string name="subject_episode_select_media_source">选择数据源</string>
+     <string name="subject_episode_close_selector">关闭选择器</string>
+     <string name="subject_episode_related_recommendations">相关推荐</string>
++    <string name="subject_episode_related_recommendations_collapsed">点击展开</string>
++    <string name="settings_app_collapse_episode_recommendations">折叠相关推荐</string>
++    <string name="settings_app_collapse_episode_recommendations_description">播放页的相关推荐默认折叠，点标题才展开</string>
+     <string name="subject_episode_danmaku_time_shift_title">%1$s 弹幕时间校准</string>
+     <string name="subject_episode_danmaku_time_shift_description">调整弹幕出现时间以匹配当前视频。正值表示弹幕延后，负值表示弹幕提前。</string>
+     <string name="subject_episode_danmaku_time_shift_current_offset">当前偏移：%1$s</string>
+diff --git a/app/shared/app-lang/src/androidMain/res/values-zh-rHK/strings.xml b/app/shared/app-lang/src/androidMain/res/values-zh-rHK/strings.xml
+index 3ffe77630..1f7dee4b1 100644
+--- a/app/shared/app-lang/src/androidMain/res/values-zh-rHK/strings.xml
++++ b/app/shared/app-lang/src/androidMain/res/values-zh-rHK/strings.xml
+@@ -1592,6 +1592,9 @@
+     <string name="subject_episode_select_media_source">選擇數據源</string>
+     <string name="subject_episode_close_selector">關閉選擇器</string>
+     <string name="subject_episode_related_recommendations">相關推薦</string>
++    <string name="subject_episode_related_recommendations_collapsed">點擊展開</string>
++    <string name="settings_app_collapse_episode_recommendations">摺疊相關推薦</string>
++    <string name="settings_app_collapse_episode_recommendations_description">播放頁的相關推薦預設摺疊，點標題才展開</string>
+     <string name="subject_episode_danmaku_time_shift_title">%1$s 彈幕時間校準</string>
+     <string name="subject_episode_danmaku_time_shift_description">調整彈幕出現時間以匹配當前影片。正值表示彈幕延後，負值表示彈幕提前。</string>
+     <string name="subject_episode_danmaku_time_shift_current_offset">當前偏移：%1$s</string>
+diff --git a/app/shared/app-lang/src/androidMain/res/values-zh-rTW/strings.xml b/app/shared/app-lang/src/androidMain/res/values-zh-rTW/strings.xml
+index 660735cb1..2915bd7e0 100644
+--- a/app/shared/app-lang/src/androidMain/res/values-zh-rTW/strings.xml
++++ b/app/shared/app-lang/src/androidMain/res/values-zh-rTW/strings.xml
+@@ -1582,6 +1582,9 @@
+     <string name="subject_episode_select_media_source">選擇資料來源</string>
+     <string name="subject_episode_close_selector">關閉選擇器</string>
+     <string name="subject_episode_related_recommendations">相關推薦</string>
++    <string name="subject_episode_related_recommendations_collapsed">點擊展開</string>
++    <string name="settings_app_collapse_episode_recommendations">摺疊相關推薦</string>
++    <string name="settings_app_collapse_episode_recommendations_description">播放頁的相關推薦預設摺疊，點標題才展開</string>
+     <string name="subject_episode_danmaku_time_shift_title">%1$s 彈幕時間校準</string>
+     <string name="subject_episode_danmaku_time_shift_description">調整彈幕出現時間以匹配目前影片。正值表示彈幕延後，負值表示彈幕提前。</string>
+     <string name="subject_episode_danmaku_time_shift_current_offset">目前偏移：%1$s</string>
+diff --git a/app/shared/app-lang/src/androidMain/res/values/strings.xml b/app/shared/app-lang/src/androidMain/res/values/strings.xml
+index e3ee4e0fa..03e1eb9e2 100644
+--- a/app/shared/app-lang/src/androidMain/res/values/strings.xml
++++ b/app/shared/app-lang/src/androidMain/res/values/strings.xml
+@@ -1589,6 +1589,9 @@
+     <string name="subject_episode_select_media_source">Select resource</string>
+     <string name="subject_episode_close_selector">Close selector</string>
+     <string name="subject_episode_related_recommendations">Related recommendations</string>
++    <string name="subject_episode_related_recommendations_collapsed">Tap to show</string>
++    <string name="settings_app_collapse_episode_recommendations">Collapse related recommendations</string>
++    <string name="settings_app_collapse_episode_recommendations_description">Keep related recommendations on the playback page collapsed until you tap the title</string>
+     <string name="subject_episode_danmaku_time_shift_title">%1$s danmaku timing adjustment</string>
+     <string name="subject_episode_danmaku_time_shift_description">Adjust danmaku timing to match the current video. Positive values delay danmaku, negative values advance it.</string>
+     <string name="subject_episode_danmaku_time_shift_current_offset">Current offset: %1$s</string>
+diff --git a/app/shared/src/commonMain/kotlin/ui/subject/episode/details/EpisodeDetails.kt b/app/shared/src/commonMain/kotlin/ui/subject/episode/details/EpisodeDetails.kt
+index 3dc40c8bd..0bccece59 100644
+--- a/app/shared/src/commonMain/kotlin/ui/subject/episode/details/EpisodeDetails.kt
++++ b/app/shared/src/commonMain/kotlin/ui/subject/episode/details/EpisodeDetails.kt
+@@ -40,6 +40,8 @@ import androidx.compose.foundation.lazy.LazyListScope
+ import androidx.compose.foundation.text.selection.SelectionContainer
+ import androidx.compose.material.icons.Icons
+ import androidx.compose.material.icons.rounded.Close
++import androidx.compose.material.icons.rounded.ExpandLess
++import androidx.compose.material.icons.rounded.ExpandMore
+ import androidx.compose.material3.BottomSheetDefaults
+ import androidx.compose.material3.CardDefaults
+ import androidx.compose.material3.Icon
+@@ -117,6 +119,7 @@ import me.him188.ani.app.ui.lang.episode_danmaku_match_change
+ import me.him188.ani.app.ui.lang.media_selector_sources
+ import me.him188.ani.app.ui.lang.subject_episode_close_selector
+ import me.him188.ani.app.ui.lang.subject_episode_related_recommendations
++import me.him188.ani.app.ui.lang.subject_episode_related_recommendations_collapsed
+ import me.him188.ani.app.ui.lang.subject_episode_select_media_source
+ import me.him188.ani.app.ui.lang.subject_episode_wish_change_to
+ import me.him188.ani.app.ui.mediafetch.MediaSelectorState
+@@ -284,6 +287,9 @@ fun EpisodeDetails(
+     var showDanmakuInfoSheet by rememberSaveable { mutableStateOf(false) }
+ 
+     val subjectRecommendations by remember(state) { state.recommendations }
++    // 相关推荐默认折叠 (设置里可以关掉), 点标题展开、再点收起
++    val collapseRecommendations = LocalSubjectAppearanceSettings.current.collapseEpisodeRecommendations
++    var expandRecommendations by rememberSaveable(collapseRecommendations) { mutableStateOf(!collapseRecommendations) }
+     val atLeastMedium = currentWindowAdaptiveInfo1().isWidthAtLeastMedium
+ 
+     EditableSubjectCollectionTypeDialogsHost(editableSubjectCollectionTypeState)
+@@ -489,11 +495,26 @@ fun EpisodeDetails(
+         } else null,
+         subjectRecommendations = { horizontalPadding ->
+             item("subject_recommendation_header") {
+-                SectionTitle {
++                SectionTitle(
++                    Modifier.clickable { expandRecommendations = !expandRecommendations },
++                    actions = {
++                        if (!expandRecommendations) {
++                            Text(
++                                stringResource(Lang.subject_episode_related_recommendations_collapsed),
++                                style = MaterialTheme.typography.labelLarge,
++                                color = MaterialTheme.colorScheme.primary,
++                            )
++                        }
++                        Icon(
++                            if (expandRecommendations) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
++                            contentDescription = null,
++                        )
++                    },
++                ) {
+                     Text(stringResource(Lang.subject_episode_related_recommendations))
+                 }
+             }
+-            for (recommendation in subjectRecommendations) {
++            if (expandRecommendations) for (recommendation in subjectRecommendations) {
+                 item("subject_recommendation_${recommendation.uniqueId}") {
+                     SubjectRecommendationCard(
+                         {
+diff --git a/app/shared/ui-settings/src/commonMain/kotlin/ui/settings/tabs/app/AppSettingsTab.kt b/app/shared/ui-settings/src/commonMain/kotlin/ui/settings/tabs/app/AppSettingsTab.kt
+index fa66c3b34..2a9cb02dd 100644
+--- a/app/shared/ui-settings/src/commonMain/kotlin/ui/settings/tabs/app/AppSettingsTab.kt
++++ b/app/shared/ui-settings/src/commonMain/kotlin/ui/settings/tabs/app/AppSettingsTab.kt
+@@ -72,6 +72,8 @@ import me.him188.ani.app.ui.lang.settings_app_list_animation
+ import me.him188.ani.app.ui.lang.settings_app_list_animation_description
+ import me.him188.ani.app.ui.lang.settings_app_my_collections
+ import me.him188.ani.app.ui.lang.settings_app_not_show_done_and_dropped_subjects
++import me.him188.ani.app.ui.lang.settings_app_collapse_episode_recommendations
++import me.him188.ani.app.ui.lang.settings_app_collapse_episode_recommendations_description
+ import me.him188.ani.app.ui.lang.settings_app_nsfw_blur
+ import me.him188.ani.app.ui.lang.settings_app_nsfw_content
+ import me.him188.ani.app.ui.lang.settings_app_nsfw_display
+@@ -364,6 +366,18 @@ fun SettingsScope.AppearanceGroup(
+             title = { Text(stringResource(Lang.settings_app_use_original_title)) },
+             description = { Text(stringResource(Lang.settings_app_use_original_title_description)) },
+         )
++        SwitchItem(
++            checked = uiSettings.subjectAppearance.collapseEpisodeRecommendations,
++            onCheckedChange = {
++                state.update(
++                    uiSettings.copy(
++                        subjectAppearance = uiSettings.subjectAppearance.copy(collapseEpisodeRecommendations = it),
++                    ),
++                )
++            },
++            title = { Text(stringResource(Lang.settings_app_collapse_episode_recommendations)) },
++            description = { Text(stringResource(Lang.settings_app_collapse_episode_recommendations_description)) },
++        )
+     }
+ }
+ 
