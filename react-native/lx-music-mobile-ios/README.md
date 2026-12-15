@@ -30,8 +30,7 @@
 
 - `ios/Vendor/LXLibFLAC/build_xcframework.sh`：这个分支自带 libFLAC 的源码，`pod install` 时先编成 XCFramework。脚本按 Mac 写，改成没有模拟器 SDK 时只编真机、自己写 XCFramework 的 `Info.plist`，`libtool` 改用 `xcrun libtool`。有模拟器 SDK 时（Mac 上）照旧。
 
-  <!-- kxbuild-workaround: toolchain-no-simulator-sdk -->
-  > **等 kxbuild 修复**：kxbuild 只带真机 SDK，原脚本编模拟器版那一步做不了。修好后这一步会去掉。
+  kxbuild 暂时只支持真机，没有模拟器 SDK，所以只编真机那一份；装到 iPhone 上本来也只用这一份。
 
   <!-- kxbuild-workaround: toolchain-no-create-xcframework -->
   > **等 kxbuild 修复**：没有 `xcodebuild -create-xcframework`，XCFramework 要自己写 `Info.plist`。修好后这一步会去掉。
