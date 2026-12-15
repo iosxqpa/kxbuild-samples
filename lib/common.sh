@@ -71,7 +71,7 @@ load_local_env() {
 #   WORK_DIR      上游克隆到哪里，默认是仓库根目录下的 work/
 #   LOG_DIR       日志放哪里，默认是 WORK_DIR/logs/；每个项目一个子目录 <技术栈>/<项目>/，不在克隆里面，删掉克隆也还在
 #   CACHE_DIR     下载、做出来的东西（几个项目、几份克隆共用）放哪里，默认是 WORK_DIR/cache/
-#   SRC_DIR       上游仓库的克隆：WORK_DIR/<仓库名>，--new 一次多一个 <仓库名>2、<仓库名>3……，
+#   SRC_DIR       上游仓库的克隆：WORK_DIR/<仓库名>（app.conf 写了 CLONE_NAME 就用它，两个项目的仓库同名时用），--new 一次多一个 <仓库名>2、<仓库名>3……，
 #                 不加参数时用编号最大的那个，--dir 指定别的
 #   APP_DIR       里面的工程（SRC_DIR/SUBDIR）
 #   APP_LOG_DIR   这个项目的日志目录
@@ -82,7 +82,7 @@ setup_dirs() {
   APP_LOG_DIR="$LOG_DIR/$STACK/$APP"
 
   local base n max=0 d
-  base=$(basename "$REPO" .git)
+  base=${CLONE_NAME:-$(basename "$REPO" .git)}
   [ -d "$WORK_DIR/$base" ] && max=1
   for d in "$WORK_DIR/$base"[0-9]*; do
     [ -d "$d" ] || continue

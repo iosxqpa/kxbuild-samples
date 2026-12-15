@@ -52,7 +52,7 @@ load_local_env
 APP_CONF_DIR="$ROOT/$app"
 [ -f "$APP_CONF_DIR/app.conf" ] || die "没有这个项目：$app。用 ./build.sh --list 看有哪些。"
 
-SUBDIR="" SUBMODULES="" EXPO="" INSTALL_DIR="" INSTALL_ENV="" POD_ENV=""
+SUBDIR="" SUBMODULES="" EXPO="" INSTALL_DIR="" INSTALL_ENV="" POD_ENV="" CLONE_NAME=""
 # shellcheck disable=SC1091
 source "$APP_CONF_DIR/app.conf"
 

@@ -122,6 +122,7 @@ SUBMODULES=<要拉的子模块目录，没有就不写；会连它们的子模�
 INSTALL_DIR=<在哪个目录装 JS 依赖，相对于仓库根目录；不写就是 SUBDIR。monorepo 在根目录装就写 .>
 INSTALL_ENV=<装 JS 依赖时加的环境变量，如 npm_config_xxx=skip，没有就不写>
 POD_ENV=<pod install 时加的环境变量，如 NO_FLIPPER=1，没有就不写>
+CLONE_NAME=<克隆的目录名，和别的项目的仓库同名（比如别人的 fork）时才写，不写就是仓库名>
 ```
 
 `RN`、`EXPO`、`BUNDLE_ID` 只用来列表和记录，脚本不拿它们做检查。

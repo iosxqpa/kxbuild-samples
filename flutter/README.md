@@ -158,6 +158,7 @@ FLUTTER=<Flutter 版本>
 BUNDLE_ID=<Bundle ID，只是记一下>
 SUBMODULES=<要拉的子模块目录，没有就不写>
 KEEP_FILES=<files/ 里哪些文件已经有了就不覆盖（空格隔开），没有就不写>
+CLONE_NAME=<克隆的目录名，和别的项目的仓库同名（比如别人的 fork）时才写，不写就是仓库名>
 ```
 
 要改上游的源码就在克隆出来的目录里改好，`git diff > flutter/<项目>/project.patch`（不要把 `project.pbxproj`、`Podfile.lock`、`pubspec.lock` 这些工具改的文件带进去）；上游没有的文件放进 `files/`，每次运行都会放一遍，要留给使用者自己改的（比如登录参数）写进 `KEEP_FILES`；别的步骤写进 `prepare.sh`。
