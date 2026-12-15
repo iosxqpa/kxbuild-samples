@@ -59,11 +59,12 @@ export JDK_HOME_CMD="mise where java@%s"
 
 <!-- projects:list-kotlin-multiplatform -->
 
-## 1 个项目
+## 2 个项目
 
 | 项目 | 是什么 | 上游 | Kotlin | Compose | 特别的地方 |
 |---|---|---|---|---|---|
 | [animeko](animeko/) | 追番 App：找番、看番、弹幕，同步 Bangumi 收藏 | [open-ani/animeko](https://github.com/open-ani/animeko) | 2.5.0 | 1.13.0 | 共享模块用 Kotlin 的 CocoaPods 插件接进 Xcode；onnxruntime 的 Pod 自己打包 |
+| [tasks](tasks/) | 待办清单 Tasks.org：清单、标签、重复任务、提醒，Astrid 的接班 | [tasks/tasks](https://github.com/tasks/tasks) | 2.4.10 | 1.12.2 | Run Script 接入；libical（C）用 CMake 交叉编译，cinterop 调它 |
 
 <!-- /projects:list-kotlin-multiplatform -->
 

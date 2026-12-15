@@ -1,0 +1,110 @@
+kxbuild-workaround: kxbuild-appintents-transient-entity（AppIntents.swift、SpotlightIndex.swift、iOSApp.swift 三处：编译条件 KXBUILD_NO_APP_INTENTS 关掉 iOS 27 才用的 App Intents；kmp/build-libical.sh、Crashlytics 的脚本阶段是项目在 Mac 以外编的事）
+diff --git a/iosApp/iosApp.xcodeproj/project.pbxproj b/iosApp/iosApp.xcodeproj/project.pbxproj
+index 4f22439db..f453f8e61 100644
+--- a/iosApp/iosApp.xcodeproj/project.pbxproj
++++ b/iosApp/iosApp.xcodeproj/project.pbxproj
+@@ -225,7 +225,7 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 			shellPath = /bin/sh;
+-			shellScript = "\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
++			shellScript = "# upload-symbols is a macOS binary; skip uploading dSYMs to Crashlytics elsewhere\n[ \"$(uname -s)\" = Darwin ] || exit 0\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+ 		};
+ 		F36B1CEB2AD83DDC00BA08A2 /* Compile Kotlin Framework */ = {
+ 			isa = PBXShellScriptBuildPhase;
+diff --git a/iosApp/iosApp/AppIntents.swift b/iosApp/iosApp/AppIntents.swift
+index dfb598783..97059cbc9 100644
+--- a/iosApp/iosApp/AppIntents.swift
++++ b/iosApp/iosApp/AppIntents.swift
+@@ -1,3 +1,5 @@
++// kxbuild on Linux cannot extract App Intents metadata for these iOS 27 intents; builds there set KXBUILD_NO_APP_INTENTS
++#if !KXBUILD_NO_APP_INTENTS
+ import AppIntents
+ import ComposeApp
+ import CoreLocation
+@@ -438,3 +440,4 @@ private func dueMillis(_ components: DateComponents) -> (millis: Int64, allDay:
+     guard let date = calendar.date(from: normalized) else { return nil }
+     return (Int64(date.timeIntervalSince1970 * 1000), !timed)
+ }
++#endif
+diff --git a/iosApp/iosApp/SpotlightIndex.swift b/iosApp/iosApp/SpotlightIndex.swift
+index c5f9a2e3b..39156d6e9 100644
+--- a/iosApp/iosApp/SpotlightIndex.swift
++++ b/iosApp/iosApp/SpotlightIndex.swift
+@@ -1,3 +1,5 @@
++// kxbuild on Linux cannot extract App Intents metadata for these iOS 27 intents; builds there set KXBUILD_NO_APP_INTENTS
++#if !KXBUILD_NO_APP_INTENTS
+ import ComposeApp
+ import CoreSpotlight
+ import Foundation
+@@ -51,3 +53,4 @@ enum SpotlightIndex {
+         try? await CSSearchableIndex.default().deleteAppEntities(identifiedBy: ids, ofType: TaskEntity.self)
+     }
+ }
++#endif
+diff --git a/iosApp/iosApp/iOSApp.swift b/iosApp/iosApp/iOSApp.swift
+index 5f54d73cd..a5471ff70 100644
+--- a/iosApp/iosApp/iOSApp.swift
++++ b/iosApp/iosApp/iOSApp.swift
+@@ -10,9 +10,11 @@ struct iOSApp: App {
+             ContentView()
+         }
+         .onChange(of: scenePhase) { phase in
++            #if !KXBUILD_NO_APP_INTENTS
+             if #available(iOS 27.0, *), phase == .active || phase == .background {
+                 _Concurrency.Task { try? await SpotlightIndex.reindexAll() }
+             }
++            #endif
+         }
+     }
+ }
+diff --git a/kmp/build-libical.sh b/kmp/build-libical.sh
+index 8ac6f481f..8b7f5b529 100755
+--- a/kmp/build-libical.sh
++++ b/kmp/build-libical.sh
+@@ -28,10 +28,22 @@ rm -rf src build-* install-* libical.xcframework
+ mkdir src
+ tar -xzf "$tarball" -C src --strip-components 1
+ 
++# Not on a Mac (kxbuild on Linux): CMake would pick the system gcc, which does not know -arch.
++# Use the toolchain's clang with an explicit iOS target, llvm-ar/ranlib, and only the device slice
++# (there is no simulator SDK).
++jobs=$(sysctl -n hw.ncpu 2>/dev/null || nproc)
++extra=""
++slices="ios-arm64:iphoneos ios-arm64-simulator:iphonesimulator"
++if [ "$(uname -s)" != Darwin ]; then
++    extra="-DCMAKE_C_COMPILER=$(xcrun -f clang) -DCMAKE_C_COMPILER_TARGET=arm64-apple-ios16.0 -DCMAKE_AR=$(xcrun -f ar) -DCMAKE_RANLIB=$(xcrun -f ranlib)"
++    slices="ios-arm64:iphoneos"
++fi
++
+ build() {
+-    "$cmake" -S src -B "build-$1" -G "Unix Makefiles" \
++    # shellcheck disable=SC2086
++    "$cmake" -S src -B "build-$1" -G "Unix Makefiles" $extra \
+         -DCMAKE_SYSTEM_NAME=iOS \
+-        -DCMAKE_OSX_SYSROOT="$2" \
++        -DCMAKE_OSX_SYSROOT="$(xcrun --sdk "$2" --show-sdk-path 2>/dev/null || echo "$2")" \
+         -DCMAKE_OSX_ARCHITECTURES=arm64 \
+         -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+         -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+@@ -49,13 +61,13 @@ build() {
+         -DCMAKE_DISABLE_FIND_PACKAGE_ICU=ON \
+         -DCMAKE_DISABLE_FIND_PACKAGE_BerkeleyDB=ON \
+         -DCMAKE_DISABLE_FIND_PACKAGE_PkgConfig=ON
+-    "$cmake" --build "build-$1" --target install --parallel "$(sysctl -n hw.ncpu)"
++    "$cmake" --build "build-$1" --target install --parallel "$jobs"
+ }
+ 
+-build ios-arm64 iphoneos
+-build ios-arm64-simulator iphonesimulator
++set --
++for slice in $slices; do
++    build "${slice%%:*}" "${slice#*:}"
++    set -- "$@" -library "install-${slice%%:*}/lib/libical.a" -headers "install-${slice%%:*}/include"
++done
+ 
+-xcodebuild -create-xcframework \
+-    -library install-ios-arm64/lib/libical.a -headers install-ios-arm64/include \
+-    -library install-ios-arm64-simulator/lib/libical.a -headers install-ios-arm64-simulator/include \
+-    -output libical.xcframework
++xcodebuild -create-xcframework "$@" -output libical.xcframework
