@@ -21,22 +21,16 @@
 
 | 报错 | 原因 | 怎么改 |
 |---|---|---|
-| `build_xcframework.sh: 行 75: libtool: 未找到命令`，`[!] Invalid Podfile file: Failed to build LXLibFLAC xcframework.` | Podfile 在 pod install 时编 libFLAC，脚本按 Mac 写：Xcode 的 libtool、模拟器 SDK、`xcodebuild -create-xcframework` | `ios/Vendor/LXLibFLAC/build_xcframework.sh`：`libtool` 改用 `xcrun libtool`；没有模拟器 SDK 时只编真机，自己写 XCFramework 的 `Info.plist` |
+| `build_xcframework.sh: 行 75: libtool: 未找到命令`，`[!] Invalid Podfile file: Failed to build LXLibFLAC xcframework.` | Podfile 在 pod install 时编 libFLAC，脚本按 Mac 写：Xcode 的 libtool、模拟器 SDK、`xcodebuild -create-xcframework` | `ios/Vendor/LXLibFLAC/build_xcframework.sh`：没有模拟器 SDK 时只编真机，XCFramework 里只放真机一份 |
 | `LXEqualizerAudioMix.swift:520:13: error: cannot convert value of type 'Unmanaged<MTAudioProcessingTap>?' to expected argument type 'MTAudioProcessingTap?'` | 新的 iOS SDK 改了这个函数的出参在 Swift 里的类型，这个分支按旧 SDK 写 | `patches/ios/LXEqualizerAudioMix.swift`：`MTAudioProcessingTapCreate` 的出参按编译器版本写两种 |
 
 ## 改了什么
 
 `project.patch` 改两个文件：
 
-- `ios/Vendor/LXLibFLAC/build_xcframework.sh`：这个分支自带 libFLAC 的源码，`pod install` 时先编成 XCFramework。脚本按 Mac 写，改成没有模拟器 SDK 时只编真机、自己写 XCFramework 的 `Info.plist`，`libtool` 改用 `xcrun libtool`。有模拟器 SDK 时（Mac 上）照旧。
+- `ios/Vendor/LXLibFLAC/build_xcframework.sh`：这个分支自带 libFLAC 的源码，`pod install` 时先编成 XCFramework。脚本按 Mac 写，改成没有模拟器 SDK 时只编真机，XCFramework 里只放真机一份。有模拟器 SDK 时（Mac 上）照旧。
 
   kxbuild 暂时只支持真机，没有模拟器 SDK，所以只编真机那一份；装到 iPhone 上本来也只用这一份。
-
-  <!-- kxbuild-workaround: toolchain-no-create-xcframework -->
-  > **等 kxbuild 修复**：没有 `xcodebuild -create-xcframework`，XCFramework 要自己写 `Info.plist`。修好后这一步会去掉。
-
-  <!-- kxbuild-workaround: apple-libtool-not-on-path -->
-  > **等 kxbuild 修复**：PATH 上没有苹果的 `libtool`，原脚本报 `libtool: 未找到命令`。修好后这一步会去掉。
 
 - `patches/ios/LXEqualizerAudioMix.swift`：给 `react-native-track-player` 加的均衡器，`npm ci` 后由仓库的 `dependencies-patch.js` 拷进 `node_modules`。按编译器版本分开写 `MTAudioProcessingTapCreate` 的出参，新旧 Xcode 都能编。
 

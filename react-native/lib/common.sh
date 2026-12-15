@@ -33,8 +33,9 @@ check_tools() {
 
 # 要这个版本或更新的：更早的版本会碰上 kxbuild 的几个问题（hermesc 用成 macOS 版、-Wdocumentation 让 clang 崩溃、
 # doctor 不再改 react-native-screens、C++ 文件带上依赖的 module map、xcrun 给的 clang 不认 -arch、
-# 脚本阶段里本机 cc 链接到 Mach-O 的 ld、monorepo 里的 Expo 工程找不到上层的 node_modules），到这个版本都修好了。
-KXBUILD_MIN=1.0.2026121322
+# 脚本阶段里本机 cc 链接到 Mach-O 的 ld、monorepo 里的 Expo 工程找不到上层的 node_modules、
+# PATH 上没有苹果的 libtool、没有 xcodebuild -create-xcframework），到这个版本都修好了。
+KXBUILD_MIN=1.0.2026121515
 
 check_node() {
   local have
