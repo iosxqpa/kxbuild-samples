@@ -1,0 +1,114 @@
+kxbuild-workaround: toolchain-missing-tools（build_xcframework.sh：没有模拟器 SDK 时只编真机，自己写 XCFramework 的 Info.plist）
+kxbuild-workaround: apple-libtool-not-on-path（build_xcframework.sh：libtool 改成 xcrun libtool）
+
+diff --git a/ios/Vendor/LXLibFLAC/build_xcframework.sh b/ios/Vendor/LXLibFLAC/build_xcframework.sh
+index 87996fc..7934b03 100644
+--- a/ios/Vendor/LXLibFLAC/build_xcframework.sh
++++ b/ios/Vendor/LXLibFLAC/build_xcframework.sh
+@@ -72,26 +72,64 @@ compile_static_lib() {
+       -o "$target_dir/obj/${base_name}.o"
+   done
+ 
+-  libtool -static -o "$target_dir/libLXLibFLAC.a" "$target_dir"/obj/*.o
++  # xcrun 找 libtool：Mac 上是 Xcode 的 libtool，没有 Mac 时是工具链里的 llvm-libtool-darwin（PATH 上的 libtool 是 GNU 的）
++  xcrun libtool -static -o "$target_dir/libLXLibFLAC.a" "$target_dir"/obj/*.o
+ }
+ 
+ copy_headers
+ rm -rf "$XCFRAMEWORK_PATH"
+ 
+ compile_static_lib iphoneos arm64 "$DEVICE_BUILD_DIR" "-miphoneos-version-min=$IOS_MIN_VERSION"
+-compile_static_lib iphonesimulator arm64 "$SIM_ARM64_DIR" "-mios-simulator-version-min=$IOS_MIN_VERSION"
+-compile_static_lib iphonesimulator x86_64 "$SIM_X64_DIR" "-mios-simulator-version-min=$IOS_MIN_VERSION"
++# 工具链里没有模拟器的 SDK 时（不用 Mac 编时只带真机 SDK）只编真机，XCFramework 里只放真机一份
++if xcrun --sdk iphonesimulator --show-sdk-path >/dev/null 2>&1; then
++  compile_static_lib iphonesimulator arm64 "$SIM_ARM64_DIR" "-mios-simulator-version-min=$IOS_MIN_VERSION"
++  compile_static_lib iphonesimulator x86_64 "$SIM_X64_DIR" "-mios-simulator-version-min=$IOS_MIN_VERSION"
+ 
+-rm -rf "$SIM_BUILD_DIR"
+-mkdir -p "$SIM_BUILD_DIR"
+-lipo -create \
+-  "$SIM_ARM64_DIR/libLXLibFLAC.a" \
+-  "$SIM_X64_DIR/libLXLibFLAC.a" \
+-  -output "$SIM_BUILD_DIR/libLXLibFLAC.a"
++  rm -rf "$SIM_BUILD_DIR"
++  mkdir -p "$SIM_BUILD_DIR"
++  lipo -create \
++    "$SIM_ARM64_DIR/libLXLibFLAC.a" \
++    "$SIM_X64_DIR/libLXLibFLAC.a" \
++    -output "$SIM_BUILD_DIR/libLXLibFLAC.a"
+ 
+-xcodebuild -create-xcframework \
+-  -library "$DEVICE_BUILD_DIR/libLXLibFLAC.a" -headers "$HEADERS_DIR" \
+-  -library "$SIM_BUILD_DIR/libLXLibFLAC.a" -headers "$HEADERS_DIR" \
+-  -output "$XCFRAMEWORK_PATH"
++  xcodebuild -create-xcframework \
++    -library "$DEVICE_BUILD_DIR/libLXLibFLAC.a" -headers "$HEADERS_DIR" \
++    -library "$SIM_BUILD_DIR/libLXLibFLAC.a" -headers "$HEADERS_DIR" \
++    -output "$XCFRAMEWORK_PATH"
++else
++  # 只有一份时自己摆 XCFramework 的目录和 Info.plist（和 xcodebuild -create-xcframework 生成的一样）
++  mkdir -p "$XCFRAMEWORK_PATH/ios-arm64"
++  cp "$DEVICE_BUILD_DIR/libLXLibFLAC.a" "$XCFRAMEWORK_PATH/ios-arm64/"
++  cp -R "$HEADERS_DIR" "$XCFRAMEWORK_PATH/ios-arm64/Headers"
++  cat > "$XCFRAMEWORK_PATH/Info.plist" <<'PLIST'
++<?xml version="1.0" encoding="UTF-8"?>
++<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
++<plist version="1.0">
++<dict>
++	<key>AvailableLibraries</key>
++	<array>
++		<dict>
++			<key>HeadersPath</key>
++			<string>Headers</string>
++			<key>LibraryIdentifier</key>
++			<string>ios-arm64</string>
++			<key>LibraryPath</key>
++			<string>libLXLibFLAC.a</string>
++			<key>SupportedArchitectures</key>
++			<array>
++				<string>arm64</string>
++			</array>
++			<key>SupportedPlatform</key>
++			<string>ios</string>
++		</dict>
++	</array>
++	<key>CFBundlePackageType</key>
++	<string>XFWK</string>
++	<key>XCFrameworkFormatVersion</key>
++	<string>1.0</string>
++</dict>
++</plist>
++PLIST
++fi
+ 
+ echo "Built $XCFRAMEWORK_PATH"
+diff --git a/patches/ios/LXEqualizerAudioMix.swift b/patches/ios/LXEqualizerAudioMix.swift
+index edc908c..2f37374 100644
+--- a/patches/ios/LXEqualizerAudioMix.swift
++++ b/patches/ios/LXEqualizerAudioMix.swift
+@@ -512,7 +512,12 @@ final class LXEqualizerAudioMixController {
+             }
+         )
+ 
++        // Xcode 26 起的 SDK 给最后一个参数标了 CM_RETURNS_RETAINED_PARAMETER，Swift 里直接是 MTAudioProcessingTap?，不再是 Unmanaged
++        #if compiler(>=6.2)
++        var tap: MTAudioProcessingTap?
++        #else
+         var tap: Unmanaged<MTAudioProcessingTap>?
++        #endif
+         let status = MTAudioProcessingTapCreate(
+             kCFAllocatorDefault,
+             &callbacks,
+@@ -520,7 +525,11 @@ final class LXEqualizerAudioMixController {
+             &tap
+         )
+         guard status == noErr else { return nil }
++        #if compiler(>=6.2)
++        return tap
++        #else
+         return tap?.takeRetainedValue()
++        #endif
+     }
+ 
+     private func prepare(with format: AudioStreamBasicDescription) {

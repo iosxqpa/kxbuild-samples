@@ -40,4 +40,4 @@ Fatal: Error The package 'react-native-file-system' doesn't seem to be linked.
 
 它依赖的 `react-native-file-system` 和 `react-native-local-media-metadata`（`package.json` 里锁在作者 GitHub 上的提交 `fcb0e6f`、`1b5be31`）只有 Android 的原生代码，没有 `ios/` 目录，两个仓库的历史里也从来没有过。podspec 里写的是 `s.source_files = "ios/**/*.{h,m,mm}"`，所以这两个 Pod 一个源文件也没有，编出来是空的，编译时也不报错。JS 里 `src/utils/fs.ts` 从 `react-native-file-system` 导入，找不到 `NativeModules.FileSystemModule` 就抛上面这个错。
 
-要在 iOS 上跑，得给这两个包写 iOS 的原生实现（读写文件、目录、读本地音频的标签和封面），不是改配置能解决的。这里没有做，只留着能编过的步骤。
+要在 iOS 上跑，得给这两个包写 iOS 的原生实现（读写文件、目录、读本地音频的标签和封面），不是改配置能解决的。这里没有做，只留着能编过的步骤。社区有一份补上了这些的 iOS 移植，编出来能打开，见 [lx-music-mobile-ios](../lx-music-mobile-ios/README.md)。
