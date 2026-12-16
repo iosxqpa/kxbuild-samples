@@ -1,0 +1,12 @@
+diff --git a/iosApp/iosApp.xcodeproj/project.pbxproj b/iosApp/iosApp.xcodeproj/project.pbxproj
+index 5783c17..4916687 100644
+--- a/iosApp/iosApp.xcodeproj/project.pbxproj
++++ b/iosApp/iosApp.xcodeproj/project.pbxproj
+@@ -95,7 +95,6 @@
+ 			buildConfigurationList = 7555FFA5242A565B00829871 /* Build configuration list for PBXNativeTarget "iosApp" */;
+ 			buildPhases = (
+ 				3D138DB422A60886ED7D114A /* Compile Kotlin */,
+-				F36B1CEB2AD83DDC00CB74D5 /* Compile Kotlin Framework */,
+ 				7555FF77242A565900829871 /* Sources */,
+ 				B92378962B6B1156000C7307 /* Frameworks */,
+ 				7555FF79242A565900829871 /* Resources */,

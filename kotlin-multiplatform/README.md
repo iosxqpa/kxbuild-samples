@@ -59,12 +59,16 @@ export JDK_HOME_CMD="mise where java@%s"
 
 <!-- projects:list-kotlin-multiplatform -->
 
-## 2 个项目
+## 6 个项目
 
 | 项目 | 是什么 | 上游 | Kotlin | Compose | 特别的地方 |
 |---|---|---|---|---|---|
 | [animeko](animeko/) | 追番 App：找番、看番、弹幕，同步 Bangumi 收藏 | [open-ani/animeko](https://github.com/open-ani/animeko) | 2.5.0 | 1.13.0 | 共享模块用 Kotlin 的 CocoaPods 插件接进 Xcode；onnxruntime 的 Pod 自己打包 |
 | [tasks](tasks/) | 待办清单 Tasks.org：清单、标签、重复任务、提醒，Astrid 的接班 | [tasks/tasks](https://github.com/tasks/tasks) | 2.4.10 | 1.12.2 | Run Script 接入；libical（C）用 CMake 交叉编译，cinterop 调它 |
+| [vico](vico/) | 图表库 Vico 的示例 App：折线图、柱状图、组合图 | [patrykandpatrick/vico](https://github.com/patrykandpatrick/vico) | 2.4.21 | 1.12.2 | Vico 图表库的示例 App；一次编过 |
+| [haze](haze/) | 背景模糊（毛玻璃）库 Haze 的示例 App | [chrisbanes/haze](https://github.com/chrisbanes/haze) | 2.4.21 | 1.13.0 | Haze 背景模糊库的示例 App；一次编过 |
+| [miuix](miuix/) | 小米 HyperOS 风格的 Compose 组件库，示例 App 把各个组件摆出来 | [compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix) | 2.5.0 | 1.13.0 | miuix 组件库的示例 App；一次编过 |
+| [liquid-glass](liquid-glass/) | 液态玻璃效果库 Backdrop 的示例 App：液态玻璃的按钮、开关、滑块、底部标签栏 | [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) | 2.5.0 | 1.13.0 | 液态玻璃库 Backdrop 的示例 App；gradlew 加可执行权限，去掉一个多余的脚本阶段 |
 
 <!-- /projects:list-kotlin-multiplatform -->
 
