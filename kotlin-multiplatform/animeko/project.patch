@@ -1,4 +1,3 @@
-kxbuild-workaround: kxbuild-kmp-cocoapods-tasks（app/shared/application/build.gradle.kts 里放开 Kotlin CocoaPods 插件只在 macOS 上跑的任务、写空的 SwiftPM 链接参数文件这两段；去掉 getOs() 判断、加 Sentry 的 Pod、本机 spec 仓库是项目自己的事）
 diff --git a/app/shared/application/build.gradle.kts b/app/shared/application/build.gradle.kts
 index 3b7051210..affb4a72c 100644
 --- a/app/shared/application/build.gradle.kts
@@ -12,7 +11,7 @@ index 3b7051210..affb4a72c 100644
          // Sentry requires cocoapods for its dependencies
          extensions.configure<CocoapodsExtension> {
              // https://kotlinlang.org/docs/native-cocoapods.html#configure-existing-project
-@@ -55,10 +55,45 @@ kotlin {
+@@ -55,10 +55,31 @@ kotlin {
                  transitiveExport = false
                  export(projects.app.shared.appPlatform)
              }
@@ -31,20 +30,6 @@ index 3b7051210..affb4a72c 100644
 +                }
 +            }
 +        }
-+        // Kotlin 的 CocoaPods 插件只在 macOS 上运行这几个任务 (onlyIf hostIsMac); kxbuild 提供 pod、xcodebuild, 让它们照常运行
-+        tasks.matching { t ->
-+            t.name == "podGenIos" || t.name == "podInstallSyntheticIos" || t.name.startsWith("podSetupBuild") ||
-+                t.name.startsWith("podBuild") || t.name.startsWith("cinteropOnnxruntime") || t.name.startsWith("linkPod")
-+        }.configureEach { setOnlyIf { true } }
-+        // 链接前要读 SwiftPM 导入写的链接参数 (一行); 在 macOS 上由 dumpXcodebuildArgsIphoneos 写, 别的系统上跳过了。
-+        // 这个工程没有 SwiftPM 依赖, 参数是空的, 写一个空行
-+        val emptySwiftImportLdDump = tasks.register("emptySwiftImportLdDump") {
-+            val dump = layout.buildDirectory.file("kotlin/swiftImportLdDump/iphoneos/arm64.framework.ld")
-+            outputs.file(dump)
-+            doLast { dump.get().asFile.run { parentFile.mkdirs(); if (!exists()) writeText("\n") } }
-+        }
-+        tasks.matching { it.name.startsWith("linkPod") && it.name.endsWith("IosArm64") }
-+            .configureEach { dependsOn(emptySwiftImportLdDump) }
 +        // 插件总把 CocoaPods 主仓库写在 Podfile 第一行, 同一版本的 podspec 取排在前面的源; 把本机的 spec 仓库挪到最前面
 +        getPropertyOrNull("ani.ios.podSpecRepo")?.let { repo ->
 +            val syntheticPodfile = layout.buildDirectory.file("cocoapods/synthetic/ios/Podfile")

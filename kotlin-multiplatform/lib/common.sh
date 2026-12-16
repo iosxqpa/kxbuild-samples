@@ -9,11 +9,11 @@ SUBMODULE_ARGS=(--recursive)
 
 # Kotlin 的 CocoaPods 插件运行 pod 时设 LC_ALL=en_US.UTF-8（macOS 上总有这个 locale）。Linux 上没生成它的话，
 # Ruby 退回 ASCII 编码，pod 在处理路径时报 Unicode Normalization not appropriate for ASCII-8BIT。让 Ruby 默认用 UTF-8
-# kxbuild-workaround: kxbuild-kmp-cocoapods-tasks
 export RUBYOPT="${RUBYOPT:+$RUBYOPT }-EUTF-8"
 
-# 要这个版本或更新的：doctor 认得 Kotlin 2.5，会下 Kotlin/Native 的 iOS 运行时、在 Linux 上打开 iOS 真机目标。
-KXBUILD_MIN=1.0.2026121512
+# 要这个版本或更新的：doctor 认得 Kotlin 2.5，会下 Kotlin/Native 的 iOS 运行时、在 Linux 上打开 iOS 真机目标，
+# 也放开了 Kotlin CocoaPods 插件只在 macOS 上跑的任务。
+KXBUILD_MIN=1.0.2026121519
 
 check_tools() {
   need_cmd git "请先安装 git。"

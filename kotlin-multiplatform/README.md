@@ -18,7 +18,7 @@
 | JDK | 每个项目要的版本见下表和它的 `app.conf`（`JDK=`），见「JDK」 |
 | git、bash、curl、unzip、zip | animeko 要自己打 onnxruntime 的 Pod |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026121512。脚本要求 kxbuild 是 1.0.2026121512 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026121512。脚本要求 kxbuild 是 1.0.2026121519 或更新的版本。
 
 ## 怎么用
 
