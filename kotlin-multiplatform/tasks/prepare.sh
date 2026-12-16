@@ -3,9 +3,18 @@
 # Xcode 工程里 Crashlytics 上传符号的脚本阶段不在 Mac 上时跳过；App Intents 相关的三个 Swift 文件加编译条件 KXBUILD_NO_APP_INTENTS。
 
 before_doctor() {
-  # 工程的 Config.xcconfig 会 #include? 这个文件（上游忽略它，放本机的 TEAM_ID），在这里打开上面那个编译条件
-  # kxbuild-workaround: kxbuild-appintents-transient-entity
+  kxbuild-workaround kxbuild-appintents-transient-entity no_app_intents
+}
+
+# 工程的 Config.xcconfig 会 #include? Local.xcconfig（上游忽略它，放本机的 TEAM_ID），在这里打开上面那个编译条件。
+# 不打开时补丁里的 #if 不起作用，App Intents 照常编进去。
+no_app_intents() {
   local f="$APP_DIR/$IOS_DIR/Configuration/Local.xcconfig"
   grep -q KXBUILD_NO_APP_INTENTS "$f" 2>/dev/null || echo 'OTHER_SWIFT_FLAGS = $(inherited) -D KXBUILD_NO_APP_INTENTS' >> "$f"
   echo "iosApp/Configuration/Local.xcconfig：-D KXBUILD_NO_APP_INTENTS"
+}
+no_app_intents_undo() {
+  local f="$APP_DIR/$IOS_DIR/Configuration/Local.xcconfig"
+  [ -f "$f" ] && sed -i '/KXBUILD_NO_APP_INTENTS/d' "$f"
+  return 0
 }
