@@ -13,7 +13,7 @@ export RUBYOPT="${RUBYOPT:+$RUBYOPT }-EUTF-8"
 
 # 要这个版本或更新的：doctor 认得 Kotlin 2.5，会下 Kotlin/Native 的 iOS 运行时、在 Linux 上打开 iOS 真机目标，
 # 也放开了 Kotlin CocoaPods 插件只在 macOS 上跑的任务。
-KXBUILD_MIN=1.0.2026121519
+KXBUILD_MIN=1.0.2026121619
 
 check_tools() {
   need_cmd git "请先安装 git。"

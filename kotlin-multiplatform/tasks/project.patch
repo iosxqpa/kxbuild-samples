@@ -1,4 +1,3 @@
-kxbuild-workaround: kxbuild-appintents-transient-entity（AppIntents.swift、SpotlightIndex.swift、iOSApp.swift 三处：编译条件 KXBUILD_NO_APP_INTENTS 关掉 iOS 27 才用的 App Intents；kmp/build-libical.sh、Crashlytics 的脚本阶段是项目在 Mac 以外编的事）
 diff --git a/iosApp/iosApp.xcodeproj/project.pbxproj b/iosApp/iosApp.xcodeproj/project.pbxproj
 index 4f22439db..f453f8e61 100644
 --- a/iosApp/iosApp.xcodeproj/project.pbxproj
@@ -12,52 +11,6 @@ index 4f22439db..f453f8e61 100644
  		};
  		F36B1CEB2AD83DDC00BA08A2 /* Compile Kotlin Framework */ = {
  			isa = PBXShellScriptBuildPhase;
-diff --git a/iosApp/iosApp/AppIntents.swift b/iosApp/iosApp/AppIntents.swift
-index dfb598783..97059cbc9 100644
---- a/iosApp/iosApp/AppIntents.swift
-+++ b/iosApp/iosApp/AppIntents.swift
-@@ -1,3 +1,5 @@
-+// kxbuild on Linux cannot extract App Intents metadata for these iOS 27 intents; builds there set KXBUILD_NO_APP_INTENTS
-+#if !KXBUILD_NO_APP_INTENTS
- import AppIntents
- import ComposeApp
- import CoreLocation
-@@ -438,3 +440,4 @@ private func dueMillis(_ components: DateComponents) -> (millis: Int64, allDay:
-     guard let date = calendar.date(from: normalized) else { return nil }
-     return (Int64(date.timeIntervalSince1970 * 1000), !timed)
- }
-+#endif
-diff --git a/iosApp/iosApp/SpotlightIndex.swift b/iosApp/iosApp/SpotlightIndex.swift
-index c5f9a2e3b..39156d6e9 100644
---- a/iosApp/iosApp/SpotlightIndex.swift
-+++ b/iosApp/iosApp/SpotlightIndex.swift
-@@ -1,3 +1,5 @@
-+// kxbuild on Linux cannot extract App Intents metadata for these iOS 27 intents; builds there set KXBUILD_NO_APP_INTENTS
-+#if !KXBUILD_NO_APP_INTENTS
- import ComposeApp
- import CoreSpotlight
- import Foundation
-@@ -51,3 +53,4 @@ enum SpotlightIndex {
-         try? await CSSearchableIndex.default().deleteAppEntities(identifiedBy: ids, ofType: TaskEntity.self)
-     }
- }
-+#endif
-diff --git a/iosApp/iosApp/iOSApp.swift b/iosApp/iosApp/iOSApp.swift
-index 5f54d73cd..a5471ff70 100644
---- a/iosApp/iosApp/iOSApp.swift
-+++ b/iosApp/iosApp/iOSApp.swift
-@@ -10,9 +10,11 @@ struct iOSApp: App {
-             ContentView()
-         }
-         .onChange(of: scenePhase) { phase in
-+            #if !KXBUILD_NO_APP_INTENTS
-             if #available(iOS 27.0, *), phase == .active || phase == .background {
-                 _Concurrency.Task { try? await SpotlightIndex.reindexAll() }
-             }
-+            #endif
-         }
-     }
- }
 diff --git a/kmp/build-libical.sh b/kmp/build-libical.sh
 index 8ac6f481f..8b7f5b529 100755
 --- a/kmp/build-libical.sh
