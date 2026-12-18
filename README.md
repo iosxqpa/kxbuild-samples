@@ -19,7 +19,7 @@ node build.mjs flutter-tetris --install
 | 目录 | 是什么 | 怎么编、要先装什么 |
 |---|---|---|
 | [flutter/](flutter/) | 26 个 Flutter 开源项目 | [flutter/README.md](flutter/README.md) |
-| [react-native/](react-native/) | 6 个 React Native / Expo 开源项目（其中 1 个能编过、打不开） | [react-native/README.md](react-native/README.md) |
+| [react-native/](react-native/) | 10 个 React Native / Expo 开源项目（其中 1 个能编过、打不开，1 个编不过） | [react-native/README.md](react-native/README.md) |
 | [kotlin-multiplatform/](kotlin-multiplatform/) | 6 个 Kotlin Multiplatform / Compose Multiplatform 开源项目 | [kotlin-multiplatform/README.md](kotlin-multiplatform/README.md) |
 
 <!-- /projects:stacks -->

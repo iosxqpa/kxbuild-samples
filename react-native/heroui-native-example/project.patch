@@ -1,0 +1,88 @@
+kxbuild-workaround: expo-macros-scanner-no-linux
+expo-modules-core 58.0.22 带的 expo-modules-macros 0.20.0 没有 Linux 版，换成 0.21.0（expo-modules-core 58.0.23 用的就是它）
+
+diff --git a/package.json b/package.json
+index 3503673..4cabfdf 100644
+--- a/package.json
++++ b/package.json
+@@ -191,5 +191,8 @@
+     "languages": "js",
+     "type": "library",
+     "version": "0.63.0"
++  },
++  "resolutions": {
++    "expo-modules-macros": "0.21.0"
+   }
+ }
+diff --git a/yarn.lock b/yarn.lock
+index c453433..88d1669 100644
+--- a/yarn.lock
++++ b/yarn.lock
+@@ -3369,16 +3369,30 @@ __metadata:
+   languageName: node
+   linkType: hard
+ 
+-"@expo/modules-macros-win32-arm64@npm:0.20.0":
+-  version: 0.20.0
+-  resolution: "@expo/modules-macros-win32-arm64@npm:0.20.0"
++"@expo/modules-macros-linux-arm64@npm:0.21.0":
++  version: 0.21.0
++  resolution: "@expo/modules-macros-linux-arm64@npm:0.21.0"
++  conditions: os=linux & cpu=arm64 & libc=glibc
++  languageName: node
++  linkType: hard
++
++"@expo/modules-macros-linux-x64@npm:0.21.0":
++  version: 0.21.0
++  resolution: "@expo/modules-macros-linux-x64@npm:0.21.0"
++  conditions: os=linux & cpu=x64 & libc=glibc
++  languageName: node
++  linkType: hard
++
++"@expo/modules-macros-win32-arm64@npm:0.21.0":
++  version: 0.21.0
++  resolution: "@expo/modules-macros-win32-arm64@npm:0.21.0"
+   conditions: os=win32 & cpu=arm64
+   languageName: node
+   linkType: hard
+ 
+-"@expo/modules-macros-win32-x64@npm:0.20.0":
+-  version: 0.20.0
+-  resolution: "@expo/modules-macros-win32-x64@npm:0.20.0"
++"@expo/modules-macros-win32-x64@npm:0.21.0":
++  version: 0.21.0
++  resolution: "@expo/modules-macros-win32-x64@npm:0.21.0"
+   conditions: os=win32 & cpu=x64
+   languageName: node
+   linkType: hard
+@@ -9272,18 +9286,24 @@ __metadata:
+   languageName: node
+   linkType: hard
+ 
+-"expo-modules-macros@npm:0.20.0":
+-  version: 0.20.0
+-  resolution: "expo-modules-macros@npm:0.20.0"
++"expo-modules-macros@npm:0.21.0":
++  version: 0.21.0
++  resolution: "expo-modules-macros@npm:0.21.0"
+   dependencies:
+-    "@expo/modules-macros-win32-arm64": 0.20.0
+-    "@expo/modules-macros-win32-x64": 0.20.0
++    "@expo/modules-macros-linux-arm64": 0.21.0
++    "@expo/modules-macros-linux-x64": 0.21.0
++    "@expo/modules-macros-win32-arm64": 0.21.0
++    "@expo/modules-macros-win32-x64": 0.21.0
+   dependenciesMeta:
++    "@expo/modules-macros-linux-arm64":
++      optional: true
++    "@expo/modules-macros-linux-x64":
++      optional: true
+     "@expo/modules-macros-win32-arm64":
+       optional: true
+     "@expo/modules-macros-win32-x64":
+       optional: true
+-  checksum: 3e79ab9b4f12aafbd87cef25f1b4bfaed572f5673bf77e887a03aec5eb6c85e96f0a042c8aa89bc88cabc15cdc686237a394e12b0261959001528a709ce43f6d
++  checksum: 82f351d4b47f0f3709ab8f90624f5f7d9a6aa54ea82949a8443f2a1056ebfe7d3e4bd0d89d14c6683405ef0f72ee2ba138e22c03469c5b84ad90714607632687
+   languageName: node
+   linkType: hard
+ 

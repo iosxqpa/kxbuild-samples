@@ -21,7 +21,7 @@ node build.mjs MusicFree --install
 | git | |
 | cmake、ninja | ReadAny、JKVideo 要（`sudo apt install cmake ninja-build`） |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。脚本要求 kxbuild 是 1.0.2026121515 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。tamagui-kitchen-sink、react-native-paper-example、heroui-native-example、react-native-reusables-showcase 是 2026-12-18 用 kxbuild 1.0.2026121815、iPhone XR（iOS 18.7）编的。脚本要求 kxbuild 是 1.0.2026121515 或更新的版本。
 
 ## 怎么用
 
@@ -69,7 +69,7 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 
 <!-- projects:list-react-native -->
 
-## 6 个项目
+## 10 个项目
 
 | 项目 | 是什么 | 上游 | React Native | Expo | Node | 特别的地方 |
 |---|---|---|---|---|---|---|
@@ -78,11 +78,15 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 | [ReadAny](ReadAny/) | 电子书阅读器 | [codedogQBY/ReadAny](https://github.com/codedogQBY/ReadAny) 的 `packages/app-expo` | 0.81.5 | 54.0.33 | 22.23.2 | pnpm monorepo；改一个依赖；自己做 onnxruntime 的 Pod |
 | [JKVideo](JKVideo/) | B 站第三方客户端 | [tiajinsha/JKVideo](https://github.com/tiajinsha/JKVideo) | 0.83.2 | 55.0.5 | 20.20.2 | 有补丁；改两个依赖；关掉 Sentry 上传 |
 | [lx-music-mobile-ios](lx-music-mobile-ios/) | 洛雪音乐（社区的 iOS 移植） | [mapxn/lx-music-mobile](https://github.com/mapxn/lx-music-mobile) | 0.73.11 |  | 18.20.8 |  |
+| [tamagui-kitchen-sink](tamagui-kitchen-sink/) | 跨端样式和组件库 Tamagui 的组件大全（完整版，带导航和测试用例） | [tamagui/tamagui](https://github.com/tamagui/tamagui) 的 `code/kitchen-sink` | 0.88.0 | 58.0.14 | 24.22.3 | bun monorepo；指定一个依赖的版本；用 Expo 预编译的模块 |
+| [react-native-paper-example](react-native-paper-example/) | Material Design 组件库 React Native Paper 的示例 App | [callstack/react-native-paper](https://github.com/callstack/react-native-paper) 的 `example` | 0.88.1 | 58.0.23 | 24.13.0 | yarn monorepo |
+| [heroui-native-example](heroui-native-example/) | HeroUI（原 NextUI）的 React Native 组件库 HeroUI Native 的示例 App | [heroui-inc/heroui-native](https://github.com/heroui-inc/heroui-native) 的 `example` | 0.88.0 | 58.0.14 | 20.19.0 | yarn monorepo；指定一个依赖的版本 |
 | [lx-music-mobile](lx-music-mobile/) | 洛雪音乐 | [lyswhut/lx-music-mobile](https://github.com/lyswhut/lx-music-mobile) | 0.73.11 |  | 18.20.8 | **能编过，打不开** |
+| [react-native-reusables-showcase](react-native-reusables-showcase/) | shadcn/ui 的 React Native 版 Reusables 的组件展示 App | [founded-labs/react-native-reusables](https://github.com/founded-labs/react-native-reusables) 的 `apps/showcase` | 0.88.2 | 58.1.4 | 22.20.0 | **编不过**：升到 Expo 58 后卡在 Clerk 的 Swift Package |
 
 <!-- /projects:list-react-native -->
 
-前 <!-- projects:count-react-native-runs -->5<!-- /projects:count-react-native-runs --> 个都编成、装上、能打开、点几下不闪退。lx-music-mobile 能编过、能装上，一打开就报错：它依赖的两个包只有 Android 的原生代码，见 [它的 README](lx-music-mobile/README.md)；社区的 iOS 移植 [lx-music-mobile-ios](lx-music-mobile-ios/README.md) 补上了这些，编出来能打开。
+前 <!-- projects:count-react-native-runs -->8<!-- /projects:count-react-native-runs --> 个都编成、装上、能打开、点几下不闪退。lx-music-mobile 能编过、能装上，一打开就报错：它依赖的两个包只有 Android 的原生代码，见 [它的 README](lx-music-mobile/README.md)；社区的 iOS 移植 [lx-music-mobile-ios](lx-music-mobile-ios/README.md) 补上了这些，编出来能打开。react-native-reusables-showcase 编不过：升到 Expo 58 以后，卡在链接 Clerk 的 iOS SDK，见 [它的 README](react-native-reusables-showcase/README.md)。
 
 每个项目的报错原文、改了哪些文件、怎么改的在它自己的 README 里。
 
@@ -90,11 +94,12 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 
 脚本不管签名的细节：证书和描述文件由你按 kxbuild 的方式准备，`kxbuild build` 自己去找。
 
-编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上，见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`。5 个里只有 Bangumi 声明了能力：
+编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上，见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`。声明了能力的有这几个：
 
 | 项目 | 去掉的能力 | 受影响的功能 |
 |---|---|---|
 | Bangumi | 推送 | 推送通知多半收不到（没有实测）；登录、浏览都正常 |
+| react-native-reusables-showcase | 关联域名 | 网页上 reactnativereusables.com 的链接不会直接打开 App（这个项目没编成，没有实测） |
 
 你的描述文件带着这些能力、想保留的话，把 `react-native/build.mjs` 里 `b.removeCaps()` 那一行去掉。
 

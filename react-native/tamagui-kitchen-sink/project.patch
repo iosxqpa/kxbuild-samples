@@ -1,0 +1,79 @@
+kxbuild-workaround: expo-macros-scanner-no-linux（只有 package.json、bun.lock 这两处）
+- package.json、bun.lock：expo-modules-core 58.0.22 带的 expo-modules-macros 0.20.0 没有 Linux 版扫描器，换成 0.21.0（expo-modules-core 58.0.23 用的就是它）
+- code/kitchen-sink/app.json：最低 iOS 从 17.0 降到 16.4，iOS 16 的手机也能装
+- code/kitchen-sink/react-native.config.js：iOS 上不链接 one（网页版用的框架，它的 Pod 要 iOS 17）
+
+diff --git a/bun.lock b/bun.lock
+index fb6b1ab..ca04c36 100644
+--- a/bun.lock
++++ b/bun.lock
+@@ -3960,6 +3960,7 @@
+     "decode-uri-component": "0.5.1",
+     "defu": "6.1.5",
+     "esbuild": "0.28.1",
++    "expo-modules-macros": "0.21.0",
+     "fast-uri": "3.1.9",
+     "fast-xml-parser": "5.9.0",
+     "fastify": "5.12.6",
+@@ -4463,9 +4464,13 @@
+ 
+     "@expo/metro-file-map": ["@expo/metro-file-map@58.0.5", "", { "dependencies": { "2g": "^1.0.1", "debug": "^4.3.4", "fb-watchman": "^2.0.2", "invariant": "^2.2.4", "jest-worker": "^29.7.0", "walker": "^1.0.8" } }, "sha512-Y2w8qKklLffZie28In4WF6f6e8nIJOhU0mZ5UaQdCiITVQm2a5teNdIDudEPkBsh8ItlvyHZt9n42PN2onRbkQ=="],
+ 
+-    "@expo/modules-macros-win32-arm64": ["@expo/modules-macros-win32-arm64@0.20.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-7B57gc7+TeygPcK8fLYlEhJbbvaPh+JBzex11YIYZrSzbFhz7Q+Z37fSdAfp4EsfCswJNcX0S6wpkgSlVNefVw=="],
++    "@expo/modules-macros-linux-arm64": ["@expo/modules-macros-linux-arm64@0.21.0", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-et6K38xG21MBiYGrSfLlh3pD8ZuWkUrg7O1fdQxuLUvmFggb/C1ddo29SHLguJ+5Hjl+6J+ncEgpIWt6pQZjIw=="],
+ 
+-    "@expo/modules-macros-win32-x64": ["@expo/modules-macros-win32-x64@0.20.0", "", { "os": "win32", "cpu": "x64" }, "sha512-BM5a2U2tCyHzmtiSEY70KPsts82Mfy1bHSZ7AUbg6z9LcnxuThxJlcH85/SV5eFbhrPfgDBAG/WAncyZCvKvyA=="],
++    "@expo/modules-macros-linux-x64": ["@expo/modules-macros-linux-x64@0.21.0", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-p/vMS+FrWTvk+um3+8fd7/3VBJQxnPu8SjXGu4zs8lYPWaVOfpyjE80ziDW/KEOUyueT/U9DEzxX8JE/uDDdUg=="],
++
++    "@expo/modules-macros-win32-arm64": ["@expo/modules-macros-win32-arm64@0.21.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-u2+LDxUKqKvos5dTnZn37Pbp6gMmdGG566dh9fO8gWrS5qcoxBDuNeeB0ZXwrfmhhiL7JtT4AhH5FO7NP8dsfQ=="],
++
++    "@expo/modules-macros-win32-x64": ["@expo/modules-macros-win32-x64@0.21.0", "", { "os": "win32", "cpu": "x64" }, "sha512-MPtZ6mYFJBs7aKfs5PZ9HikyXxn9OnxzObRkCM4vedRLwJ6mEPRaZEzWUyi9MS2SUVU7Lt4oQZPNp+gjTVEZkw=="],
+ 
+     "@expo/osascript": ["@expo/osascript@2.8.1", "", { "dependencies": { "@expo/spawn-async": "^1.8.0" } }, "sha512-SCi+6q6uOkGhiAn6AIP/OPFgaIq/iKD2oYpnAOg2rShHStJ8ey7wyT127RbOaZXmlcY/62rHOX1WiiMnD8u/BA=="],
+ 
+@@ -7007,7 +7012,7 @@
+ 
+     "expo-modules-jsi": ["expo-modules-jsi@58.0.15", "", { "peerDependencies": { "react-native": "*" } }, "sha512-PsjYgL4KWtvBqWH242r0wbP99VjgHkHCpkPCekO7nzb+ulkDNyrNnhysxa0TcNpfRTNLetmCUaLs9t4CcoquZQ=="],
+ 
+-    "expo-modules-macros": ["expo-modules-macros@0.20.0", "", { "optionalDependencies": { "@expo/modules-macros-win32-arm64": "0.20.0", "@expo/modules-macros-win32-x64": "0.20.0" } }, "sha512-Ekgb5c9LQPM9CPnmDZdeWcOa1eBbCDUGrgdN5lIFNH2GWDUf9doeAOK7IqQOOVviamy37eIp5FW+N1zyrIwzoA=="],
++    "expo-modules-macros": ["expo-modules-macros@0.21.0", "", { "optionalDependencies": { "@expo/modules-macros-linux-arm64": "0.21.0", "@expo/modules-macros-linux-x64": "0.21.0", "@expo/modules-macros-win32-arm64": "0.21.0", "@expo/modules-macros-win32-x64": "0.21.0" } }, "sha512-dCzN+IH3ss9audf0tvDPgwEuQJZ0WvlC60SfUDFhms8Gal1cXkYpyU7epTH2lj+ipGqghrXXjp+fmyo5wDX+YQ=="],
+ 
+     "expo-server": ["expo-server@58.0.5", "", {}, "sha512-FHYecxfGOuAhacHcanR6qCN8Cln9S+FFulcYetLu3ddDg55ohuCsMZ9U4Egzwdm+A2o6N+MdSoJKquBC5F9NIg=="],
+ 
+diff --git a/code/kitchen-sink/app.json b/code/kitchen-sink/app.json
+index b507ddf..e207884 100644
+--- a/code/kitchen-sink/app.json
++++ b/code/kitchen-sink/app.json
+@@ -53,7 +53,7 @@
+         "expo-build-properties",
+         {
+           "ios": {
+-            "deploymentTarget": "17.0",
++            "deploymentTarget": "16.4",
+             "enableSceneSupport": true,
+             "usePrecompiledModules": false
+           }
+diff --git a/code/kitchen-sink/react-native.config.js b/code/kitchen-sink/react-native.config.js
+new file mode 100644
+index 0000000..9a5f7b3
+--- /dev/null
++++ b/code/kitchen-sink/react-native.config.js
+@@ -0,0 +1,6 @@
++// iOS 上不链接 one（网页版用的框架，App 里没有用到；它的 Pod 要 iOS 17，链接上就装不了 iOS 16）
++module.exports = {
++  dependencies: {
++    one: { platforms: { ios: null } },
++  },
++}
+diff --git a/package.json b/package.json
+index 09475b1..530b5ea 100644
+--- a/package.json
++++ b/package.json
+@@ -148,6 +148,7 @@
+     "typescript": "7.0.2"
+   },
+   "overrides": {
++    "expo-modules-macros": "0.21.0",
+     "@babel/core": "7.29.7",
+     "@discordjs/rest": "2.6.1",
+     "@grpc/grpc-js": "1.14.5",
