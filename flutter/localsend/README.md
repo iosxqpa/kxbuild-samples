@@ -10,7 +10,7 @@
 | Bundle ID | `org.localsend.localsendApp` |
 
 ```bash
-./build.sh localsend --install
+node build.mjs localsend --install
 ```
 
 要先装：rustup。

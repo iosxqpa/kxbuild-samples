@@ -12,7 +12,7 @@
 | Bundle ID | `org.reactjs.native.example.LxMusicMobile` |
 
 ```bash
-./build.sh lx-music-mobile
+node build.mjs lx-music-mobile
 ```
 
 仓库里有 `ios/`，但还是 React Native 模板原样的工程：Bundle ID 是模板的 `org.reactjs.native.example.*`，App 名 `LxMusicMobile`，没有 `Podfile.lock`。上游 README 写着「目前没有计划支持 iOS」。

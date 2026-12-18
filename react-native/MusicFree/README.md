@@ -12,7 +12,7 @@
 | Bundle ID | `fun.upup.musicfree` |
 
 ```bash
-./build.sh MusicFree --install
+node build.mjs MusicFree --install
 ```
 
 `ios/` 提交在仓库里，不用 prebuild。上游 README 写的是支持 Android 和鸿蒙，没提 iOS，但 `ios/` 一直跟着 Expo 的版本在改。iOS 上读写音频标签用的 TagLib 是 git 子模块，它里面还有一层子模块 `3rdparty/utfcpp`。

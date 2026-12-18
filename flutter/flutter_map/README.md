@@ -10,7 +10,7 @@
 | Bundle ID | `dev.fleaflet.fluttermap.flutterMapExample` |
 
 ```bash
-./build.sh flutter_map --install
+node build.mjs flutter_map --install
 ```
 
 一次编过。

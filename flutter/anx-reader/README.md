@@ -10,7 +10,7 @@
 | Bundle ID | `com.anxcye.anxReader` |
 
 ```bash
-./build.sh anx-reader --install
+node build.mjs anx-reader --install
 ```
 
 带一个分享扩展，27 个带原生代码的插件。
@@ -25,8 +25,8 @@
 
 ## 脚本做的步骤（doctor 和编译之外）
 
-- `prepare.sh`：`ln -s ShareExtension ios/shareExtension`。
-- `prepare.sh`：`dart run build_runner build --delete-conflicting-outputs` 生成代码，约 50 秒。
+- `prepare.mjs`：`ln -s ShareExtension ios/shareExtension`。
+- `prepare.mjs`：`dart run build_runner build --delete-conflicting-outputs` 生成代码，约 50 秒。
 - `pod install`。
 - `kxbuildfix appcaps rm-cap --all`（要在建好链接之后，不然找不到扩展的能力文件）。
 

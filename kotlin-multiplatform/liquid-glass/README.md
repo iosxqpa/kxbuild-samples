@@ -11,7 +11,7 @@ AndroidLiquidGlass（库名 Backdrop）是 Compose Multiplatform 的液态玻璃
 | Bundle ID | `com.kyant.backdrop.catalog.Catalog` |
 
 ```bash
-./build.sh liquid-glass --install
+node build.mjs liquid-glass --install
 ```
 
 iOS 工程是 `iosApp/iosApp.xcodeproj`，脚本阶段调 `./gradlew :app:embedAndSignAppleFrameworkForXcode`，kxbuild 直接支持这种接法。

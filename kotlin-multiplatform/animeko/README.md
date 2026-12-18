@@ -11,7 +11,7 @@
 | Bundle ID | `org.animeko.animeko` |
 
 ```bash
-./build.sh animeko --install
+node build.mjs animeko --install
 ```
 
 上游默认不编 iOS（`docs/contributing/setup.md`「构建 iOS（仅 macOS）」），脚本在 `local.properties` 里打开。iOS 工程是 `app/ios/Animeko.xcodeproj`，共享模块 `app/shared/application` 用 Kotlin 的 CocoaPods 插件做成 Pod，`pod install` 之后编 `Animeko.xcworkspace`。
@@ -44,7 +44,7 @@ Release 第一次要几十分钟：Kotlin/Native 把整个 App 链接成一个 f
 
 ## 额外补丁
 
-- `collapse-recommendations`：播放页的「相关推荐」默认折叠，点标题才展开；设置的外观那一页里可以关掉（[open-ani/animeko#2717](https://github.com/open-ani/animeko/issues/2717)）。`./build.sh animeko --extra collapse-recommendations`。
+- `collapse-recommendations`：播放页的「相关推荐」默认折叠，点标题才展开；设置的外观那一页里可以关掉（[open-ani/animeko#2717](https://github.com/open-ani/animeko/issues/2717)）。`node build.mjs animeko --extra collapse-recommendations`。
 
 ## 装上以后
 

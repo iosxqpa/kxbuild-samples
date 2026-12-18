@@ -10,7 +10,7 @@
 | Bundle ID | `com.gskinner.flutter.wonders` |
 
 ```bash
-./build.sh flutter-wonderous-app --install
+node build.mjs flutter-wonderous-app --install
 ```
 
 带一个桌面小组件扩展。工程里已经引用了插件包。一次编过。

@@ -12,7 +12,7 @@
 | Bundle ID | `cn.toside.music.mobile` |
 
 ```bash
-./build.sh lx-music-mobile-ios
+node build.mjs lx-music-mobile-ios
 ```
 
 和 lx-music-mobile 的仓库名一样，克隆放在 `lx-music-mobile-ios` 目录（`app.conf` 的 `CLONE_NAME`），两个不会撞在一起。

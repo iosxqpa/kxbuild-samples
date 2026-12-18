@@ -10,7 +10,7 @@ Flutter 组件图鉴。
 | Bundle ID | `com.toly1994.unit` |
 
 ```bash
-./build.sh FlutterUnit --install
+node build.mjs FlutterUnit --install
 ```
 
 一次编过。

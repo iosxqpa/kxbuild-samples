@@ -10,7 +10,7 @@
 | Bundle ID | `com.adilhanney.saber` |
 
 ```bash
-./build.sh saber --install
+node build.mjs saber --install
 ```
 
 要先装：rustup。
@@ -26,5 +26,5 @@
 
 ## 脚本做的步骤（doctor 和编译之外）
 
-- `prepare.sh`：`rustup toolchain install 1.97.1 --profile minimal -t aarch64-apple-ios`。
+- `prepare.mjs`：`rustup toolchain install 1.97.1 --profile minimal -t aarch64-apple-ios`。
 - `pod install`。

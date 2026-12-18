@@ -10,7 +10,7 @@
 | Bundle ID | `dev.flchart.app` |
 
 ```bash
-./build.sh fl_chart --install
+node build.mjs fl_chart --install
 ```
 
 一次编过。

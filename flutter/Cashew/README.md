@@ -10,7 +10,7 @@
 | Bundle ID | `com.budget.tracker-app` |
 
 ```bash
-./build.sh Cashew --install
+node build.mjs Cashew --install
 ```
 
 Firebase 走 Swift Package，第一次编要下载它的预编译包，解压后约 900 MB（在 DerivedData 里），留够磁盘空间。
@@ -24,14 +24,14 @@ Firebase 走 Swift Package，第一次编要下载它的预编译包，解压后
 | `gRPC-Core/src/core/lib/promise/detail/basic_seq.h:103:38: error: a template argument list is expected after a name prefixed by the template keyword [-Wmissing-template-arg-list-after-template-kw]` | 旧版 gRPC 的 C++ 写法，新的 clang（LLVM 19 起，Mac 上是 Xcode 16.3 起）默认当成错误 | Podfile 的 `post_install` 里给 `gRPC-` 开头的 Pod 加 `-Wno-missing-template-arg-list-after-template-kw`（`project.patch`） |
 | `win32-5.0.6/lib/src/guid.dart:32:9: Error: Type 'UnmodifiableUint8ListView' not found.`、`material_symbols_icons-4.2768.0/lib/src/icon_data.dart:7:32: Error: The class 'IconData' can't be extended outside of its library because it's a final class.`、`carousel_slider-4.2.1/lib/carousel_slider.dart:9:1: Error: 'CarouselController' is imported from both ...`、`value_layout_builder-0.3.1` 缺成员、`device_preview-1.1.0` 的 `subtitle2`、`backgroundColor`、`flutter_sticky_header-0.6.5` 的 `hashValues`、`home_widget-0.5.0/lib/src/home_widget.dart:176:11: Error: No named parameter with the name 'size'.` | [依赖里的代码编不过](https://iosxqpa.github.io/blog/flutter-apps-without-mac/#依赖里的代码编不过)：这几个依赖的旧版用了 Flutter 3.50 里已经改掉的东西 | 升 `carousel_slider` `^5.1.2`、`flutter_sticky_header` `^0.8.0`、`material_symbols_icons` `^4.2960.0`、`device_preview` `^1.3.1`、`home_widget` `^0.7.0`，再 `flutter pub upgrade`（约束内全升），`pubspec.lock` 带进 `project.patch` |
 | `ERROR target 'app_settings' has invalid header directory 'include'` | [目录名的大小写](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#目录名的大小写)：`app_settings` 5.2.0 的 Swift 包目录写成了小写的 `sources/`，Linux 的文件系统区分大小写，找不到 `Sources/`；Mac 上不区分，能编。6.1.1 里是 `Sources/` | `app_settings` 升到 `^6.1.1`（`project.patch`） |
-| `AppSettingsPlugin.swift:6:43: error: conformance of 'AppSettingsPlugin' to protocol 'FlutterPlugin' crosses into main actor-isolated code and can cause data races` | `app_settings` 6.1.1 把整个插件类标成 `@MainActor`，它的 Swift 包按 Swift 6 语言模式编，这样写是错误（走 CocoaPods 时按 Swift 5 编，只是警告） | `prepare.sh` 在 doctor 之后给 pub 缓存里的 `app_settings` 6.1.1 打 `app_settings.patch`：这条 conformance 前加 `@preconcurrency` |
+| `AppSettingsPlugin.swift:6:43: error: conformance of 'AppSettingsPlugin' to protocol 'FlutterPlugin' crosses into main actor-isolated code and can cause data races` | `app_settings` 6.1.1 把整个插件类标成 `@MainActor`，它的 Swift 包按 Swift 6 语言模式编，这样写是错误（走 CocoaPods 时按 Swift 5 编，只是警告） | `prepare.mjs` 在 doctor 之后给 pub 缓存里的 `app_settings` 6.1.1 打 `app_settings.patch`：这条 conformance 前加 `@preconcurrency` |
 
 BoringSSL-GRPC、gRPC-Core 那两条是升级依赖之前遇到的。升级以后 Firebase 不再用 CocoaPods 装，这两个 Pod 已经不编了；Podfile 里的改动留着，不影响。
 
 ## 脚本做的步骤（doctor 和编译之外）
 
 - `project.patch`：`pubspec.yaml` 里 7 个依赖的版本，`pubspec.lock`（照 `flutter pub upgrade` 的结果），`ios/Podfile` 的 `post_install`。
-- `prepare.sh`，doctor 之后：给依赖缓存（`~/.pub-cache`）里的 `app_settings` 6.1.1 打 `app_settings.patch`，打过的跳过。缓存是所有工程共用的，这是只加一个 `@preconcurrency` 的改动；要还原就删掉缓存里的 `app_settings-6.1.1`，重新 `flutter pub get`。
+- `prepare.mjs`，doctor 之后：给依赖缓存（`~/.pub-cache`）里的 `app_settings` 6.1.1 打 `app_settings.patch`，打过的跳过。缓存是所有工程共用的，这是只加一个 `@preconcurrency` 的改动；要还原就删掉缓存里的 `app_settings-6.1.1`，重新 `flutter pub get`。
 - `pod install`。
 - `kxbuildfix appcaps rm-cap --all`。
 

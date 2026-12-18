@@ -10,7 +10,7 @@
 | Bundle ID | `com.example.flutterTetris` |
 
 ```bash
-./build.sh flutter-tetris --install
+node build.mjs flutter-tetris --install
 ```
 
 ## 遇到过的报错

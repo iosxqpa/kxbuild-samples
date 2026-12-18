@@ -12,7 +12,7 @@
 | Bundle ID | `com.readany.app.dev` |
 
 ```bash
-./build.sh ReadAny --install
+node build.mjs ReadAny --install
 ```
 
 仓库是 pnpm workspace，`.npmrc` 里 `node-linker=hoisted`，依赖都装在仓库根目录的 `node_modules`。没有 `ios/`，doctor 跑 `expo prebuild` 生成。没设 `APP_VARIANT`，生成的是开发变体：App 名「ReadAny Dev」，Bundle ID 带 `.dev`。
@@ -36,7 +36,7 @@
 
 ## onnxruntime-c 从哪来
 
-`prepare.sh` 的 `onnxruntime_c_pod` 自己做出来，放在 `CACHE_DIR/onnxruntime-c-1.24.3/`（默认是 `work/cache/`）：
+`prepare.mjs` 的 `onnxruntimeCPod` 自己做出来，放在 `CACHE_DIR/onnxruntime-c-1.24.3/`（默认是 `work/cache/`）：
 
 1. 从 NuGet 下载 [Microsoft.ML.OnnxRuntime 1.24.3](https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.24.3)（约 120 MB，核对 sha256）。已经下载过的话用 `ONNXRUNTIME_NUPKG=<文件>` 指过去。
 2. 取出里面的 `runtimes/ios/native/onnxruntime.xcframework.zip` 和 `LICENSE`，按 CocoaPods 上 `onnxruntime-c` 1.24.3 的 podspec 要的样子（`onnxruntime.xcframework`、`Headers/*.h`、`LICENSE`）打成 zip。
@@ -49,9 +49,9 @@
 
 - 在仓库根目录 `corepack pnpm install --frozen-lockfile`，带上 `npm_config_onnxruntime_node_install_cuda=skip`。
 - 给 `node_modules` 里的 `react-native-static-server` 打补丁。
-- `prepare.sh`，doctor 之前：
+- `prepare.mjs`，doctor 之前：
   - `node scripts/build-reader.js` 生成阅读器页面（上游的 `preprebuild` 也先跑它；生成的和仓库里提交的一样）。
-- `prepare.sh`，doctor 之后：做 `onnxruntime-c` 的 Pod，`ios/Podfile` 里加那一行。
+- `prepare.mjs`，doctor 之后：做 `onnxruntime-c` 的 Pod，`ios/Podfile` 里加那一行。
 - `pod install`。
 
 重新装依赖会冲掉 `node_modules` 里的改动和链接，再运行一次脚本就会重新做。

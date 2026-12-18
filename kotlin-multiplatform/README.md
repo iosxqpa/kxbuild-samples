@@ -3,10 +3,10 @@
 没有 Mac，在 Linux 上用 [kxbuild](https://www.kxbuild.net) 把 Kotlin Multiplatform / Compose Multiplatform 写的开源项目各自编译成 iOS App。在仓库根目录一个项目一条命令：
 
 ```bash
-./build.sh animeko --install
+node build.mjs animeko --install
 ```
 
-每个项目在 `kotlin-multiplatform/<项目>/` 里放的是：编的是上游哪个提交、用哪个 JDK、为了编过要打的补丁、这个项目特有的准备步骤，以及遇到过的报错和改法。`kotlin-multiplatform/build.sh` 把上游克隆下来，照着做一遍；根目录的 `build.sh` 只是按项目名转给它。
+每个项目在 `kotlin-multiplatform/<项目>/` 里放的是：编的是上游哪个提交、用哪个 JDK、为了编过要打的补丁、这个项目特有的准备步骤，以及遇到过的报错和改法。`kotlin-multiplatform/build.mjs` 把上游克隆下来，照着做一遍；根目录的 `build.mjs` 只是按项目名转给它。
 
 ## 要先装什么
 
@@ -16,18 +16,19 @@
 | 签名用的证书和描述文件 | 按 kxbuild 的方式放好 |
 | [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) | 修复命令，克隆后 `go build -o kxbuildfix .`，把所在目录加进 `PATH`。这里只用它去掉工程里的能力 |
 | JDK | 每个项目要的版本见下表和它的 `app.conf`（`JDK=`），见「JDK」 |
-| git、bash、curl、unzip、zip | animeko 要自己打 onnxruntime 的 Pod |
+| Node | 运行脚本用，18 或更新的版本，哪个版本都行 |
+| git | |
 
 编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026121512。脚本要求 kxbuild 是 1.0.2026121619 或更新的版本。
 
 ## 怎么用
 
 ```bash
-./build.sh --list                    # 列出项目
-./build.sh <项目>                    # 编译 Release，ipa 在 iOS 工程目录的 build/ 里
-./build.sh <项目> --install          # 编完装到连着的 iPhone
-./build.sh <项目> --patch-only       # 只克隆、打补丁
-./build.sh <项目> --prepare-only     # 做到编译之前为止
+node build.mjs --list                    # 列出项目
+node build.mjs <项目>                    # 编译 Release，ipa 在 iOS 工程目录的 build/ 里
+node build.mjs <项目> --install          # 编完装到连着的 iPhone
+node build.mjs <项目> --patch-only       # 只克隆、打补丁
+node build.mjs <项目> --prepare-only     # 做到编译之前为止
 ```
 
 - 上游按提交号取，只取那一个提交。克隆、日志、下载的东西放在哪，怎么换一份干净的克隆，怎么跳过「等 kxbuild 修复」的步骤，见[仓库的 README](../README.md#克隆日志下载的东西放在哪)。
@@ -36,7 +37,7 @@
 
 ### JDK
 
-Kotlin Multiplatform 的工程常用 Gradle 工具链指定 JDK（`gradle.properties` 里的 `jvm.toolchain.*`），本机没有就报 `Cannot find a Java installation on your machine`。脚本不管 JDK 是怎么装的：`app.conf` 写了 `JDK=` 时，设了 `JDK_HOME_CMD` 就用它找到那个 JDK（`%s` 换成版本），没设就用现有的 `JAVA_HOME`。例如用 [mise](https://mise.jdx.dev)：
+Kotlin Multiplatform 的工程常用 Gradle 工具链指定 JDK（`gradle.properties` 里的 `jvm.toolchain.*`），本机没有就报 `Cannot find a Java installation on your machine`。脚本不管 JDK 是怎么装的：`app.conf` 写了 `JDK=` 时，设了 `JDK_HOME_CMD`（环境变量，或者写进仓库根目录的 `local.env`）就用它找到那个 JDK（`%s` 换成版本），没设就用现有的 `JAVA_HOME`。例如用 [mise](https://mise.jdx.dev)：
 
 ```bash
 mise install java@jetbrains-25.0.5.1-b635.117
@@ -47,7 +48,7 @@ export JDK_HOME_CMD="mise where java@%s"
 
 ## 每个项目都做的步骤
 
-`lib/common.sh`（克隆、打 `project.patch` 在仓库根目录的 `lib/common.sh`）里，一个函数一步：
+`lib/common.mjs`（克隆、打 `project.patch` 在仓库根目录的 `lib/common.mjs`）里，一个方法一步，顺序在 `build.mjs` 里：
 
 1. 克隆上游到指定提交，打 `project.patch`。
 2. `kxbuild doctor <iOS 工程>`：认出 Kotlin Multiplatform 工程，下载 Kotlin/Native 的 iOS 运行时，在这台电脑上打开 iOS 真机目标（日志里有 `iOS device target enabled`），在 `gradle.properties` 里加一行 `kotlin.native.binary.enableDebugTransparentStepping=false`。
@@ -55,7 +56,7 @@ export JDK_HOME_CMD="mise where java@%s"
 4. `kxbuildfix appcaps rm-cap --all`：去掉工程里声明的能力。
 5. `kxbuild build <工程>.xcworkspace -c Release`（没有 Podfile 的编 `.xcodeproj`；加 `--install` 就装到手机）。
 
-项目特有的步骤在 `kotlin-multiplatform/<项目>/prepare.sh` 里，分四段：`before_doctor`、`after_doctor`、`before_pod`、`after_pod`。
+项目特有的步骤在 `kotlin-multiplatform/<项目>/prepare.mjs` 里，分四段：`beforeDoctor`、`afterDoctor`、`beforePod`、`afterPod`，各是一个函数，或者几个步骤排成的数组。要给 `kxbuild build` 另加构建设置（`-D 名字=值`）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
 
 <!-- projects:list-kotlin-multiplatform -->
 

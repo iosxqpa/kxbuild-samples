@@ -10,7 +10,7 @@
 | Bundle ID | `com.example.card` |
 
 ```bash
-./build.sh games-card --install
+node build.mjs games-card --install
 ```
 
 工程里已经引用了插件包，不用接插件包。一次编过。

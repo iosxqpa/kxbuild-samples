@@ -10,7 +10,7 @@
 | Bundle ID | `com.aimessoft.nipaplay` |
 
 ```bash
-./build.sh NipaPlay-Reload --install
+node build.mjs NipaPlay-Reload --install
 ```
 
 要先装：rustup、cmake。
@@ -30,9 +30,9 @@
 
 - 克隆时带上子模块 `third_party/media-kit-upstream`。
 - `project.patch`：`desktop_multi_window` 里 5 处参数；`cpp_native/scripts/build_ios.sh` 改用 kxbuild 的 clang。
-- `prepare.sh`，doctor 之前：`rustup toolchain install 1.93.0 --profile minimal -t aarch64-apple-ios`（`rust/rust-toolchain.toml` 指定的版本）。
+- `prepare.mjs`，doctor 之前：`rustup toolchain install 1.93.0 --profile minimal -t aarch64-apple-ios`（`rust/rust-toolchain.toml` 指定的版本）。
 - `kxbuildfix flutter sh-to-bash`：改 `rust_builder/ios/rust_lib_nipaplay.podspec` 和 `rust_builder/cargokit/build_pod.sh`。
-- `prepare.sh`，doctor 之后：`export MAKEFLAGS=SHELL=/bin/bash`，让接下来的 `pod install` 里的 `make` 用 bash。
+- `prepare.mjs`，doctor 之后：设环境变量 `MAKEFLAGS=SHELL=/bin/bash`，让接下来的 `pod install` 里的 `make` 用 bash。
 - `pod install`。
 
 工程里没有声明能力。

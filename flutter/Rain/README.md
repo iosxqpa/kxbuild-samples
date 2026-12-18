@@ -10,7 +10,7 @@
 | Bundle ID | `com.example.rain` |
 
 ```bash
-./build.sh Rain --install
+node build.mjs Rain --install
 ```
 
 项目要求 Flutter 3.50.0。一次编过。第一次打开会弹一次通知权限。

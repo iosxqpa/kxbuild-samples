@@ -10,7 +10,7 @@
 | Bundle ID | `com.hungps.flutterpokedex` |
 
 ```bash
-./build.sh flutter_pokedex --install
+node build.mjs flutter_pokedex --install
 ```
 
 项目自己写的 Flutter 版本是 3.29.3，kxbuild 没有这个版本的支持，用的是 3.47.2。

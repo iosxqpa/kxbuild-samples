@@ -10,7 +10,7 @@
 | Bundle ID | `com.example.endlessRunner` |
 
 ```bash
-./build.sh games-endless_runner --install
+node build.mjs games-endless_runner --install
 ```
 
 工程里已经引用了插件包，不用接插件包。一次编过。

@@ -10,7 +10,7 @@
 | Bundle ID | `com.example.compassApp` |
 
 ```bash
-./build.sh samples-compass_app --install
+node build.mjs samples-compass_app --install
 ```
 
 这个仓库要求 Dart 3.14，所以用 Flutter 3.50.0。一次编过。
@@ -19,4 +19,4 @@
 
 ## 脚本做的步骤（doctor 和编译之外）
 
-- 示例数据里失效的图片地址换成 picsum 的（`prepare.sh`）。
+- 示例数据里失效的图片地址换成 picsum 的（`prepare.mjs`）。

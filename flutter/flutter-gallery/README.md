@@ -10,7 +10,7 @@ Flutter 官方示例。
 | Bundle ID | `com.kxbuild.fluttergallery` |
 
 ```bash
-./build.sh flutter-gallery --install
+node build.mjs flutter-gallery --install
 ```
 
 工程里已经引用了插件包，不用接插件包。一次编过。

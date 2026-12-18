@@ -10,7 +10,7 @@
 | Bundle ID | `com.example.bestFlutterUiTemplates` |
 
 ```bash
-./build.sh Best-Flutter-UI-Templates --install
+node build.mjs Best-Flutter-UI-Templates --install
 ```
 
 没有带原生代码的插件，不用接插件包。

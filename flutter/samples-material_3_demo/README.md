@@ -10,7 +10,7 @@ Material 3 演示。
 | Bundle ID | `com.example.material3Demo` |
 
 ```bash
-./build.sh samples-material_3_demo --install
+node build.mjs samples-material_3_demo --install
 ```
 
 这个仓库要求 Dart 3.14，所以用 Flutter 3.50.0。一次编过。

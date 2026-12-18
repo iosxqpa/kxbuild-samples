@@ -10,7 +10,7 @@
 | Bundle ID | `com.carriez.flutterHbb` |
 
 ```bash
-./build.sh rustdesk --install
+node build.mjs rustdesk --install
 ```
 
 要先装：
@@ -25,13 +25,13 @@
 1. 克隆时带上子模块 `libs/hbb_common`。
 2. `project.patch`：ffmpeg 的配置加 `--target-os=darwin`；从工程里删掉 4 个写死的 `-framework`。
 3. `files/ios-linux/` 放进上游仓库：面向 iPhone 的交叉编译环境（见下面）。
-4. `prepare.sh`，doctor 之前：
+4. `prepare.mjs`，doctor 之前：
    - 跑官方给 Flutter 3.44 准备的补丁脚本 `.github/patches/apply_flutter_3.44_source_patches.sh`（`DialogTheme`、`TabBarTheme` 改名，升 `extended_text`、`google_fonts`）。
    - `ios-linux/setup.sh`，然后 `vcpkg install --triplet arm64-ios` 编 6 个库。
    - 准备桥接代码。
    - 装 Rust 1.75；系统里没有 OpenSSL 的开发文件就把 `libssl-dev` 的包下载下来解开用（不装进系统）；改 hwcodec 的 `build.rs`；`ios-linux/build_rust.sh` 编 Rust 库。
 5. `kxbuild doctor`。
-6. `prepare.sh`，doctor 之后：`sqflite` 2.2.0 的一个头文件里 `fmdb` 改成大写。
+6. `prepare.mjs`，doctor 之后：`sqflite` 2.2.0 的一个头文件里 `fmdb` 改成大写。
 7. `pod install`，去掉能力，`kxbuild build`。
 
 ## ios-linux/ 里有什么

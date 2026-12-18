@@ -12,7 +12,7 @@ B 站第三方客户端。
 | Bundle ID | `com.anonymous.jkvideo` |
 
 ```bash
-./build.sh JKVideo --install
+node build.mjs JKVideo --install
 ```
 
 Expo 工程，没有 `ios/`，doctor 跑 `expo prebuild` 生成。`app.json` 里没写 iOS 的 Bundle ID，prebuild 用了 `com.anonymous.jkvideo` 并写回 `app.json`。工程带 Sentry。
@@ -38,7 +38,7 @@ Expo 工程，没有 `ios/`，doctor 跑 `expo prebuild` 生成。`app.json` 里
 
 - `npm ci`。
 - 给 `node_modules` 里的 `react-native-static-server`、`expo-router` 打补丁。
-- `prepare.sh`，doctor 之后：`ios/.xcode.env.local` 里设 `SENTRY_DISABLE_AUTO_UPLOAD=true`；prebuild 生成的 `ios/JKVideo.xcodeproj/project.pbxproj` 里，Sentry 的两处 `/bin/sh` 改成 `/bin/bash`。
+- `prepare.mjs`，doctor 之后：`ios/.xcode.env.local` 里设 `SENTRY_DISABLE_AUTO_UPLOAD=true`；prebuild 生成的 `ios/JKVideo.xcodeproj/project.pbxproj` 里，Sentry 的两处 `/bin/sh` 改成 `/bin/bash`。
 - `pod install`。
 
 ## 装上以后

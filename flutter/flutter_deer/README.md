@@ -10,7 +10,7 @@
 | Bundle ID | `com.weilu.flutterDeer` |
 
 ```bash
-./build.sh flutter_deer --install
+node build.mjs flutter_deer --install
 ```
 
 一次编过。

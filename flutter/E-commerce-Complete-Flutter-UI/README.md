@@ -10,7 +10,7 @@
 | Bundle ID | `com.example.shop` |
 
 ```bash
-./build.sh E-commerce-Complete-Flutter-UI --install
+node build.mjs E-commerce-Complete-Flutter-UI --install
 ```
 
 一次编过。

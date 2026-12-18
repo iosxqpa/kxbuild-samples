@@ -10,7 +10,7 @@
 | Bundle ID | `com.gsy.shuyu.gsyFlutterDemo` |
 
 ```bash
-./build.sh gsy_flutter_demo --install
+node build.mjs gsy_flutter_demo --install
 ```
 
 工程里已经引用了插件包。一次编过。

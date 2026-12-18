@@ -11,7 +11,7 @@ Vico 是 Compose Multiplatform 的图表库，这里编的是仓库里的示例 
 | Bundle ID | `com.patrykandpatrick.vico.sample` |
 
 ```bash
-./build.sh vico --install
+node build.mjs vico --install
 ```
 
 iOS 工程是 `sample/ios/ios.xcodeproj`，脚本阶段调 Gradle 的 `embedAndSignAppleFrameworkForXcode` 把共用的 Kotlin 编成 framework，kxbuild 直接支持这种接法。整个 iOS 工程只有两个 Swift 文件（`SampleApp.swift`、`ComposeView.swift`，各 10 行），界面都在共用的 Kotlin 里。

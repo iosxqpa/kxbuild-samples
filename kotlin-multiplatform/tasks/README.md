@@ -11,7 +11,7 @@
 | Bundle ID | `org.tasks` |
 
 ```bash
-./build.sh tasks --install
+node build.mjs tasks --install
 ```
 
 iOS 工程是 `iosApp/iosApp.xcodeproj`，脚本阶段调 `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode` 把共用的 Kotlin 编成 `ComposeApp` framework，kxbuild 直接支持这种接法。Firebase、PostHog 用 SwiftPM 接。`kmp` 模块用 cinterop 调 C 写的 libical，编 Kotlin 之前先用 CMake 把 libical 编成 iPhone 的静态库（Gradle 任务 `buildLibical`）。

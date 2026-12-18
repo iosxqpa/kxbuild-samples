@@ -12,7 +12,7 @@
 | Bundle ID | `tv.bangumi.czy0729` |
 
 ```bash
-./build.sh Bangumi --install
+node build.mjs Bangumi --install
 ```
 
 `ios/` 提交在仓库里（`Bangumi.xcworkspace`、`Podfile.lock`），不用 prebuild。上游没有提交 `yarn.lock`（写在 `.gitignore` 里），JS 依赖每次按 `package.json` 解到当时最新的版本，过一段时间可能解到不一样的。
