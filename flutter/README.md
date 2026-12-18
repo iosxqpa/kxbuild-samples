@@ -1,6 +1,6 @@
 # Flutter
 
-没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxbuild](https://www.kxbuild.net) 把 <!-- projects:count-flutter -->25<!-- /projects:count-flutter --> 个 Flutter 开源项目各自编译成 iOS App，装到 iPhone 上。在仓库根目录一个项目一条命令：
+没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxbuild](https://www.kxbuild.net) 把 <!-- projects:count-flutter -->26<!-- /projects:count-flutter --> 个 Flutter 开源项目各自编译成 iOS App，装到 iPhone 上。在仓库根目录一个项目一条命令：
 
 ```bash
 ./build.sh flutter-tetris --install
@@ -70,7 +70,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 
 <!-- projects:list-flutter -->
 
-## 25 个项目
+## 26 个项目
 
 | 项目 | 是什么 | 上游 | Flutter | 特别的地方 |
 |---|---|---|---|---|
@@ -99,6 +99,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 | [AppFlowy](AppFlowy/) | 笔记和知识库 | [AppFlowy-IO/AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) 的 `frontend/appflowy_flutter` | 3.47.2 | 有补丁；Rust 核心单独编；要 Flutter 3.27.4 生成代码；去掉 3 项能力 |
 | [rustdesk](rustdesk/) | 远程桌面 | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) 的 `flutter` | 3.47.2 | 有补丁；vcpkg、Rust 库单独编；桥接代码要另外准备；去掉 2 项能力 |
 | [NipaPlay-Reload](NipaPlay-Reload/) | 视频播放器 | [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | 3.47.2 | 带 Rust；有补丁：工程里用 CMake 编的 C++ 改用 kxbuild 的 clang |
+| [Cashew](Cashew/) | 记账 | [jameskokoska/Cashew](https://github.com/jameskokoska/Cashew) 的 `budget` | 3.50.1 | 有补丁：升级一批依赖（带上 pubspec.lock）；给缓存里的 app_settings 打补丁；去掉 2 项能力 |
 
 <!-- /projects:list-flutter -->
 
@@ -110,7 +111,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 
 脚本不管签名的细节：证书和描述文件由你按 kxbuild 的方式准备，`kxbuild build` 自己去找。
 
-编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上（`Provisioning profile "dev" doesn't include the App Groups capability`），见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`，把工程里声明的能力全去掉。<!-- projects:count-flutter -->25<!-- /projects:count-flutter --> 个里有 6 个声明了能力：
+编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上（`Provisioning profile "dev" doesn't include the App Groups capability`），见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`，把工程里声明的能力全去掉。<!-- projects:count-flutter -->26<!-- /projects:count-flutter --> 个里有 7 个声明了能力：
 
 | 项目 | 去掉的能力 | 受影响的功能 |
 |---|---|---|
@@ -120,6 +121,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 | anx-reader | App Group（主 App 和分享扩展） | 从别的 App「分享到」它多半不能用（没有实测） |
 | flutter-wonderous-app | 推送、App Group（主 App 和小组件扩展） | 桌面小组件多半拿不到数据（没有实测） |
 | FlutterUnit | Apple 登录 | 用 Apple 账号登录多半不能用（没有实测） |
+| Cashew | 推送、关联域名 | 推送提醒、从链接打开多半不能用（没有实测）；记账、预算正常 |
 
 去掉之后都能打开、能操作。
 
@@ -129,7 +131,7 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 
 - 只编 iPhone 真机（arm64）的 Release 版，没有模拟器。
 - 钉死在表里的提交上。上游往前走了之后补丁不一定还打得上，要编新的提交就改 `app.conf` 里的 `COMMIT`，再看补丁。
-- 依赖缓存是共用的：`sh-to-bash` 和 AppFlowy、rustdesk 的几处补丁改的是 `~/.pub-cache`、`~/.cargo` 里的源码，会影响同一台电脑上用到同一个依赖版本的其他工程。改动都很小（`sh` 换成 `bash`、补一个成员、改一个大小写、改一处判断），各项目的 README 里写了改的是哪一处。
+- 依赖缓存是共用的：`sh-to-bash` 和 AppFlowy、rustdesk、Cashew 的几处补丁改的是 `~/.pub-cache`、`~/.cargo` 里的源码，会影响同一台电脑上用到同一个依赖版本的其他工程。改动都很小（`sh` 换成 `bash`、补一个成员、改一个大小写、改一处判断、加一个 `@preconcurrency`），各项目的 README 里写了改的是哪一处。
 - 上游没有锁依赖版本的项目，过一段时间依赖会解到更新的版本，可能冒出新的报错。
 - rustdesk 的桥接代码要从官方 CI 下载，产物只保留一天左右；过期后自己生成的那条路没有验证过。见 [rustdesk/README.md](rustdesk/README.md)。
 - AppFlowy、rustdesk 的准备步骤很长（Rust 十几分钟、vcpkg），而且 Windows 的 WSL 上没有试过；其余项目的步骤和系统关系不大。

@@ -1,0 +1,273 @@
+# 预算结转：上个周期剩下的（或超出的）加到（或扣出）这个周期，每个预算单独开关，只往前算一个周期
+diff --git a/budget/lib/pages/addBudgetPage.dart b/budget/lib/pages/addBudgetPage.dart
+index cd392e4..d09a4a7 100644
+--- a/budget/lib/pages/addBudgetPage.dart
++++ b/budget/lib/pages/addBudgetPage.dart
+@@ -1,4 +1,5 @@
+ import 'package:budget/database/tables.dart';
++import 'package:budget/struct/budgetCarryOver.dart';
+ import 'package:budget/functions.dart';
+ import 'package:budget/pages/addTransactionPage.dart';
+ import 'package:budget/pages/addWalletPage.dart';
+@@ -881,6 +882,25 @@ class _AddBudgetPageState extends State<AddBudgetPage> {
+                     ),
+                   ),
+           ),
++          SliverToBoxAdapter(
++            child: widget.budget == null ||
++                    widget.budget!.reoccurrence == BudgetReoccurence.custom
++                ? SizedBox.shrink()
++                : Padding(
++                    padding: const EdgeInsetsDirectional.only(
++                        start: 24, end: 24, bottom: 15),
++                    child: SettingsContainerSwitch(
++                      title: "Carry over leftover",
++                      description:
++                          "Add what's left from last period, or take away what was overspent",
++                      initialValue: carriesOver(widget.budget!),
++                      onSwitched: (value) => setCarryOver(widget.budget!, value),
++                      icon: Icons.redo_rounded,
++                      isOutlined: true,
++                      enableBorderRadius: true,
++                    ),
++                  ),
++          ),
+           SliverToBoxAdapter(
+             child: Container(
+               height: 65,
+diff --git a/budget/lib/pages/budgetPage.dart b/budget/lib/pages/budgetPage.dart
+index ead28fd..a4b19e7 100644
+--- a/budget/lib/pages/budgetPage.dart
++++ b/budget/lib/pages/budgetPage.dart
+@@ -3,6 +3,7 @@ import 'package:budget/database/tables.dart';
+ import 'package:budget/functions.dart';
+ import 'package:budget/pages/addBudgetPage.dart';
+ import 'package:budget/pages/addTransactionPage.dart';
++import 'package:budget/struct/budgetCarryOver.dart';
+ import 'package:budget/pages/editBudgetLimitsPage.dart';
+ import 'package:budget/pages/homePage/homePageLineGraph.dart';
+ import 'package:budget/pages/pastBudgetsPage.dart';
+@@ -227,7 +228,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    double budgetAmount = budgetAmountToPrimaryCurrency(
++    double baseBudgetAmount = budgetAmountToPrimaryCurrency(
+         Provider.of<AllWallets>(context, listen: true), widget.budget);
+     DateTimeRange budgetRange = getBudgetDate(widget.budget, dateForRange);
+     String pageId = budgetRange.start.millisecondsSinceEpoch.toString() +
+@@ -260,6 +261,12 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
+         ? startDateString
+         : startDateString + " – " + endDateString;
+     bool showingSelectedPeriodAppBar = widget.openedFromHistory == true;
++    return StreamBuilder<double>(
++      stream: watchCarryOver(
++          Provider.of<AllWallets>(context), widget.budget, budgetRange),
++      builder: (context, carrySnapshot) {
++    double carryOver = carrySnapshot.data ?? 0;
++    double budgetAmount = baseBudgetAmount + carryOver;
+     return WillPopScope(
+       onWillPop: () async {
+         if ((globalSelectedID.value[pageId] ?? []).length > 0) {
+@@ -303,6 +310,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
+               return TotalSpent(
+                 budget: widget.budget,
+                 totalSpent: totalSpent,
++                carryOver: carryOver,
+               );
+             } else {
+               return SizedBox.shrink();
+@@ -654,6 +662,7 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
+                                       : DaySpending(
+                                           budget: widget.budget,
+                                           totalAmount: s.totalSpent,
++                                          carryOver: carryOver,
+                                           large: true,
+                                           budgetRange: budgetRange,
+                                           padding:
+@@ -976,6 +985,8 @@ class _BudgetPageContentState extends State<_BudgetPageContent> {
+         ),
+       ),
+     );
++      },
++    );
+   }
+ }
+ 
+@@ -1296,10 +1307,12 @@ class TotalSpent extends StatefulWidget {
+     super.key,
+     required this.totalSpent,
+     required this.budget,
++    this.carryOver = 0,
+   });
+ 
+   final double totalSpent;
+   final Budget budget;
++  final double carryOver;
+ 
+   @override
+   State<TotalSpent> createState() => _TotalSpentState();
+@@ -1319,7 +1332,8 @@ class _TotalSpentState extends State<TotalSpent> {
+   @override
+   Widget build(BuildContext context) {
+     double budgetAmount = budgetAmountToPrimaryCurrency(
+-        Provider.of<AllWallets>(context, listen: true), widget.budget);
++            Provider.of<AllWallets>(context, listen: true), widget.budget) +
++        widget.carryOver;
+ 
+     return GestureDetector(
+       onTap: () {
+diff --git a/budget/lib/struct/budgetCarryOver.dart b/budget/lib/struct/budgetCarryOver.dart
+new file mode 100644
+index 0000000..659573b
+--- /dev/null
++++ b/budget/lib/struct/budgetCarryOver.dart
+@@ -0,0 +1,52 @@
++import 'package:budget/database/tables.dart';
++import 'package:budget/functions.dart';
++import 'package:budget/pages/budgetPage.dart';
++import 'package:budget/struct/currencyFunctions.dart';
++import 'package:budget/struct/databaseGlobal.dart';
++import 'package:budget/struct/settings.dart';
++import 'package:flutter/material.dart';
++
++// Budgets that carry the previous period's leftover into the current one
++bool carriesOver(Budget budget) =>
++    (appStateSettings["carryOverBudgetPks"] ?? []).contains(budget.budgetPk);
++
++Future<void> setCarryOver(Budget budget, bool enabled) async {
++  List pks = List.from(appStateSettings["carryOverBudgetPks"] ?? []);
++  pks.remove(budget.budgetPk);
++  if (enabled) pks.add(budget.budgetPk);
++  // Rebuild every page, so an open budget page updates too
++  await updateSettings("carryOverBudgetPks", pks, updateGlobalState: true);
++}
++
++// What was left of the previous period: positive if under budget,
++// negative if overspent. Only one period back, so it never chains.
++Stream<double> watchCarryOver(
++    AllWallets allWallets, Budget budget, DateTimeRange range) {
++  // Keep the stream open: one that finishes left the budget card blank
++  if (!carriesOver(budget) || budget.reoccurrence == BudgetReoccurence.custom)
++    return Stream.multi((c) => c.add(0.0));
++  DateTimeRange last =
++      getBudgetDate(budget, range.start.subtract(Duration(hours: 12)));
++  if (last.start.isBefore(budget.startDate))
++    return Stream.multi((c) => c.add(0.0));
++  return database
++      .watchTotalSpentInEachCategoryInTimeRangeFromCategories(
++    allWallets: allWallets,
++    start: last.start,
++    end: last.end,
++    categoryFks: budget.categoryFks,
++    categoryFksExclude: budget.categoryFksExclude,
++    budgetTransactionFilters: budget.budgetTransactionFilters,
++    memberTransactionFilters: budget.memberTransactionFilters,
++    onlyShowTransactionsBelongingToBudgetPk:
++        budget.sharedKey != null || budget.addedTransactionsOnly == true
++            ? budget.budgetPk
++            : null,
++    budget: budget,
++  )
++      .map((categories) {
++    double spent = categories.fold(0.0, (sum, c) => sum + c.total) *
++        determineBudgetPolarity(budget);
++    return budgetAmountToPrimaryCurrency(allWallets, budget) - spent;
++  });
++}
+diff --git a/budget/lib/widgets/budgetContainer.dart b/budget/lib/widgets/budgetContainer.dart
+index cbbe4ac..b38c221 100644
+--- a/budget/lib/widgets/budgetContainer.dart
++++ b/budget/lib/widgets/budgetContainer.dart
+@@ -1,6 +1,7 @@
+ import 'package:budget/database/tables.dart';
+ import 'package:budget/pages/sharedBudgetSettings.dart';
+ import 'package:budget/pages/transactionFilters.dart';
++import 'package:budget/struct/budgetCarryOver.dart';
+ import 'package:budget/struct/currencyFunctions.dart';
+ import 'package:budget/struct/defaultPreferences.dart';
+ import 'package:budget/struct/settings.dart';
+@@ -47,14 +48,20 @@ class BudgetContainer extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    double budgetAmount = budgetAmountToPrimaryCurrency(
++    double baseBudgetAmount = budgetAmountToPrimaryCurrency(
+         Provider.of<AllWallets>(context, listen: true), budget);
+     DateTime dateForRangeLocal =
+         dateForRange == null ? DateTime.now() : dateForRange!;
+     DateTimeRange budgetRange = getBudgetDate(budget, dateForRangeLocal);
+     bool isOutOfRange = budgetRange.end.difference(DateTime.now()).inDays < 0 ||
+         budgetRange.start.difference(DateTime.now()).inDays > 0;
+-    var widget = StreamBuilder<List<CategoryWithTotal>>(
++    var widget = StreamBuilder<double>(
++      stream: watchCarryOver(
++          Provider.of<AllWallets>(context), budget, budgetRange),
++      builder: (context, carrySnapshot) {
++    double carryOver = carrySnapshot.data ?? 0;
++    double budgetAmount = baseBudgetAmount + carryOver;
++    return StreamBuilder<List<CategoryWithTotal>>(
+       stream: database.watchTotalSpentInEachCategoryInTimeRangeFromCategories(
+         allWallets: Provider.of<AllWallets>(context),
+         start: budgetRange.start,
+@@ -214,6 +221,18 @@ class BudgetContainer extends StatelessWidget {
+                                       ),
+                                     ],
+                                   ),
++                            if (carryOver != 0)
++                              Align(
++                                alignment: AlignmentDirectional.centerStart,
++                                child: TextFont(
++                                  text: (carryOver > 0 ? "+" : "") +
++                                      convertToMoney(
++                                          Provider.of<AllWallets>(context),
++                                          carryOver) +
++                                      " carried over from last period",
++                                  fontSize: 13,
++                                ),
++                              ),
+                           ],
+                         ),
+                       ),
+@@ -316,6 +335,7 @@ class BudgetContainer extends StatelessWidget {
+                   DaySpending(
+                     budget: budget,
+                     totalAmount: totalSpent,
++                    carryOver: carryOver,
+                     budgetRange: budgetRange,
+                     padding: EdgeInsetsDirectional.only(
+                       start: 10,
+@@ -335,6 +355,8 @@ class BudgetContainer extends StatelessWidget {
+           return Container(height: height, width: double.infinity);
+         }
+       },
++    );
++      },
+     );
+     ColorScheme budgetColorScheme = ColorScheme.fromSeed(
+       seedColor: HexColor(budget.colour,
+@@ -408,6 +430,7 @@ class DaySpending extends StatelessWidget {
+     Key? key,
+     required Budget this.budget,
+     required double this.totalAmount,
++    this.carryOver = 0,
+     bool this.large = false,
+     required this.budgetRange,
+     required this.padding,
+@@ -416,13 +439,15 @@ class DaySpending extends StatelessWidget {
+   final Budget budget;
+   final bool large;
+   final double totalAmount;
++  final double carryOver;
+   final DateTimeRange budgetRange;
+   final EdgeInsetsDirectional padding;
+ 
+   @override
+   Widget build(BuildContext context) {
+     double budgetAmount = budgetAmountToPrimaryCurrency(
+-        Provider.of<AllWallets>(context, listen: true), budget);
++            Provider.of<AllWallets>(context, listen: true), budget) +
++        carryOver;
+     bool isOutOfRange = budgetRange.end.difference(DateTime.now()).inDays < 0 ||
+         budgetRange.start.difference(DateTime.now()).inDays > 0;
+     Widget textWidget = Padding(
