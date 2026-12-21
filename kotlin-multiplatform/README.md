@@ -60,7 +60,7 @@ export JDK_HOME_CMD="mise where java@%s"
 
 <!-- projects:list-kotlin-multiplatform -->
 
-## 6 个项目
+## 7 个项目
 
 | 项目 | 是什么 | 上游 | Kotlin | Compose | 特别的地方 |
 |---|---|---|---|---|---|
@@ -70,6 +70,7 @@ export JDK_HOME_CMD="mise where java@%s"
 | [haze](haze/) | 背景模糊（毛玻璃）库 Haze 的示例 App | [chrisbanes/haze](https://github.com/chrisbanes/haze) | 2.4.21 | 1.13.0 | Haze 背景模糊库的示例 App；一次编过 |
 | [miuix](miuix/) | 小米 HyperOS 风格的 Compose 组件库，示例 App 把各个组件摆出来 | [compose-miuix-ui/miuix](https://github.com/compose-miuix-ui/miuix) | 2.5.0 | 1.13.0 | miuix 组件库的示例 App；一次编过 |
 | [liquid-glass](liquid-glass/) | 液态玻璃效果库 Backdrop 的示例 App：液态玻璃的按钮、开关、滑块、底部标签栏 | [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) | 2.5.0 | 1.13.0 | 液态玻璃库 Backdrop 的示例 App；gradlew 加可执行权限，去掉一个多余的脚本阶段 |
+| [twine](twine/) | RSS 阅读器 Twine：RSS、Atom、JSON 订阅，Material 3 动态配色，阅读视图、播客 | [msasikanth/twine](https://github.com/msasikanth/twine) | 2.4.21 | 1.13.0 | RSS 阅读器；去掉 App Group，数据库放 App 自己的目录；最低版本改成 iOS 16；Release 没有 Bugsnag 的 key 时不启动它 |
 
 <!-- /projects:list-kotlin-multiplatform -->
 

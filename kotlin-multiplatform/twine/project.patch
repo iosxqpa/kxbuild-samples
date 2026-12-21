@@ -1,0 +1,62 @@
+diff --git a/core/data/src/iosMain/kotlin/dev/sasikanth/rss/reader/data/database/DriverFactory.kt b/core/data/src/iosMain/kotlin/dev/sasikanth/rss/reader/data/database/DriverFactory.kt
+index 7b9e147..3c160ed 100644
+--- a/core/data/src/iosMain/kotlin/dev/sasikanth/rss/reader/data/database/DriverFactory.kt
++++ b/core/data/src/iosMain/kotlin/dev/sasikanth/rss/reader/data/database/DriverFactory.kt
+@@ -137,9 +137,10 @@ actual class DriverFactory(private val codeMigrations: Array<AfterVersion>) {
+     val fileManager = NSFileManager.defaultManager()
+     val appGroupPath = fileManager.containerURLForSecurityApplicationGroupIdentifier(APP_GROUP)
+ 
+-    requireNotNull(appGroupPath)
+-
+-    val dbPath = "${appGroupPath.path()}/$DATABASE_PATH"
++    // Without the App Groups entitlement (e.g. a profile that cannot grant it) there is no shared
++    // container: keep the database in the app's own directory. Widgets then can't read it.
++    val dbPath =
++      if (appGroupPath != null) "${appGroupPath.path()}/$DATABASE_PATH" else appDatabasePath()
+     if (!fileManager.fileExistsAtPath(dbPath)) {
+       fileManager.createDirectoryAtPath(
+         path = dbPath,
+diff --git a/iosApp/iosApp.xcodeproj/project.pbxproj b/iosApp/iosApp.xcodeproj/project.pbxproj
+index 7b9f37b..099a147 100644
+--- a/iosApp/iosApp.xcodeproj/project.pbxproj
++++ b/iosApp/iosApp.xcodeproj/project.pbxproj
+@@ -631,7 +631,7 @@
+ 				);
+ 				INFOPLIST_FILE = iosApp/Info.plist;
+ 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.news";
+-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
++				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+ 				LD_RUNPATH_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					"@executable_path/Frameworks",
+@@ -673,7 +673,7 @@
+ 				);
+ 				INFOPLIST_FILE = iosApp/Info.plist;
+ 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.news";
+-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
++				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+ 				LD_RUNPATH_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					"@executable_path/Frameworks",
+diff --git a/iosApp/iosApp/AppDelegate.swift b/iosApp/iosApp/AppDelegate.swift
+index bdeae46..79b682b 100644
+--- a/iosApp/iosApp/AppDelegate.swift
++++ b/iosApp/iosApp/AppDelegate.swift
+@@ -67,9 +67,14 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
+         }
+ 
+         #if !DEBUG
+-        Bugsnag.start()
+-        let config = BugsnagConfiguration.loadConfig()
+-        BugsnagConfigKt.startBugsnag(config: config)
++        // Builds without a Bugsnag API key (BUGSNAG_API_KEY is only set in the upstream CI) crash on
++        // launch in Bugsnag.start(): skip crash reporting there.
++        let bugsnagApiKey = (Bundle.main.object(forInfoDictionaryKey: "bugsnag") as? [String: Any])?["apiKey"] as? String ?? ""
++        if !bugsnagApiKey.isEmpty {
++            Bugsnag.start()
++            let config = BugsnagConfiguration.loadConfig()
++            BugsnagConfigKt.startBugsnag(config: config)
++        }
+         #endif
+ 
+         UNUserNotificationCenter.current().delegate = self
