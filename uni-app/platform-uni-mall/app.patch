@@ -1,0 +1,76 @@
+diff --git a/uni-mall/pages/auth/btnAuth/btnAuth.vue b/uni-mall/pages/auth/btnAuth/btnAuth.vue
+index 3432a72..e0b4ef8 100644
+--- a/uni-mall/pages/auth/btnAuth/btnAuth.vue
++++ b/uni-mall/pages/auth/btnAuth/btnAuth.vue
+@@ -11,11 +11,17 @@
+ 			<text class="s_name">· 获得你的公开信息（昵称、头像等）</text>
+ 		</view>
+ 		<view class="btn spacing">
++			<!-- #ifndef APP-PLUS -->
+ 			<!-- 需要使用 button 来授权登录 -->
+ 			<button class="weui_btn weui_btn_primary" v-if="canIUseGetUserProfile" @tap="getUserProfile"> 微信登录 </button>
+ 			<button class="weui_btn weui_btn_primary" v-else open-type="getUserInfo" @getuserinfo="bindGetUserInfo">
+ 				微信登录
+ 			</button>
++			<!-- #endif -->
++			<!-- #ifdef APP-PLUS -->
++			<!-- App 里没有微信登录，本机测试用：登录服务端的测试用户（后端要开 DEVLOGIN_ENABLED） -->
++			<button class="weui_btn weui_btn_primary" @tap="devLogin"> 测试账号登录 </button>
++			<!-- #endif -->
+ 		</view>
+ 	</view>
+ </template>
+@@ -32,6 +38,27 @@
+ 			}
+ 		},
+ 		methods: {
++			// #ifdef APP-PLUS
++			devLogin() {
++				let that = this;
++				util.request(api.AuthDevLogin, {}, 'POST').then(res => {
++					if (res.code === 0) {
++						uni.setStorageSync('userInfo', res.data.userInfo);
++						uni.setStorageSync('token', res.data.token);
++						uni.setStorageSync('userId', res.data.userId);
++						if (that.navUrl == '/pages/index/index') {
++							uni.switchTab({
++								url: that.navUrl,
++							})
++						} else {
++							uni.redirectTo({
++								url: that.navUrl,
++							})
++						}
++					}
++				});
++			},
++			// #endif
+ 			getUserProfile() {
+ 				let that = this;
+ 				// 推荐使用uni.getUserProfile获取用户信息，开发者每次通过该接口获取用户个人信息均需用户确认
+diff --git a/uni-mall/pages/ucenter/index/index.vue b/uni-mall/pages/ucenter/index/index.vue
+index e36b6f6..166bb26 100644
+--- a/uni-mall/pages/ucenter/index/index.vue
++++ b/uni-mall/pages/ucenter/index/index.vue
+@@ -95,7 +95,8 @@ export default {
+ 			return this.userInfo.nickname || 'Hi, 游客';
+ 		},
+ 		avatarUrl() {
+-			return this.userInfo.avatar || DEFAULT_AVATAR;
++			// 后端的用户（WxUserEntity）头像字段叫 headImgUrl
++			return this.userInfo.avatar || this.userInfo.headImgUrl || DEFAULT_AVATAR;
+ 		}
+ 	},
+ 	methods: {
+diff --git a/uni-mall/utils/api.js b/uni-mall/utils/api.js
+index f9efaf1..5db82e6 100644
+--- a/uni-mall/utils/api.js
++++ b/uni-mall/utils/api.js
+@@ -11,6 +11,7 @@ module.exports = {
+ 	CatalogCurrent: 'catalog/current', //分类目录当前分类数据接口
+ 
+ 	AuthLoginByWeixin: 'auth/LoginByMa', //微信登录
++	AuthDevLogin: 'auth/devLogin', //本机测试登录（App 里用）
+ 
+ 	GoodsCount: 'goods/count', //统计商品总数
+ 	GoodsList: 'goods/list', //获得商品列表

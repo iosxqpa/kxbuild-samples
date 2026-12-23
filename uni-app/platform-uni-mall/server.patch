@@ -1,0 +1,123 @@
+diff --git a/platform-api/src/main/java/com/platform/modules/app/controller/AppDevLoginController.java b/platform-api/src/main/java/com/platform/modules/app/controller/AppDevLoginController.java
+new file mode 100644
+index 0000000..17cb5c7
+--- /dev/null
++++ b/platform-api/src/main/java/com/platform/modules/app/controller/AppDevLoginController.java
+@@ -0,0 +1,63 @@
++package com.platform.modules.app.controller;
++
++import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
++import com.platform.annotation.IgnoreAuth;
++import com.platform.common.utils.RestResponse;
++import com.platform.modules.app.vo.LoginVo;
++import com.platform.modules.wx.entity.WxUserEntity;
++import com.platform.modules.wx.service.WxUserService;
++import com.platform.utils.JwtUtils;
++import lombok.RequiredArgsConstructor;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.Date;
++
++/**
++ * 本机测试用的登录：不经过微信，直接登录一个固定的测试用户（没有就建一个）。
++ * 只在配置了 devlogin.enabled=true（环境变量 DEVLOGIN_ENABLED=true）时才有这个接口。
++ */
++@RestController
++@RequiredArgsConstructor
++@RequestMapping("/app/auth")
++@ConditionalOnProperty(name = "devlogin.enabled", havingValue = "true")
++public class AppDevLoginController extends AppBaseController {
++    private static final String UNION_ID = "local-test-user";
++
++    private final WxUserService userService;
++    private final JwtUtils jwtUtils;
++
++    @Value("${devlogin.nickname:测试用户}")
++    private String nickname;
++
++    @Value("${devlogin.avatar:}")
++    private String avatar;
++
++    @IgnoreAuth
++    @PostMapping("devLogin")
++    public RestResponse<LoginVo> devLogin() {
++        WxUserEntity user = userService.getOne(new QueryWrapper<WxUserEntity>().eq("UNION_ID", UNION_ID));
++        if (user == null) {
++            user = new WxUserEntity();
++            user.setUnionId(UNION_ID);
++            user.setAllIntegral(0);
++            user.setIntegral(0);
++            user.setRegisterTime(new Date());
++            user.setRegisterIp(getClientIp());
++        }
++        user.setNickname(nickname);
++        user.setHeadImgUrl(avatar);
++        user.setLastLoginTime(new Date());
++        user.setLastLoginIp(getClientIp());
++        userService.saveOrUpdate(user);
++
++        LoginVo vo = new LoginVo();
++        vo.setToken(jwtUtils.generateToken(user.getId()));
++        vo.setUserInfo(user);
++        vo.setUserId(user.getId());
++        return RestResponse.ok(vo);
++    }
++}
+diff --git a/platform-api/src/main/java/com/platform/modules/app/controller/AppGoodsController.java b/platform-api/src/main/java/com/platform/modules/app/controller/AppGoodsController.java
+index f5ccdbe..4fa4da2 100644
+--- a/platform-api/src/main/java/com/platform/modules/app/controller/AppGoodsController.java
++++ b/platform-api/src/main/java/com/platform/modules/app/controller/AppGoodsController.java
+@@ -30,6 +30,11 @@ import java.util.*;
+ @RestController
+ @RequestMapping("/app/goods")
+ public class AppGoodsController extends AppBaseController {
++    /**
++     * 「新品首发」「人气推荐」顶上的底图（字是页面叠上去的）。默认是作者 OSS 上的图，那个桶已经不公开
++     */
++    @org.springframework.beans.factory.annotation.Value("${goods.banner:https://platform-wxmall.oss-cn-beijing.aliyuncs.com/upload/20180727/1504208321fef4.png}")
++    private String goodsBanner;
+     @Autowired
+     private MallGoodsService goodsService;
+     @Autowired
+@@ -209,7 +214,18 @@ public class AppGoodsController extends AppBaseController {
+         footprintService.save(footprintEntity);
+         //
+         resultObj.put("info", info);
+-        resultObj.put("gallery", gallery);
++        // img_url 是 longblob，实体里是 byte[]，直接返回会被 Jackson 编成 base64，App 的 <image> 显示不出来：转成字符串
++        List<Map<String, Object>> galleryList = new ArrayList<>();
++        for (MallGoodsGalleryEntity item : gallery) {
++            Map<String, Object> g = new HashMap<>();
++            g.put("id", item.getId());
++            g.put("goodsId", item.getGoodsId());
++            g.put("imgUrl", item.getImgUrl() == null ? "" : new String(item.getImgUrl(), java.nio.charset.StandardCharsets.UTF_8));
++            g.put("imgDesc", item.getImgDesc());
++            g.put("sortOrder", item.getSortOrder());
++            galleryList.add(g);
++        }
++        resultObj.put("gallery", galleryList);
+         resultObj.put("attribute", attribute);
+         resultObj.put("userHasCollect", userHasCollect);
+         resultObj.put("issue", issue);
+@@ -470,7 +486,7 @@ public class AppGoodsController extends AppBaseController {
+         Map<String, Object> bannerInfo = new HashMap<>();
+         bannerInfo.put("url", "");
+         bannerInfo.put("name", "坚持初心，为你寻觅世间好物");
+-        bannerInfo.put("imgUrl", "https://platform-wxmall.oss-cn-beijing.aliyuncs.com/upload/20180727/1504208321fef4.png");
++        bannerInfo.put("imgUrl", goodsBanner);
+         resultObj.put("bannerInfo", bannerInfo);
+         return RestResponse.ok(resultObj);
+     }
+@@ -486,7 +502,7 @@ public class AppGoodsController extends AppBaseController {
+         Map<String, Object> bannerInfo = new HashMap<>();
+         bannerInfo.put("url", "");
+         bannerInfo.put("name", "大家都在买的严选好物");
+-        bannerInfo.put("imgUrl", "https://platform-wxmall.oss-cn-beijing.aliyuncs.com/upload/20180727/1504208321fef4.png");
++        bannerInfo.put("imgUrl", goodsBanner);
+         resultObj.put("bannerInfo", bannerInfo);
+         return RestResponse.ok(resultObj);
+     }

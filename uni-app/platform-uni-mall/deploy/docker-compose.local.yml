@@ -1,0 +1,53 @@
+# 本机用（docker compose -f docker-compose.yml -f deploy/docker-compose.local.yml）
+# mall.sql 在 MySQL 8 默认的严格模式下导不进去（mall_goods_issue 的 answer 超长，ERROR 1406），关掉严格模式
+services:
+  mysql:
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --sql-mode=NO_ENGINE_SUBSTITUTION
+      # SQL 文件里没有 SET NAMES，容器里的 mysql 客户端默认 latin1，中文会被存成乱码：让服务端统一用 utf8mb4
+      - --skip-character-set-client-handshake
+      # 代码里的表名是大写（MALL_GOODS），建的表是小写；Linux 上默认区分大小写。只能在初始化时设
+      - --lower-case-table-names=1
+  # logback-spring.xml 只给 dev、test、prod 配了输出，docker 这个 profile 什么都不打；加上 dev（docker 在后面，数据库、Redis 地址还是它的）
+  platform-api:
+    environment:
+      SPRING_PROFILES_ACTIVE: dev,docker
+      # dev 带进来的 Druid SQL 防火墙（wall）会拦 MyBatis-Plus 分页统计里的 WHERE 1 = 1（专题列表报 500），docker 本来没开，去掉
+      SPRING_DATASOURCE_DYNAMIC_DRUID_FILTERS: stat,slf4j
+      # RedisConfig 还读老的 spring.redis.*，配置文件 2026-08 起改成了 spring.data.redis.*（上游 53e2467），补上老的键
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: "6379"
+      SPRING_REDIS_TIMEOUT: 6000ms
+      SPRING_REDIS_PASSWORD: ""
+      SPRING_REDIS_DATABASE: "0"
+      SPRING_REDIS_JEDIS_POOL_MAX_ACTIVE: "10000"
+      SPRING_REDIS_JEDIS_POOL_MAX_WAIT: "-1ms"
+      SPRING_REDIS_JEDIS_POOL_MAX_IDLE: "10"
+      SPRING_REDIS_JEDIS_POOL_MIN_IDLE: "0"
+      # 本机测试登录（AppDevLoginController，POST /platform-framework-api/app/auth/devLogin）：登录都要走微信，本机没有
+      DEVLOGIN_ENABLED: "true"
+      DEVLOGIN_AVATAR: http://192.168.0.100:20013/local/avatar.png
+      # 「新品首发」「人气推荐」顶上的底图（AppGoodsController 的 goods.banner，原来写死在作者的 OSS 上，403）
+      GOODS_BANNER: http://192.168.0.100:20013/local/banner-goods.jpg
+  platform-admin:
+    environment:
+      SPRING_PROFILES_ACTIVE: dev,docker
+      # dev 带进来的 Druid SQL 防火墙（wall）会拦 MyBatis-Plus 分页统计里的 WHERE 1 = 1（专题列表报 500），docker 本来没开，去掉
+      SPRING_DATASOURCE_DYNAMIC_DRUID_FILTERS: stat,slf4j
+      # RedisConfig 还读老的 spring.redis.*，配置文件 2026-08 起改成了 spring.data.redis.*（上游 53e2467），补上老的键
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: "6379"
+      SPRING_REDIS_TIMEOUT: 6000ms
+      SPRING_REDIS_PASSWORD: ""
+      SPRING_REDIS_DATABASE: "0"
+      SPRING_REDIS_JEDIS_POOL_MAX_ACTIVE: "10000"
+      SPRING_REDIS_JEDIS_POOL_MAX_WAIT: "-1ms"
+      SPRING_REDIS_JEDIS_POOL_MAX_IDLE: "10"
+      SPRING_REDIS_JEDIS_POOL_MIN_IDLE: "0"
+  # 自己画的轮播图（deploy/local/make-banners.py），首页地址是 http://<本机>:<NGINX_PORT>/local/…
+  nginx:
+    volumes:
+      - ./deploy/local/static:/usr/share/nginx/html/local:ro

@@ -1,0 +1,39 @@
+kxbuild-workaround: uniapp2xcode-non-ascii-product-name（name 换成 uni-mall）；kxbuild-workaround: uniapp2xcode-manifest-string-fields（idfa 写成字符串）。另外两处：去掉广告（sdkConfigs.ad，要 uni-AD 账号，SDK 还要从 CocoaPods 拉），去掉关联域名（applinks:demo.com，开发描述文件没有这项能力时签不了名）
+
+diff --git a/uni-mall/manifest.json b/uni-mall/manifest.json
+index e673af7..2aba602 100644
+--- a/uni-mall/manifest.json
++++ b/uni-mall/manifest.json
+@@ -1,5 +1,5 @@
+ {
+-	"name": "微同商城",
++	"name": "uni-mall",
+ 	"appid": "__UNI__EAADE10",
+ 	"description": "减少重复造轮子，开源微信小程序商城，秒杀、优惠券、多商户、直播卖货、分销等功能。快速搭建一个属于自己的微信小程序商城。QQ交流群：66502035、870579539、151602347欢迎大家进群交流技术。",
+ 	"versionName": "1.0.0",
+@@ -65,11 +65,9 @@
+ 			},
+ 			/* ios打包配置 */
+ 			"ios": {
+-				"idfa": false,
++				"idfa": "false",
+ 				"capabilities": {
+-					"entitlements": {
+-						"com.apple.developer.associated-domains": ["applinks:demo.com"]
+-					}
++					"entitlements": {}
+ 				}
+ 			},
+ 			/* SDK配置 */
+@@ -114,11 +112,6 @@
+ 						"appid": "",
+ 						"UniversalLinks": ""
+ 					}
+-				},
+-				"ad": {
+-					"360": {},
+-					"csj": {},
+-					"gdt": {}
+ 				}
+ 			},
+ 			"icons": {
