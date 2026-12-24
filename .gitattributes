@@ -1,0 +1,2 @@
+# 补丁按原样存，不转换行：上游有的文件是 CRLF（如 HackerNews 的 Info.plist），补丁里的那几行也得是 CRLF，git apply 才对得上
+*.patch -text
