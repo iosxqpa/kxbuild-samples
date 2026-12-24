@@ -54,7 +54,12 @@ export DOTNET_ROOT_CMD="mise where dotnet@%s"
 项目特有的步骤在 `dotnet-maui/<项目>/prepare.mjs` 里，分两段：`beforeDoctor`、`afterDoctor`，各是一个函数，或者几个步骤排成的数组。要给 `kxbuild build` 另加构建设置（`-D 名字=值`，就是 MSBuild 属性）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
 
 <!-- kxbuild-workaround: ios-sdk-older-than-dotnet-workload -->
-> **等 kxbuild 修复**：kxbuild 带的 iOS SDK（27.1）比 .NET 11 的 iOS workload 要的（27.3）旧，Release 的托管注册器报 `MT4162: The type '…' is not available in iOS 27.1 (it was introduced in iOS 27.3)`。脚本编译时加 `-D Registrar=dynamic`，改用动态注册器（运行时再注册，编译时不生成注册代码）。换成 `partial-static` 也能编过，但 App 一打开就崩。修好后这一步会去掉。
+> **等 kxbuild 修复**：kxbuild 的 iOS SDK（现在最新是 27.2）比 .NET 11 默认的 iOS workload（27.3）旧，工程只写 `net11.0-ios` 时，Release 的托管注册器报 `MT4162: The type '…' is not available in iOS 27.2 (it was introduced in iOS 27.3)`。脚本先看 kxbuild 的 iOS SDK 是哪个版本：
+>
+> - 27.2（.NET 11 有这个版本的 iOS workload）：编译时带上 `lib/ios-platform-version.props`（`-D CustomAfterMicrosoftCommonProps=…  -D KxIosPlatformVersion=27.2`），让 `net11.0-ios` 用 27.2 的 workload，等于写成 `net11.0-ios27.2`，工程文件不改。直接在命令行设 `TargetPlatformVersion` 不行：它也会传给只给 `net11.0` 的库工程，报 `MSB4184`。
+> - 27.1（.NET 11 没有这个版本的）：加 `-D Registrar=dynamic`，改用动态注册器（运行时再注册，编译时不生成注册代码）。换成 `partial-static` 也能编过，但 App 一打开就崩。
+>
+> kxbuild 的 iOS SDK 换成更新的版本：把 [ios-sdk](https://github.com/iosnative557/ios-sdk) 的 `iPhoneOS.platform.zip`、`toolchain.zip` 放进 kxbuild 的 `sharedcomponents` 目录再跑 doctor；27.2 要 Swift 6.4.2，doctor 会说。修好后这一步会去掉。
 
 <!-- projects:list-dotnet-maui -->
 

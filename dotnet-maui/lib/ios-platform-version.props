@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    dotnet-maui/lib/common.mjs 编译时用 CustomAfterMicrosoftCommonProps 带进来：iOS 的 TargetFramework 没写版本（net11.0-ios）时，
+    用 KxIosPlatformVersion 定的版本（和 kxbuild 的 iOS SDK 一样），等于写成 net11.0-ios<版本>。
+    只管 net11.0 的 iOS：别的平台、只给 net11.0 的库工程、写了版本的都不动。SDK 只在 TargetPlatformVersion 是空的时候才从 TargetFramework 推它。
+  -->
+  <PropertyGroup Condition="'$(KxIosPlatformVersion)' != '' And '$(TargetPlatformVersion)' == '' And '$(TargetFramework)' != '' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And $([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)', 2)) == '11.0' And $([MSBuild]::VersionEquals($([MSBuild]::GetTargetPlatformVersion('$(TargetFramework)', 2)), 0.0))">
+    <TargetPlatformVersion>$(KxIosPlatformVersion)</TargetPlatformVersion>
+  </PropertyGroup>
+</Project>

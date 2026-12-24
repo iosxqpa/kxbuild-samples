@@ -2,7 +2,8 @@
 // 用到 app.conf 的 REPO COMMIT SUBDIR DOTNET_SDK WORKLOAD CSPROJ，和 Build 算出来的 srcDir appDir confDir appLogDir。
 import fs from 'node:fs';
 import path from 'node:path';
-import { Build, die, exec, isDir, isExecutable, kxbuildWorkaround, needCmd, printMatches, readText, say, tail } from '../../lib/common.mjs';
+import { fileURLToPath } from 'node:url';
+import { Build, die, exec, isDir, isExecutable, kxbuildWorkaround, needCmd, printMatches, readText, say, tail, which } from '../../lib/common.mjs';
 
 // 要这个版本或更新的：doctor 认得 .NET 11 SDK，在 Linux 上放开 iOS workload 只给 Windows、macOS 装的限制，
 // 把 kxbuild 的编译、签名接进 iOS workload。
@@ -10,17 +11,42 @@ export const KXBUILD_MIN = '1.0.2026122303';
 
 const dotnetExe = root => path.join(root, process.platform === 'win32' ? 'dotnet.exe' : 'dotnet');
 
+/** .NET 11 的 iOS workload 带了哪几个 iOS 版本的包（net11.0-ios<版本>）：NuGet 上只有 27.2、27.3，工程只写 net11.0-ios 时用 27.3 */
+const NET11_IOS_VERSIONS = ['27.2', '27.3'];
+const IOS_VERSION_PROPS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ios-platform-version.props');
+
+/** kxbuild 的 iOS SDK 版本（KXAPP_HOME 里 iPhoneOS.sdk 的 SDKSettings.json），读不到是 '' */
+function kxbuildIosSdk() {
+  const bin = which('kxbuild');
+  const home = process.env.KXAPP_HOME || (bin ? path.dirname(path.dirname(fs.realpathSync(bin))) : '');
+  const f = path.join(home, 'Developer', 'Platforms', 'iPhoneOS.platform', 'Developer', 'SDKs', 'iPhoneOS.sdk', 'SDKSettings.json');
+  try { return JSON.parse(readText(f)).Version || ''; } catch { return ''; }
+}
+
 /**
- * kxbuild 带的 iOS SDK（27.1）比 .NET 11 的 iOS workload 要的（27.3）旧：Release 的托管注册器碰到 27.2、27.3 才有的类型就报 MT4162。
- * 改用动态注册器（运行时再注册，编译时不生成注册代码）。partial-static 能编过，但 App 一打开就崩（typeToken 无效）。
- * 只是一个编译参数，撤回不用做什么。
+ * kxbuild 的 iOS SDK 比 .NET 11 默认的 iOS workload（27.3）旧：Debug 报 MT180，Release 的托管注册器碰到 SDK 里没有的类型报 MT4162。
+ * SDK 是 27.2 这种 .NET 11 有对应 workload 的版本，就让 iOS 的 TargetFramework 用这个版本（net11.0-ios 当成 net11.0-ios27.2）：
+ * 命令行带进 ios-platform-version.props，只给 iOS、没写版本的 TargetFramework 设 TargetPlatformVersion，工程文件不改
+ * （直接在命令行设 TargetPlatformVersion 会传给只给 net11.0 的库工程，报 MSB4184）。
+ * SDK 是 27.1 这种没有对应 workload 的，只能改用动态注册器（运行时再注册，编译时不生成注册代码）；partial-static 能编过，但 App 一打开就崩。
+ * 都只是编译参数，撤回不用做什么。
  */
-function dynamicRegistrar(b) { b.addBuildSetting('Registrar=dynamic'); }
+function matchIosSdk(b) {
+  const sdk = kxbuildIosSdk();
+  if (NET11_IOS_VERSIONS.includes(sdk)) {
+    console.log(`kxbuild 的 iOS SDK 是 ${sdk}：iOS 的 TargetFramework 用 ${sdk} 的 workload`);
+    b.addBuildSetting(`CustomAfterMicrosoftCommonProps=${IOS_VERSION_PROPS}`);
+    b.addBuildSetting(`KxIosPlatformVersion=${sdk}`);
+  } else {
+    console.log(`kxbuild 的 iOS SDK 是 ${sdk || '（读不到）'}，.NET 11 没有这个版本的 iOS workload：改用动态注册器`);
+    b.addBuildSetting('Registrar=dynamic');
+  }
+}
 
 export class DotnetMauiBuild extends Build {
   static stack = 'dotnet-maui';
   static hooks = ['beforeDoctor', 'afterDoctor'];
-  static workarounds = [kxbuildWorkaround('ios-sdk-older-than-dotnet-workload', dynamicRegistrar, () => {})];
+  static workarounds = [kxbuildWorkaround('ios-sdk-older-than-dotnet-workload', matchIosSdk, () => {})];
 
   /** App 的 .csproj（appDir 在 setupDirs 里才定下来） */
   get csproj() { return path.join(this.appDir, this.conf.CSPROJ); }
