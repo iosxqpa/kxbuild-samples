@@ -21,7 +21,7 @@ node build.mjs flutter-tetris --install
 | [flutter/](flutter/) | 26 个 Flutter 开源项目 | [flutter/README.md](flutter/README.md) |
 | [react-native/](react-native/) | 10 个 React Native / Expo 开源项目（其中 1 个能编过、打不开，1 个编不过） | [react-native/README.md](react-native/README.md) |
 | [uni-app/](uni-app/) | 1 个 uni-app 开源项目 | [uni-app/README.md](uni-app/README.md) |
-| [dotnet-maui/](dotnet-maui/) | 2 个 .NET MAUI 开源项目 | [dotnet-maui/README.md](dotnet-maui/README.md) |
+| [dotnet-maui/](dotnet-maui/) | 3 个 .NET MAUI 开源项目 | [dotnet-maui/README.md](dotnet-maui/README.md) |
 | [kotlin-multiplatform/](kotlin-multiplatform/) | 7 个 Kotlin Multiplatform / Compose Multiplatform 开源项目 | [kotlin-multiplatform/README.md](kotlin-multiplatform/README.md) |
 
 <!-- /projects:stacks -->

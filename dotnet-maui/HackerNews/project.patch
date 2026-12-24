@@ -1,0 +1,68 @@
+diff --git a/src/Directory.Build.props b/src/Directory.Build.props
+index 0fa8871..8381306 100644
+--- a/src/Directory.Build.props
++++ b/src/Directory.Build.props
+@@ -3,7 +3,7 @@
+   <PropertyGroup>
+     <Nullable>enable</Nullable>
+     <NoWarn>NETSDK1023</NoWarn>
+-    <NetVersion>net10.0</NetVersion>
++    <NetVersion>net11.0</NetVersion>
+     <LangVersion>latest</LangVersion>
+     <ImplicitUsings>enable</ImplicitUsings>
+     <WarningsAsErrors>nullable</WarningsAsErrors>
+diff --git a/src/HackerNews/HackerNews.csproj b/src/HackerNews/HackerNews.csproj
+index ac6a89f..adfa214 100644
+--- a/src/HackerNews/HackerNews.csproj
++++ b/src/HackerNews/HackerNews.csproj
+@@ -16,7 +16,7 @@
+ 
+     <ApplicationVersion>1</ApplicationVersion>
+ 
+-    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-ios'))">17.0</SupportedOSPlatformVersion>
++    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-ios'))">16.0</SupportedOSPlatformVersion>
+     <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-maccatalyst'))">15.0</SupportedOSPlatformVersion>
+     <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-android'))">25.0</SupportedOSPlatformVersion>
+     <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</SupportedOSPlatformVersion>
+diff --git a/src/HackerNews/Platforms/iOS/Info.plist b/src/HackerNews/Platforms/iOS/Info.plist
+index 358337b..e54b7bd 100644
+--- a/src/HackerNews/Platforms/iOS/Info.plist
++++ b/src/HackerNews/Platforms/iOS/Info.plist
+@@ -26,6 +26,23 @@
+ 		<string>UIInterfaceOrientationLandscapeLeft</string>
+ 		<string>UIInterfaceOrientationLandscapeRight</string>
+ 	</array>
++	<key>UIApplicationSceneManifest</key>
++	<dict>
++		<key>UIApplicationSupportsMultipleScenes</key>
++		<false/>
++		<key>UISceneConfigurations</key>
++		<dict>
++			<key>UIWindowSceneSessionRoleApplication</key>
++			<array>
++				<dict>
++					<key>UISceneConfigurationName</key>
++					<string>__MAUI_DEFAULT_SCENE_CONFIGURATION__</string>
++					<key>UISceneDelegateClassName</key>
++					<string>SceneDelegate</string>
++				</dict>
++			</array>
++		</dict>
++	</dict>
+ 	<key>XSAppIconAssets</key>
+ 	<string>Assets.xcassets/appicon.appiconset</string>
+ </dict>
+diff --git a/src/HackerNews/Platforms/iOS/SceneDelegate.cs b/src/HackerNews/Platforms/iOS/SceneDelegate.cs
+new file mode 100644
+index 0000000..e7b00bb
+--- /dev/null
++++ b/src/HackerNews/Platforms/iOS/SceneDelegate.cs
+@@ -0,0 +1,8 @@
++using Foundation;
++
++namespace HackerNews;
++
++[Register("SceneDelegate")]
++public class SceneDelegate : MauiUISceneDelegate
++{
++}

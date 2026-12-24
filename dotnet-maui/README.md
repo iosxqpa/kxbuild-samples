@@ -18,7 +18,7 @@ node build.mjs dotnet-podcasts --install
 | Node | 运行脚本用，18 或更新的版本，哪个版本都行 |
 | git | |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026122403，.NET SDK 11.0.101，iPhone X（iOS 16.7.11）。脚本要求 kxbuild 是 1.0.2026122303 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026122403（HackerNews 是 1.0.2026122413），.NET SDK 11.0.101，iPhone X（iOS 16.7.11）。脚本要求 kxbuild 是 1.0.2026122303 或更新的版本。
 
 ## 怎么用
 
@@ -63,12 +63,13 @@ export DOTNET_ROOT_CMD="mise where dotnet@%s"
 
 <!-- projects:list-dotnet-maui -->
 
-## 2 个项目
+## 3 个项目
 
 | 项目 | 是什么 | 上游 | MAUI | 特别的地方 |
 |---|---|---|---|---|
 | [dotnet-podcasts](dotnet-podcasts/) | 微软 .NET Conf 的示例播客 App，数据来自同一仓库里的服务端（仓库已归档） | [microsoft/dotnet-podcasts](https://github.com/microsoft/dotnet-podcasts) 的 `src/Mobile` | 11.0.0 | 服务端换成一个 Node 写的小服务端（server.mjs），App 连它 |
 | [MarvelousMAUI](MarvelousMAUI/) | 世界八大奇迹的图文展示 App，动画多（照 Flutter 的 Wonderous 做的 MAUI 版） | [RadekVyM/MarvelousMAUI](https://github.com/RadekVyM/MarvelousMAUI) 的 `src/Marvelous.Maui` | 10.0.30 | 原来是 .NET 10，升到 .NET 11 才在 Linux 上编得了（.NET 10 的 iOS AOT 编译器只有 Mac 版） |
+| [HackerNews](HackerNews/) | Hacker News 热门帖子，用 Azure AI 给标题做情感分析 | [TheCodeTraveler/HackerNews](https://github.com/TheCodeTraveler/HackerNews) 的 `src/HackerNews` | 10.0.101 | 原来是 .NET 10，升到 .NET 11 才在 Linux 上编得了；最低 iOS 从 17.0 降到 16.0 |
 
 <!-- /projects:list-dotnet-maui -->
 
