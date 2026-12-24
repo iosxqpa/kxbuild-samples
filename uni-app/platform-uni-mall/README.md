@@ -8,7 +8,7 @@
 | 提交 | `db63cca`（2026-10-22，master） |
 | 手机端 | HBuilderX 工程，Vue 2 |
 | Bundle ID | 用你自己 DCloud 应用的；这里编的是 `com.kxapp.demouniapp` |
-| 编的环境 | Windows 11，HBuilderX 5.39，kxapp 1.0.2026122213 和它的 HBuilderX 插件，iOS 离线 SDK 5.39.0 |
+| 编的环境 | Windows 11，HBuilderX 5.39，kxapp 1.0.2026122403 和它的 HBuilderX 插件，iOS 离线 SDK 5.39.0 |
 | 服务端 | Linux 上的 Docker；打 jar 要 JDK 21、Maven |
 | 试过的手机 | iPhone X（iOS 16.7.11） |
 
@@ -51,13 +51,7 @@ docker exec -i platform-mysql mysql -uroot -proot1234 platform < deploy/local/fi
    git apply <本目录>/app.patch <本目录>/manifest.patch
    ```
 
-   `manifest.patch` 改了四处：`name` 换成 `uni-mall`，`idfa` 写成字符串，去掉广告（`sdkConfigs.ad`：要 uni-AD 账号，SDK 还要从 CocoaPods 拉），去掉关联域名（`applinks:demo.com`：开发描述文件没有这项能力时签不了名）。
-
-   <!-- kxbuild-workaround: uniapp2xcode-non-ascii-product-name -->
-   > **等 kxbuild 修复**：manifest 的 `name` 是中文时，导出的 Xcode 工程 `pod install` 解析不了，导不出来，所以先换成英文的 `uni-mall`，手机上显示的名字也是它。修好后这一步会去掉。
-
-   <!-- kxbuild-workaround: uniapp2xcode-manifest-string-fields -->
-   > **等 kxbuild 修复**：照 DCloud 文档写的布尔 `"idfa": false` 导出时解析不了，要写成字符串 `"false"`。修好后这一步会去掉。
+   `manifest.patch` 改了两处：去掉广告（`sdkConfigs.ad`：要 uni-AD 账号，SDK 还要从 CocoaPods 拉），去掉关联域名（`applinks:demo.com`：开发描述文件没有这项能力时签不了名）。
 
 2. `uni-mall/utils/util.js` 的 `domain` 改成服务端的地址 `http://<服务端 IP>:20013/`。
 3. 在 HBuilderX 里打开 `uni-mall`，manifest 的 AppID 重新获取，换成你自己账号下的：HBuilderX 不给别人账号下的 AppID 编 App 资源（「您不是这个应用的项目成员」）。Bundle ID、AppKey 按 kxapp 的 uni-app 说明配好。
