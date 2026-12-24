@@ -63,11 +63,12 @@ export DOTNET_ROOT_CMD="mise where dotnet@%s"
 
 <!-- projects:list-dotnet-maui -->
 
-## 1 个项目
+## 2 个项目
 
 | 项目 | 是什么 | 上游 | MAUI | 特别的地方 |
 |---|---|---|---|---|
 | [dotnet-podcasts](dotnet-podcasts/) | 微软 .NET Conf 的示例播客 App，数据来自同一仓库里的服务端（仓库已归档） | [microsoft/dotnet-podcasts](https://github.com/microsoft/dotnet-podcasts) 的 `src/Mobile` | 11.0.0 | 服务端换成一个 Node 写的小服务端（server.mjs），App 连它 |
+| [MarvelousMAUI](MarvelousMAUI/) | 世界八大奇迹的图文展示 App，动画多（照 Flutter 的 Wonderous 做的 MAUI 版） | [RadekVyM/MarvelousMAUI](https://github.com/RadekVyM/MarvelousMAUI) 的 `src/Marvelous.Maui` | 10.0.30 | 原来是 .NET 10，升到 .NET 11 才在 Linux 上编得了（.NET 10 的 iOS AOT 编译器只有 Mac 版） |
 
 <!-- /projects:list-dotnet-maui -->
 
