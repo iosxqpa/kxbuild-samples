@@ -20,7 +20,7 @@ node build.mjs heroui-native-example --install
 
 ## 改了什么
 
-- `project.patch`：仓库根目录 `package.json` 加 `"resolutions": {"expo-modules-macros": "0.21.0"}`，`yarn.lock` 跟着更新。锁文件里的 `expo-modules-macros` 是 0.20.0，它只带 macOS 版的可执行文件，0.21.0 起才有 Linux 版。
+- `workarounds/expo-macros-scanner-no-linux.patch`：仓库根目录 `package.json` 加 `"resolutions": {"expo-modules-macros": "0.21.0"}`，`yarn.lock` 跟着更新。锁文件里的 `expo-modules-macros` 是 0.20.0，它只带 macOS 版的可执行文件，0.21.0 起才有 Linux 版。
 
 <!-- kxbuild-workaround: expo-macros-scanner-no-linux -->
 > **等 kxbuild 修复**：不改的话，`expo-haptics` 里的 Swift 宏展不开，报 `external macro implementation type 'ExpoModulesMacros.ExpoModuleMacro' could not be found`。修好后这一步会去掉。

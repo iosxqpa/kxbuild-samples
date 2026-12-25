@@ -26,9 +26,9 @@ node build.mjs tamagui-kitchen-sink --install
 ## 改了什么
 
 - `project.patch`：
-  - 仓库根目录 `package.json` 的 `overrides` 加一行 `"expo-modules-macros": "0.21.0"`，`bun.lock` 跟着更新。锁文件里的 `expo-modules-macros` 是 0.20.0，它只带 macOS 版的可执行文件，0.21.0 起才有 Linux 版。
   - `code/kitchen-sink/app.json` 里最低 iOS 从 17.0 降到 16.4（Expo 58 的默认值），iOS 16 的手机也能装。
   - 新建 `code/kitchen-sink/react-native.config.js`，iOS 上不链接 `one`：它是网页版用的框架（`one dev`），App 里没有用到，它的 Pod 要 iOS 17。
+- `workarounds/expo-macros-scanner-no-linux.patch`：仓库根目录 `package.json` 的 `overrides` 加一行 `"expo-modules-macros": "0.21.0"`，`bun.lock` 跟着更新。锁文件里的 `expo-modules-macros` 是 0.20.0，它只带 macOS 版的可执行文件，0.21.0 起才有 Linux 版。
 
 <!-- kxbuild-workaround: expo-macros-scanner-no-linux -->
 > **等 kxbuild 修复**：不改的话，编译时扫描 Expo 模块跑的是 macOS 的 `ExpoModulesMacros`，报 `Scanning for @ExpoModule classes didn't complete`。修好后这一步会去掉。
