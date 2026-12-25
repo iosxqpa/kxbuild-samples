@@ -31,6 +31,7 @@ async function flow(b) {
   b.refreshClone();
   b.fetchSource();
   b.applyPatch();
+  b.applyWorkarounds();
   b.applyExtras();
   if (b.stopAfter === 'patch') return;
 

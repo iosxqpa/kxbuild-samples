@@ -94,7 +94,9 @@ export const afterPod = [
 ];
 ```
 
-一段（`beforeDoctor`、`afterDoctor` 等）可以是一个函数，也可以是几个步骤排成的数组，普通的函数和 `kxbuildWorkaround(…)` 混着放，按顺序做。改的是每次运行都会重新生成的文件，撤回的函数写成空的 `() => {}`。改的是下载依赖时生成、又被缓存起来的文件（比如 `pod install` 时配置 glog 生成的 `config.h`，CocoaPods 缓存的是配置好的那份），撤回的函数改不回 kxbuild 修好后会生成的样子，要清掉这份缓存、在新克隆里跳过才测得准。不写撤回的函数的只能在新克隆里跳过。整个补丁都是为了绕开一个问题的，补丁第一行写 `kxbuild-workaround: <问题>`，`--skip` 时不打、打过的撤掉。
+一段（`beforeDoctor`、`afterDoctor` 等）可以是一个函数，也可以是几个步骤排成的数组，普通的函数和 `kxbuildWorkaround(…)` 混着放，按顺序做。改的是每次运行都会重新生成的文件，撤回的函数写成空的 `() => {}`。改的是下载依赖时生成、又被缓存起来的文件（比如 `pod install` 时配置 glog 生成的 `config.h`，CocoaPods 缓存的是配置好的那份），撤回的函数改不回 kxbuild 修好后会生成的样子，要清掉这份缓存、在新克隆里跳过才测得准。不写撤回的函数的只能在新克隆里跳过。
+
+用补丁绕开的：改上游仓库里的文件的，单独存成项目目录里的 `workarounds/<问题>.patch`，一个问题一个，第一行写 `kxbuild-workaround: <问题>`，在 `project.patch` 之后打，不和别的改动混在 `project.patch` 里。改 `node_modules` 里依赖的（`patches/<包名>.patch`），整个补丁都是为了绕开一个问题的，第一行也写 `kxbuild-workaround: <问题>`。这两种 `--skip` 时都不打，打过的撤掉。
 
 报错的原因写在博客 [iosxqpa.github.io](https://iosxqpa.github.io/) 的文章里，各项目的 README 只写报错原文和改法，原因链过去。
 
