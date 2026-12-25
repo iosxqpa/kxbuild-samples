@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { Build, die, exec, isDir, isExecutable, kxbuildWorkaround, needCmd, printMatches, readText, say, tail, which } from '../../lib/common.mjs';
 
 // 要这个版本或更新的：doctor 认得 .NET 11 SDK，在 Linux 上放开 iOS workload 只给 Windows、macOS 装的限制，
-// 把 kxbuild 的编译、签名接进 iOS workload。
-export const KXBUILD_MIN = '1.0.2026122303';
+// 把 kxbuild 的编译、签名接进 iOS workload；TargetFrameworks 里的 $(NetVersion) 这类 MSBuild 属性也认得。
+export const KXBUILD_MIN = '1.0.2026122509';
 
 const dotnetExe = root => path.join(root, process.platform === 'win32' ? 'dotnet.exe' : 'dotnet');
 

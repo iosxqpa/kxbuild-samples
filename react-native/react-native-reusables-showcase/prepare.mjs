@@ -1,7 +1,7 @@
 // react-native-reusables-showcase 特有的步骤，由 react-native/build.mjs 引入。
 import fs from 'node:fs';
 import path from 'node:path';
-import { editFile, kxbuildWorkaround, symlink } from '../../lib/common.mjs';
+import { editFile } from '../../lib/common.mjs';
 
 export function afterDoctor(b) {
   // 示例里的登录区块用 @clerk/expo，它要 iOS 17；prebuild 出来的工程最低是 16.4，
@@ -18,19 +18,3 @@ export function afterDoctor(b) {
   }
   console.log('ios/*.xcodeproj：IPHONEOS_DEPLOYMENT_TARGET = 17.0');
 }
-
-// ExpoModulesJSI 的 Package.swift 拿不到 RN_ROOT 时找 ios/../node_modules/react-native，
-// 这个仓库的依赖都装在根目录，那里没有。建一个软链指过去。
-function linkReactNative(b) {
-  fs.mkdirSync(path.join(b.appDir, 'node_modules'), { recursive: true });
-  symlink(path.join(b.srcDir, 'node_modules/react-native'), path.join(b.appDir, 'node_modules/react-native'));
-  console.log(`node_modules/react-native -> ${path.join(b.srcDir, 'node_modules/react-native')}`);
-}
-function unlinkReactNative(b) {
-  const link = path.join(b.appDir, 'node_modules/react-native');
-  if (fs.lstatSync(link, { throwIfNoEntry: false })?.isSymbolicLink()) fs.unlinkSync(link);
-}
-
-export const afterPod = [
-  kxbuildWorkaround('expo-jsi-rn-root-hoisted', linkReactNative, unlinkReactNative),
-];

@@ -36,23 +36,11 @@ node build.mjs tamagui-kitchen-sink --install
 ## 脚本做的步骤（doctor 和编译之外）
 
 - 在仓库根目录 `npx bun@1.4.4 install --frozen-lockfile`，带上 `PUPPETEER_SKIP_DOWNLOAD=1`。
-- `prepare.mjs`，doctor 之后：把 `ios/Podfile.properties.json` 的 `EXPO_USE_PRECOMPILED_MODULES` 改成 `"true"`，用 Expo 预编译的模块（上游的 `app.json` 设了 `usePrecompiledModules: false`，要从源码编）。
-
-<!-- kxbuild-workaround: swift-crash-expo-modules-core-async-function -->
-> **等 kxbuild 修复**：从源码编的话，编 expo-modules-core 时 Swift 编译器崩溃（`compile command failed due to signal 11`）。修好后这一步会去掉。
-
 - `pod install`。
-- `prepare.mjs`，`pod install` 之后：在 `code/kitchen-sink/node_modules/` 建软链 `react-native`，指向仓库根目录的那份。
-
-<!-- kxbuild-workaround: expo-jsi-rn-root-hoisted -->
-> **等 kxbuild 修复**：不建的话，编 ExpoModulesJSI 时报 `typedef redefinition with different types ('Runtime' vs 'facebook::jsi::IRuntime')`。修好后这一步会去掉。
-
 - 编译时加 `-D SWIFT_ENABLE_EXPLICIT_MODULES=NO`（`prepare.mjs`，`pod install` 之后加上），关掉 Swift 的显式模块构建。
 
 <!-- kxbuild-workaround: swift-cxx-init-primary-exception -->
 > **等 kxbuild 修复**：不加的话编得过，但 Nitro 打开了 C++ 互通的 Swift 代码引用了 iOS 18 才有的 `___cxa_init_primary_exception`，装到 iOS 16 的手机上一启动就退。修好后这一步会去掉。
-
-重新装依赖会冲掉这个软链，再运行一次脚本就会重新建。
 
 ## 装上以后
 

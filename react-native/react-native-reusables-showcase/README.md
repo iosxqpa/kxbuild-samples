@@ -33,10 +33,6 @@ node build.mjs react-native-reusables-showcase
 - 在仓库根目录 `corepack pnpm install --frozen-lockfile`。
 - `prepare.mjs`，doctor 之后：最低 iOS 改成 17.0（`ios/Podfile.properties.json` 的 `ios.deploymentTarget`，工程文件的 `IPHONEOS_DEPLOYMENT_TARGET`）。
 - `pod install`。
-- `prepare.mjs`，`pod install` 之后：在 `apps/showcase/node_modules/` 建软链 `react-native`，指向仓库根目录的那份。
-
-<!-- kxbuild-workaround: expo-jsi-rn-root-hoisted -->
-> **等 kxbuild 修复**：不建的话，编 ExpoModulesJSI 时报 `typedef redefinition with different types ('Runtime' vs 'facebook::jsi::IRuntime')`。修好后这一步会去掉。
 
 ## 卡在哪
 
