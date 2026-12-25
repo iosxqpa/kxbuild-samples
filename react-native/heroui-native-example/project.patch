@@ -1,0 +1,17 @@
+example/babel.config.js：module-resolver 的别名不用 __dirname 拼绝对路径，写成相对路径。同一台电脑上有几份克隆时，Metro 的缓存不会把别的克隆的路径带进来
+
+diff --git a/example/babel.config.js b/example/babel.config.js
+index 98b6bdc..85bed5b 100644
+--- a/example/babel.config.js
++++ b/example/babel.config.js
+@@ -12,8 +12,8 @@ module.exports = {
+         extensions: ['.tsx', '.ts', '.js', '.json'],
+         alias: {
+           // For development, we want to alias the library to the source
+-          [pkg.name]: path.join(__dirname, '..', pkg.source),
+-          '@': path.join(__dirname, '../src'),
++          [pkg.name]: path.join('..', pkg.source),
++          '@': '../src',
+         },
+       },
+     ],
