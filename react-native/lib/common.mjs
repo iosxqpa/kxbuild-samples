@@ -12,7 +12,7 @@ import {
 // 脚本阶段里本机 cc 链接到 Mach-O 的 ld、monorepo 里的 Expo 工程找不到上层的 node_modules、
 // PATH 上没有苹果的 libtool、没有 xcodebuild -create-xcframework；依赖提升到根目录时 ExpoModulesJSI 找不到 react-native、
 // 从源码编 expo-modules-core 时 Swift 编译器崩溃），到这个版本都修好了。
-export const KXBUILD_MIN = '1.0.2026122509';
+export const KXBUILD_MIN = '1.0.2026122823';
 
 const MISE_HINT = '用 mise 的话设 NODE_CMD_PREFIX="mise exec node@%s --"';
 

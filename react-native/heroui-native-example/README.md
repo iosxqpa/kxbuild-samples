@@ -20,12 +20,7 @@ node build.mjs heroui-native-example --install
 
 ## 改了什么
 
-- `workarounds/expo-macros-scanner-no-linux.patch`：仓库根目录 `package.json` 加 `"resolutions": {"expo-modules-macros": "0.21.0"}`，`yarn.lock` 跟着更新。锁文件里的 `expo-modules-macros` 是 0.20.0，它只带 macOS 版的可执行文件，0.21.0 起才有 Linux 版。
-
 - `project.patch`：`example/babel.config.js` 里 module-resolver 的别名写成相对路径（`path.join('..', pkg.source)`、`'../src'`），不用 `__dirname` 拼绝对路径。上游的写法会把这份克隆的绝对路径写进转换后的代码，同一台电脑上有几份克隆时，Metro 的缓存会把别的克隆的路径带进来，打包时报 `Unable to resolve module <另一份克隆>/src/index.tsx`。
-
-<!-- kxbuild-workaround: expo-macros-scanner-no-linux -->
-> **等 kxbuild 修复**：不改的话，`expo-haptics` 里的 Swift 宏展不开，报 `external macro implementation type 'ExpoModulesMacros.ExpoModuleMacro' could not be found`。修好后这一步会去掉。
 
 ## 脚本做的步骤（doctor 和编译之外）
 
