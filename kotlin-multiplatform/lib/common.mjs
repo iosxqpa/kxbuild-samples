@@ -25,7 +25,7 @@ export class KotlinMultiplatformBuild extends Build {
 
   checkTools() {
     needCmd('git', '请先安装 git。');
-    needCmd('kxbuild', '请先安装 kxbuild（https://www.kxbuild.net），并把它的 bin 目录加进 PATH。');
+    needCmd('kxbuild', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
     this.checkKxbuildVersion(KXBUILD_MIN);
     needCmd('pod', 'CocoaPods 随 kxbuild 一起装，在 kxbuild 的 bin 目录里。');
     needCmd('kxbuildfix', '它在 https://github.com/iosxqpa/kxbuildfix ，克隆后 go build -o kxbuildfix . ，再把所在目录加进 PATH。');

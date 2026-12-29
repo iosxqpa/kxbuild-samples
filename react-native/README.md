@@ -1,6 +1,6 @@
 # React Native
 
-没有 Mac，在 Linux 上用 [kxbuild](https://www.kxbuild.net) 把 React Native / Expo 写的开源项目各自编译成 iOS App。在仓库根目录一个项目一条命令：
+没有 Mac，在 Linux 上用 [kxapp](https://www.kxapp.com) 把 React Native / Expo 写的开源项目各自编译成 iOS App。在仓库根目录一个项目一条命令：
 
 ```bash
 node build.mjs MusicFree --install

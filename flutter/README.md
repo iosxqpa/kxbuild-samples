@@ -1,6 +1,6 @@
 # Flutter
 
-没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxbuild](https://www.kxbuild.net) 把 <!-- projects:count-flutter -->26<!-- /projects:count-flutter --> 个 Flutter 开源项目各自编译成 iOS App，装到 iPhone 上。在仓库根目录一个项目一条命令：
+没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxapp](https://www.kxapp.com) 把 <!-- projects:count-flutter -->26<!-- /projects:count-flutter --> 个 Flutter 开源项目各自编译成 iOS App，装到 iPhone 上。在仓库根目录一个项目一条命令：
 
 ```bash
 node build.mjs flutter-tetris --install
@@ -78,7 +78,7 @@ node build.mjs Rain --install      # 自己切到 3.50.0
 | [flutter-tetris](flutter-tetris/) | 俄罗斯方块 | [boyan01/flutter-tetris](https://github.com/boyan01/flutter-tetris) | 3.47.2 |  |
 | [saber](saber/) | 手写笔记 | [saber-notes/saber](https://github.com/saber-notes/saber) | 3.50.0 | 带 Rust |
 | [Best-Flutter-UI-Templates](Best-Flutter-UI-Templates/) | 一组界面模板 | [mitesh77/Best-Flutter-UI-Templates](https://github.com/mitesh77/Best-Flutter-UI-Templates) 的 `best_flutter_ui_templates` | 3.47.2 | 有补丁 |
-| [flutter-gallery](flutter-gallery/) | Flutter 官方示例 | [kxbuild/flutter-gallery](https://github.com/kxbuild/flutter-gallery) | 3.47.2 |  |
+| [flutter-gallery](flutter-gallery/) | Flutter 官方示例 | [ikxapp/flutter-gallery](https://github.com/ikxapp/flutter-gallery) | 3.47.2 |  |
 | [fl_chart](fl_chart/) | 图表 | [imaNNeo/fl_chart](https://github.com/imaNNeo/fl_chart) 的 `example` | 3.47.2 |  |
 | [flutter_map](flutter_map/) | 地图 | [fleaflet/flutter_map](https://github.com/fleaflet/flutter_map) 的 `example` | 3.47.2 |  |
 | [localsend](localsend/) | 局域网互传文件 | [localsend/localsend](https://github.com/localsend/localsend) 的 `app` | 3.47.2 | 带 Rust、分享扩展；去掉 3 项能力 |

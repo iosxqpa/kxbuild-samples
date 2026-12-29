@@ -1,6 +1,6 @@
 # kxbuild-samples
 
-没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxbuild](https://www.kxbuild.net) 把开源项目编译成 iOS App、装到 iPhone 上的记录。一个项目一条命令：
+没有 Mac，在 Linux（或 Windows 的 WSL）上用 [kxapp](https://www.kxapp.com) 把开源项目编译成 iOS App、装到 iPhone 上的记录。一个项目一条命令：
 
 ```bash
 node build.mjs flutter-tetris --install

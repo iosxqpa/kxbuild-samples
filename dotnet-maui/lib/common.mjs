@@ -52,7 +52,7 @@ export class DotnetMauiBuild extends Build {
   get csproj() { return path.join(this.appDir, this.conf.CSPROJ); }
 
   checkTools() {
-    needCmd('kxbuild', '请先安装 kxbuild（https://www.kxbuild.net），并把它的 bin 目录加进 PATH。');
+    needCmd('kxbuild', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
     this.checkKxbuildVersion(KXBUILD_MIN);
     if (!this.conf.CSPROJ) die(`${this.app}/app.conf 里没有写 CSPROJ（App 的 .csproj，相对 SUBDIR）`);
   }

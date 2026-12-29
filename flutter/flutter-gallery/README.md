@@ -4,7 +4,7 @@ Flutter 官方示例。
 
 | | |
 |---|---|
-| 上游 | [kxbuild/flutter-gallery](https://github.com/kxbuild/flutter-gallery) |
+| 上游 | [ikxapp/flutter-gallery](https://github.com/ikxapp/flutter-gallery) |
 | 提交 | `00cad16` |
 | Flutter | 3.47.2 |
 | Bundle ID | `com.kxbuild.fluttergallery` |
