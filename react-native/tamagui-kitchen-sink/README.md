@@ -33,10 +33,6 @@ node build.mjs tamagui-kitchen-sink --install
 
 - 在仓库根目录 `npx bun@1.4.4 install --frozen-lockfile`，带上 `PUPPETEER_SKIP_DOWNLOAD=1`。
 - `pod install`。
-- 编译时加 `-D SWIFT_ENABLE_EXPLICIT_MODULES=NO`（`prepare.mjs`，`pod install` 之后加上），关掉 Swift 的显式模块构建。
-
-<!-- kxbuild-workaround: swift-cxx-init-primary-exception -->
-> **等 kxbuild 修复**：不加的话编得过，但 Nitro 打开了 C++ 互通的 Swift 代码引用了 iOS 18 才有的 `___cxa_init_primary_exception`，装到 iOS 16 的手机上一启动就退。修好后这一步会去掉。
 
 ## 装上以后
 

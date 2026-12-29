@@ -21,7 +21,7 @@ node build.mjs MusicFree --install
 | git | |
 | cmake、ninja | ReadAny、JKVideo 要（`sudo apt install cmake ninja-build`） |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。tamagui-kitchen-sink、react-native-paper-example、heroui-native-example、react-native-reusables-showcase 是 2026-12-18 用 kxbuild 1.0.2026121815、iPhone XR（iOS 18.7）编的。脚本要求 kxbuild 是 1.0.2026122823 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。tamagui-kitchen-sink、react-native-paper-example、heroui-native-example、react-native-reusables-showcase 是 2026-12-18 用 kxbuild 1.0.2026121815、iPhone XR（iOS 18.7）编的。脚本要求 kxbuild 是 1.0.2026122914 或更新的版本。
 
 ## 怎么用
 
