@@ -33,7 +33,7 @@ kxapp 支持的是 .NET 11 及以后：.NET 10 的 iOS App 跑在 Mono 上，编
 ## 脚本做的步骤（doctor 和编译之外）
 
 <!-- kxbuild-workaround: ios-sdk-older-than-dotnet-workload -->
-> **等 kxbuild 修复**：kxbuild 的 iOS SDK 比 .NET 11 默认的 iOS workload 旧：SDK 是 27.2 时让 iOS 的 TargetFramework 用 27.2 的 workload（不改工程），27.1 时加 `-D Registrar=dynamic`，见 [.NET MAUI 的 README](../README.md)。修好后这一步会去掉。
+> **等 kxapp 支持**：kxapp 的 iOS SDK 比 .NET 11 默认的 iOS workload 旧：SDK 是 27.2 时让 iOS 的 TargetFramework 用 27.2 的 workload（不改工程），27.1 时加 `-D Registrar=dynamic`，见 [.NET MAUI 的 README](../README.md)。kxapp 支持以后这一步会去掉。
 
 ## 装上以后
 

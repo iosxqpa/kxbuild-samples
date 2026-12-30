@@ -70,7 +70,7 @@ node build.mjs <项目> --dir <目录>   # 用 work/ 下指定的那一份
 
 ### 等 kxbuild 修复的步骤
 
-有几步是为了绕开 kxbuild 自己的问题，README 里标着「等 kxbuild 修复」，项目的 `prepare.mjs` 里写成 `kxbuildWorkaround('<问题>', <函数>, <撤回的函数>)`，默认都做。kxbuild 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
+有几步是为了绕开 kxbuild 自己的问题（bug，或者还不支持的，比如还没有的 iOS SDK 版本），README 里标着「等 kxbuild 修复」或「等 kxapp 支持」，项目的 `prepare.mjs` 里写成 `kxbuildWorkaround('<问题>', <函数>, <撤回的函数>)`，默认都做。kxbuild 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
 
 ```bash
 node build.mjs <项目> --skips              # 看这个项目绕开了哪些问题、能不能跳过
