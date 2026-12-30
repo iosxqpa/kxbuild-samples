@@ -63,7 +63,7 @@ node build.mjs <项目> --extra <名字>     # 打上额外补丁（有的项目
 6. `kxbuild doctor build/ios/<名字>.xcodeproj`。
 7. `kxbuild build build/ios/<名字>.xcodeproj -c Release`（加 `--install` 就装到手机）。
 
-项目特有的步骤在 `godot/<项目>/prepare.mjs` 里，分三段：`beforeExport`（导出之前）、`afterExport`（导出之后）、`afterDoctor`（doctor 之后），各是一个函数，或者几个步骤排成的数组。
+项目特有的步骤在 `godot/<项目>/prepare.mjs` 里，分五段：`beforeClone`（一开始，克隆之前）、`beforeExport`（导出之前）、`afterExport`（导出之后）、`afterDoctor`（doctor 之后）、`afterBuild`（编译之后），各是一个函数，或者几个步骤排成的数组。
 
 ## 导出前工程里要有的
 

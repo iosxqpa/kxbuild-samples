@@ -21,7 +21,7 @@ function iosPreset(text, file) {
 
 export class GodotBuild extends Build {
   static stack = 'godot';
-  static hooks = ['beforeExport', 'afterExport', 'afterDoctor'];
+  static hooks = ['beforeClone', 'beforeExport', 'afterExport', 'afterDoctor', 'afterBuild'];
 
   /** Godot 命令：app.conf 的 GODOT 那个版本。设了 GODOT_CMD_PREFIX（如 "mise exec godot@%s-stable --"）就加在前面，不然用 PATH 上的 godot */
   godot(args, opts = {}) {

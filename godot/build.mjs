@@ -22,12 +22,13 @@ export function listApps() {
   }
 }
 
-/** 一个项目从克隆到编译的每一步。项目特有的步骤在 <项目>/prepare.mjs 里：beforeExport、afterExport、afterDoctor */
+/** 一个项目从克隆到编译的每一步。项目特有的步骤在 <项目>/prepare.mjs 里：beforeClone、beforeExport、afterExport、afterDoctor、afterBuild */
 async function flow(b) {
   const c = b.conf;
   say(`${b.app}：${c.REPO}${c.SUBDIR ? ` (${c.SUBDIR})` : ''} @ ${b.commit7}，Godot ${c.GODOT}`);
   console.log(`克隆：${b.srcDir}`);
   console.log(`日志：${b.appLogDir}`);
+  await b.hook('beforeClone', '开始之前');
   b.checkSkips();
   needCmd('git', '请先安装 git。');
   b.refreshClone();
@@ -48,6 +49,7 @@ async function flow(b) {
   if (b.stopAfter === 'prepare') return;
 
   b.buildApp(b.buildArgs);
+  await b.hook('afterBuild', '编译之后');
 }
 
 export const main = argv => cli({ stackDir: STACK_DIR, usage: USAGE, listApps, BuildClass: GodotBuild, flow }, argv);
