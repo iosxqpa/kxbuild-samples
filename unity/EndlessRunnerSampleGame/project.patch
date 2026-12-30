@@ -1,0 +1,43 @@
+diff --git a/Assets/Editor/KxExport/ExportIOS.cs b/Assets/Editor/KxExport/ExportIOS.cs
+new file mode 100644
+index 0000000..ed479c3
+--- /dev/null
++++ b/Assets/Editor/KxExport/ExportIOS.cs
+@@ -0,0 +1,24 @@
++using System.Linq;
++using UnityEditor;
++using UnityEditor.AddressableAssets.Settings;
++using UnityEditor.Build.Reporting;
++using UnityEngine;
++
++public static class ExportIOS
++{
++    public static void Run()
++    {
++        var outDir = System.Environment.GetEnvironmentVariable("EXPORT_DIR");
++        if (string.IsNullOrEmpty(outDir)) outDir = "Builds/iOS";
++        AddressableAssetSettings.BuildPlayerContent(out var addr);
++        Debug.Log("ExportIOS addressables error: '" + addr.Error + "'");
++        if (!string.IsNullOrEmpty(addr.Error)) { EditorApplication.Exit(2); return; }
++        var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
++        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
++        {
++            scenes = scenes, locationPathName = outDir, target = BuildTarget.iOS, options = BuildOptions.None
++        });
++        Debug.Log("ExportIOS result: " + report.summary.result + " size=" + report.summary.totalSize);
++        EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
++    }
++}
+diff --git a/ProjectSettings/ProjectSettings.asset b/ProjectSettings/ProjectSettings.asset
+index 8f6ab8c..59177b7 100644
+--- a/ProjectSettings/ProjectSettings.asset
++++ b/ProjectSettings/ProjectSettings.asset
+@@ -165,7 +165,7 @@ PlayerSettings:
+     Android: com.unity.trashdash
+     Standalone: 
+     Tizen: 
+-    iPhone: 
++    iPhone: com.unity.trashdash
+     tvOS: 
+   buildNumber:
+     iPhone: 0
