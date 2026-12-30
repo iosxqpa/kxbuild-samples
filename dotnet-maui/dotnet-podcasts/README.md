@@ -22,10 +22,10 @@ PODCASTS_API=http://<这台电脑的局域网 IP>:5003/ node build.mjs dotnet-po
 
 | 报错 | 原因 | 怎么改 |
 |---|---|---|
-| `error NETSDK1202: The workload 'net7.0-ios' is out of support and will not receive security updates in the future.` | [.NET 11 SDK 不再支持 net7.0-ios](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#net-11-不认-net70-的工程) | 三个工程的 `TargetFrameworks` 里 `net7.0` 换成 `net11.0` |
-| `error: The SupportedOSPlatformVersion value '14.2' in the project file is lower than the minimum value '15.0'.` | [.NET 11 的 iOS 最低版本是 15.0](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#net-11-的-ios-最低版本是-150) | App 和 SharedMauiLib 给 iOS 的 `SupportedOSPlatformVersion` 从 14.2 改成 15.0 |
-| `error: MT7199: The app's Info.plist does not contain a UIApplicationSceneManifest dictionary.` | [iOS 27 SDK 要求用 UIScene](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#ios-27-sdk-要-uiscene-清单) | `Platforms/iOS/Info.plist` 加 `UIApplicationSceneManifest`，加一个 `SceneDelegate.cs` |
-| `error: CS0103: The name 'podcastImage' does not exist in the current context` | [MAUI 11 的 XAML 源码生成器只给当前平台的分支生成名字](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#maui-11-只给当前平台生成-xname) | `Controls/Player.xaml.cs` 里只在桌面那一套界面里有的两个控件，用到的两行加上 `#if MACCATALYST || WINDOWS` |
+| `error NETSDK1202: The workload 'net7.0-ios' is out of support and will not receive security updates in the future.` | [.NET 11 SDK 不再支持 net7.0-ios](https://iosxqpa.github.io/blog/dotnet-maui-apps-without-mac/#net-11-不认-net70-的工程) | 三个工程的 `TargetFrameworks` 里 `net7.0` 换成 `net11.0` |
+| `error: The SupportedOSPlatformVersion value '14.2' in the project file is lower than the minimum value '15.0'.` | [.NET 11 的 iOS 最低版本是 15.0](https://iosxqpa.github.io/blog/dotnet-maui-apps-without-mac/#net-11-的-ios-最低版本是-150) | App 和 SharedMauiLib 给 iOS 的 `SupportedOSPlatformVersion` 从 14.2 改成 15.0 |
+| `error: MT7199: The app's Info.plist does not contain a UIApplicationSceneManifest dictionary.` | [iOS 27 SDK 要求用 UIScene](https://iosxqpa.github.io/blog/dotnet-maui-apps-without-mac/#ios-27-sdk-要-uiscene-清单) | `Platforms/iOS/Info.plist` 加 `UIApplicationSceneManifest`，加一个 `SceneDelegate.cs` |
+| `error: CS0103: The name 'podcastImage' does not exist in the current context` | [MAUI 11 的 XAML 源码生成器只给当前平台的分支生成名字](https://iosxqpa.github.io/blog/dotnet-maui-apps-without-mac/#maui-11-只给当前平台生成-xname) | `Controls/Player.xaml.cs` 里只在桌面那一套界面里有的两个控件，用到的两行加上 `#if MACCATALYST || WINDOWS` |
 
 这四处用 Mac 编也一样要改，都在 `project.patch` 里。
 

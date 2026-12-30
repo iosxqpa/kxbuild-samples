@@ -18,8 +18,8 @@ node build.mjs MarvelousMAUI --install
 
 | 报错 | 原因 | 怎么改 |
 |---|---|---|
-| `error: The AOT compiler '' does not exist.` | [kxapp 支持 .NET 11 及以后，.NET 10 的 iOS 真机包要的 AOT 编译器只有 Mac 版](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#net-10-的工程要升到-net-11) | 三个工程的 `net10.0` 换成 `net11.0`（App 的 `TargetFrameworks`、iOS 图标和 Debug 配置的条件，两个库的 `TargetFramework`），包都没升 |
-| `error: MT7199: The app's Info.plist does not contain a UIApplicationSceneManifest dictionary.` | [iOS 27 SDK 要求用 UIScene](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#ios-27-sdk-要-uiscene-清单) | `Platforms/iOS/Info.plist` 加 `UIApplicationSceneManifest`，加一个 `SceneDelegate.cs` |
+| `error: The AOT compiler '' does not exist.` | [kxapp 支持 .NET 11 及以后，.NET 10 的 iOS 真机包要的 AOT 编译器只有 Mac 版](https://iosxqpa.github.io/blog/dotnet-maui-apps-without-mac/#net-10-的工程要升到-net-11) | 三个工程的 `net10.0` 换成 `net11.0`（App 的 `TargetFrameworks`、iOS 图标和 Debug 配置的条件，两个库的 `TargetFramework`），包都没升 |
+| `error: MT7199: The app's Info.plist does not contain a UIApplicationSceneManifest dictionary.` | [iOS 27 SDK 要求用 UIScene](https://iosxqpa.github.io/blog/dotnet-maui-apps-without-mac/#ios-27-sdk-要-uiscene-清单) | `Platforms/iOS/Info.plist` 加 `UIApplicationSceneManifest`，加一个 `SceneDelegate.cs` |
 
 kxapp 支持的是 .NET 11 及以后：.NET 10 的 iOS App 跑在 Mono 上，编真机包要 Mono 的 AOT 编译器，它只有 Mac 版；.NET 11 换成 CoreCLR 和 ReadyToRun，预编译的 `crossgen2` 有 Linux、Windows 版，所以要升到 .NET 11。UIScene 清单用 Mac 编也一样要加。
 
