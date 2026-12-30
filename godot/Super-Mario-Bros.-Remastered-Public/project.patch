@@ -1,0 +1,37 @@
+diff --git a/export_presets.cfg b/export_presets.cfg
+index 2d2877f..ad9ff75 100644
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -122,3 +122,20 @@ rm -rf \"{temp_dir}\""
+ dotnet/include_scripts_content=false
+ dotnet/include_debug_symbols=true
+ dotnet/embed_build_outputs=false
++
++[preset.2]
++
++name="iOS"
++platform="iOS"
++runnable=true
++dedicated_server=false
++custom_features=""
++export_filter="all_resources"
++include_filter="*.bgm, *.mp3, *.txt, *.fnt"
++exclude_filter=""
++export_path="build/ios/SMB1R.ipa"
++
++[preset.2.options]
++
++application/app_store_team_id=""
++application/bundle_identifier="com.jhdev2006.smb1r"
+diff --git a/project.godot b/project.godot
+index 1560d04..78c083a 100644
+--- a/project.godot
++++ b/project.godot
+@@ -616,6 +616,7 @@ common/physics_interpolation=true
+ textures/canvas_textures/default_texture_filter=0
+ renderer/rendering_method="gl_compatibility"
+ renderer/rendering_method.mobile="gl_compatibility"
++textures/vram_compression/import_etc2_astc=true
+ lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+ lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
+ textures/default_filters/anisotropic_filtering_level=0

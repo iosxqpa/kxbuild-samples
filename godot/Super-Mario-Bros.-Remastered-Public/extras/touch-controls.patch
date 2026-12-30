@@ -1,0 +1,435 @@
+# 触屏按键：左下十字键、右下 A（跳）B（跑）、右上暂停，菜单能点
+diff --git a/Scripts/Classes/Singletons/TouchControls.gd b/Scripts/Classes/Singletons/TouchControls.gd
+new file mode 100644
+index 0000000..2ad59db
+--- /dev/null
++++ b/Scripts/Classes/Singletons/TouchControls.gd
+@@ -0,0 +1,287 @@
++extends CanvasLayer
++## On-screen buttons for touchscreens: a D-pad, A (jump), B (run) and pause.
++##
++## Each button presses the same input actions as its keyboard key in the input map, so the
++## player and every menu respond to it unchanged. The buttons are drawn over the bottom
++## corners of the game; their touch zones also reach into the black bars beside it.
++## They hide when a keyboard or gamepad is used and come back on the next touch.
++##
++## Menus that let you tap their items use get_menu_tap(), so that a finger on a button is
++## not also taken as a tap on the menu.
++
++enum Btn { LEFT, RIGHT, UP, DOWN, A, B, PAUSE }
++enum Group { NONE, DPAD, ACTION, PAUSE }
++
++const ACTIONS := {
++	Btn.LEFT: [&"move_left_0", &"ui_left"],
++	Btn.RIGHT: [&"move_right_0", &"ui_right"],
++	Btn.UP: [&"move_up_0", &"ui_up"],
++	Btn.DOWN: [&"move_down_0", &"ui_down"],
++	Btn.A: [&"jump_0", &"ui_accept"],
++	Btn.B: [&"run_0", &"action_0", &"ui_back"],
++	Btn.PAUSE: [&"pause"],
++}
++
++const DPAD_DIRECTIONS := {
++	Btn.LEFT: Vector2.LEFT,
++	Btn.RIGHT: Vector2.RIGHT,
++	Btn.UP: Vector2.UP,
++	Btn.DOWN: Vector2.DOWN,
++}
++
++# Layout, in canvas units (the game's base resolution, 240 high).
++const MARGIN := 4.0
++const DPAD_ARM := 18.0 ## Width of one arm of the D-pad cross.
++const DPAD_REACH := 44.0 ## How far right of the D-pad centre its touch zone goes.
++const DPAD_DEADZONE := 3.0
++const BUTTON_RADIUS := 13.0
++const B_OFFSET := Vector2(-30, 12) ## Where B sits relative to A.
++const BOTH_BAND := 6.0 ## A touch about this close to equidistant from A and B presses both.
++const ZONE_HEIGHT := 110.0 ## The D-pad and A/B zones cover this much of the bottom.
++const PAUSE_SIZE := Vector2(20, 12)
++const PAUSE_TOP := 38.0
++
++const FILL := Color(0, 0, 0, 0.35)
++const FILL_PRESSED := Color(1, 1, 1, 0.45)
++const OUTLINE := Color(1, 1, 1, 0.6)
++const GLYPH := Color(1, 1, 1, 0.85)
++
++var _active := false ## Shown and taking touches.
++var _touches := {} ## Touch index -> {"group": Group, "buttons": Array[Btn]}.
++var _pressed := {} ## Btn -> true while held.
++var _show_pause := false
++var _size := Vector2.ZERO
++var _dpad_center := Vector2.ZERO
++var _a_center := Vector2.ZERO
++var _b_center := Vector2.ZERO
++var _pause_rect := Rect2()
++
++var _canvas := Control.new()
++
++
++func _ready() -> void:
++	layer = 128
++	process_mode = Node.PROCESS_MODE_ALWAYS
++	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
++	_canvas.draw.connect(_draw_controls)
++	add_child(_canvas)
++	_set_active(DisplayServer.is_touchscreen_available())
++
++
++func _process(_delta: float) -> void:
++	if _active:
++		_update_layout()
++
++
++func _notification(what: int) -> void:
++	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
++		_release_all()
++
++
++func _input(event: InputEvent) -> void:
++	if event is InputEventScreenTouch:
++		if not _active:
++			_set_active(true)
++		if event.pressed:
++			var group := _group_at(event.position)
++			if group == Group.NONE:
++				return
++			_touches[event.index] = {"group": group, "buttons": _buttons_for(group, event.position)}
++		elif _touches.has(event.index):
++			_touches.erase(event.index)
++		else:
++			return
++		_refresh()
++		# After _refresh(): pushing the action events resets the viewport's handled flag.
++		get_viewport().set_input_as_handled()
++	elif event is InputEventScreenDrag:
++		if not _touches.has(event.index):
++			return
++		var touch: Dictionary = _touches[event.index]
++		touch.buttons = _buttons_for(touch.group, event.position)
++		_refresh()
++		get_viewport().set_input_as_handled()
++	elif event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
++		# Clicks made up from touches: those on the buttons must not reach the GUI below.
++		if _group_at(event.position) != Group.NONE:
++			get_viewport().set_input_as_handled()
++	elif _active and _is_physical_input(event):
++		_set_active(false)
++
++
++## If [param event] is a finger coming down anywhere but on the buttons, returns where, in
++## canvas units (the space of CanvasLayer contents); otherwise null.
++func get_menu_tap(event: InputEvent) -> Variant:
++	if event is InputEventScreenTouch and event.pressed and _group_at(event.position) == Group.NONE:
++		return event.position
++	return null
++
++
++## Whether [param point], in canvas units, is on [param control], allowing some slack for
++## fingers.
++func control_has_point(control: Control, point: Vector2, slack := Vector2(4, 3)) -> bool:
++	var rect: Rect2 = control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)
++	return rect.grow_individual(slack.x, slack.y, slack.x, slack.y).has_point(point)
++
++
++## Presses [param action] briefly, like a quick key press.
++func tap_action(action: StringName) -> void:
++	_send(action, true)
++	await get_tree().process_frame
++	await get_tree().process_frame
++	_send(action, false)
++
++
++func _set_active(value: bool) -> void:
++	_active = value
++	visible = value
++	if value:
++		_update_layout()
++	else:
++		_release_all()
++
++
++func _release_all() -> void:
++	if _touches.is_empty():
++		return
++	_touches.clear()
++	_refresh()
++
++
++func _update_layout() -> void:
++	var size := get_viewport().get_visible_rect().size
++	var show_pause := not get_tree().paused and get_tree().get_first_node_in_group("Players") != null
++	if size == _size and show_pause == _show_pause:
++		return
++	_size = size
++	_show_pause = show_pause
++	_dpad_center = Vector2(MARGIN + DPAD_ARM * 1.5, size.y - MARGIN - DPAD_ARM * 1.5)
++	_a_center = Vector2(size.x - MARGIN - 2.0 - BUTTON_RADIUS, size.y - 36.0)
++	_b_center = _a_center + B_OFFSET
++	_pause_rect = Rect2(Vector2(size.x - MARGIN - 2.0 - PAUSE_SIZE.x, PAUSE_TOP), PAUSE_SIZE)
++	_canvas.queue_redraw()
++
++
++func _group_at(point: Vector2) -> Group:
++	if not _active:
++		return Group.NONE
++	if _show_pause and _pause_rect.grow(4.0).has_point(point):
++		return Group.PAUSE
++	if point.y < _size.y - ZONE_HEIGHT:
++		return Group.NONE
++	# Left of the game area (negative x) is the black bar, which still counts.
++	if point.x < _dpad_center.x + DPAD_REACH:
++		return Group.DPAD
++	if point.x > _b_center.x - BUTTON_RADIUS - 8.0:
++		return Group.ACTION
++	return Group.NONE
++
++
++func _buttons_for(group: Group, point: Vector2) -> Array:
++	match group:
++		Group.DPAD:
++			var offset := point - _dpad_center
++			if offset.length() < DPAD_DEADZONE:
++				return []
++			# Up and down only when clearly meant, so a thumb holding right does not crouch.
++			if absf(offset.y) > absf(offset.x) * 1.3:
++				return [Btn.UP] if offset.y < 0.0 else [Btn.DOWN]
++			return [Btn.LEFT] if offset.x < 0.0 else [Btn.RIGHT]
++		Group.ACTION:
++			var to_a := point.distance_to(_a_center)
++			var to_b := point.distance_to(_b_center)
++			if absf(to_a - to_b) < BOTH_BAND:
++				return [Btn.A, Btn.B]
++			return [Btn.A] if to_a < to_b else [Btn.B]
++		Group.PAUSE:
++			return [Btn.PAUSE]
++	return []
++
++
++func _refresh() -> void:
++	var held := {}
++	for touch in _touches.values():
++		for button in touch.buttons:
++			held[button] = true
++	for button in ACTIONS:
++		var down := held.has(button)
++		if down == _pressed.has(button):
++			continue
++		if down:
++			_pressed[button] = true
++		else:
++			_pressed.erase(button)
++		for action in ACTIONS[button]:
++			_send(action, down)
++	_canvas.queue_redraw()
++
++
++func _send(action: StringName, pressed: bool) -> void:
++	if pressed:
++		Input.action_press(action)
++	else:
++		Input.action_release(action)
++	# As TouchScreenButton does, also deliver it as an event, for code that reacts to events
++	# (Global.multibind_action_just_pressed, GUI focus navigation).
++	var event := InputEventAction.new()
++	event.action = action
++	event.pressed = pressed
++	get_viewport().push_input(event, true)
++
++
++static func _is_physical_input(event: InputEvent) -> bool:
++	if event is InputEventKey or event is InputEventJoypadButton:
++		return event.pressed
++	if event is InputEventJoypadMotion:
++		return absf(event.axis_value) > 0.5
++	return false
++
++
++func _draw_controls() -> void:
++	_draw_dpad()
++	_draw_round_button(_b_center, "B", _pressed.has(Btn.B))
++	_draw_round_button(_a_center, "A", _pressed.has(Btn.A))
++	if _show_pause:
++		_draw_pause()
++
++
++func _draw_dpad() -> void:
++	var h := DPAD_ARM / 2.0
++	var l := DPAD_ARM * 1.5
++	var cross := PackedVector2Array()
++	for corner in [Vector2(-h, -l), Vector2(h, -l), Vector2(h, -h), Vector2(l, -h), Vector2(l, h), Vector2(h, h),
++			Vector2(h, l), Vector2(-h, l), Vector2(-h, h), Vector2(-l, h), Vector2(-l, -h), Vector2(-h, -h)]:
++		cross.append(_dpad_center + corner)
++	_canvas.draw_colored_polygon(cross, FILL)
++	for button in DPAD_DIRECTIONS:
++		var direction: Vector2 = DPAD_DIRECTIONS[button]
++		var arm_center := _dpad_center + direction * DPAD_ARM
++		if _pressed.has(button):
++			_canvas.draw_rect(Rect2(arm_center - Vector2(h, h), Vector2(DPAD_ARM, DPAD_ARM)), FILL_PRESSED)
++		# Arrow pointing outwards.
++		var side := direction.orthogonal()
++		var tip := arm_center + direction * 4.0
++		_canvas.draw_colored_polygon(PackedVector2Array([
++			tip, arm_center - direction * 2.0 + side * 4.0, arm_center - direction * 2.0 - side * 4.0]), GLYPH)
++	cross.append(cross[0])
++	_canvas.draw_polyline(cross, OUTLINE, 1.0)
++
++
++func _draw_round_button(center: Vector2, text: String, pressed: bool) -> void:
++	_canvas.draw_circle(center, BUTTON_RADIUS, FILL_PRESSED if pressed else FILL)
++	_canvas.draw_arc(center, BUTTON_RADIUS - 0.5, 0.0, TAU, 32, OUTLINE, 1.0)
++	var font := _canvas.get_theme_default_font()
++	var font_size := _canvas.get_theme_default_font_size()
++	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
++	var baseline := center + Vector2(-text_size.x / 2.0, -text_size.y / 2.0 + font.get_ascent(font_size))
++	_canvas.draw_string(font, baseline.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, GLYPH)
++
++
++func _draw_pause() -> void:
++	var pressed := _pressed.has(Btn.PAUSE)
++	_canvas.draw_rect(_pause_rect, FILL_PRESSED if pressed else FILL)
++	_canvas.draw_rect(_pause_rect.grow(-0.5), OUTLINE, false, 1.0)
++	var center := _pause_rect.get_center()
++	for x in [-3.0, 1.0]:
++		_canvas.draw_rect(Rect2(center + Vector2(x, -3.0), Vector2(2, 6)), GLYPH)
+diff --git a/Scripts/Classes/Singletons/TouchControls.gd.uid b/Scripts/Classes/Singletons/TouchControls.gd.uid
+new file mode 100644
+index 0000000..836cfbf
+--- /dev/null
++++ b/Scripts/Classes/Singletons/TouchControls.gd.uid
+@@ -0,0 +1 @@
++uid://5076c14xhj8w
+diff --git a/Scripts/Parts/Disclaimer.gd b/Scripts/Parts/Disclaimer.gd
+index 27894d2..fd656bd 100644
+--- a/Scripts/Parts/Disclaimer.gd
++++ b/Scripts/Parts/Disclaimer.gd
+@@ -28,6 +28,12 @@ func _process(_delta: float) -> void:
+ 	if Global.multibind_action_just_pressed("ui_accept") and can_skip:
+ 		go_to_menu()
+ 
++func _input(event: InputEvent) -> void:
++	# Tapping anywhere skips, like pressing accept.
++	if can_skip and event is InputEventScreenTouch and event.pressed:
++		can_skip = false
++		go_to_menu()
++
+ func go_to_menu() -> void:
+ 	ResourceGenerator.updating = true
+ 	if Global.rom_path == "":
+diff --git a/Scripts/UI/CampaignSelect.gd b/Scripts/UI/CampaignSelect.gd
+index 08d60e2..90bf875 100644
+--- a/Scripts/UI/CampaignSelect.gd
++++ b/Scripts/UI/CampaignSelect.gd
+@@ -129,6 +129,23 @@ func handle_input() -> void:
+ 		cancelled.emit()
+ 		return
+ 
++func _input(event: InputEvent) -> void:
++	# Tapping the side icons scrolls, tapping the middle one chooses it.
++	if not active:
++		return
++	var point = TouchControls.get_menu_tap(event)
++	if point == null:
++		return
++	if TouchControls.control_has_point(%Left, point):
++		TouchControls.tap_action(&"ui_left")
++	elif TouchControls.control_has_point(%Right, point):
++		TouchControls.tap_action(&"ui_right")
++	elif TouchControls.control_has_point(%Middle, point):
++		TouchControls.tap_action(&"ui_accept")
++	else:
++		return
++	get_viewport().set_input_as_handled()
++
+ func select() -> void:
+ 	CustomLevelMenu.has_entered = false
+ 	Global.current_custom_campaign = ""
+diff --git a/Scripts/UI/CharacterSelect.gd b/Scripts/UI/CharacterSelect.gd
+index 7221a3f..e29cc0e 100644
+--- a/Scripts/UI/CharacterSelect.gd
++++ b/Scripts/UI/CharacterSelect.gd
+@@ -137,6 +137,22 @@ func handle_input() -> void:
+ 		close()
+ 		cancelled.emit()
+ 
++func _input(event: InputEvent) -> void:
++	# Tapping a character beside the chosen one scrolls to it, tapping the chosen one picks it.
++	if not active:
++		return
++	var point = TouchControls.get_menu_tap(event)
++	if point == null or not TouchControls.control_has_point(self, point):
++		return
++	var chosen_x: float = %Selected.get_global_transform_with_canvas().origin.x
++	if point.x < chosen_x - 16:
++		TouchControls.tap_action(&"ui_left")
++	elif point.x > chosen_x + 16:
++		TouchControls.tap_action(&"ui_right")
++	else:
++		TouchControls.tap_action(&"ui_accept")
++	get_viewport().set_input_as_handled()
++
+ func update_sprites() -> void:
+ 	%Left.force_character = Player.CHARACTERS[wrap(selected_index - 1, 0, Player.CHARACTERS.size())]
+ 	%Selected.force_character = Player.CHARACTERS[wrap(selected_index, 0, Player.CHARACTERS.size())]
+diff --git a/Scripts/UI/StoryPause.gd b/Scripts/UI/StoryPause.gd
+index 4ae1f0b..57a3715 100644
+--- a/Scripts/UI/StoryPause.gd
++++ b/Scripts/UI/StoryPause.gd
+@@ -38,6 +38,20 @@ func handle_inputs() -> void:
+ 	elif (Global.multibind_action_just_pressed("pause") or Global.multibind_action_just_pressed("ui_back")) and can_exit:
+ 		close()
+ 
++func _input(event: InputEvent) -> void:
++	# Tapping an option chooses it.
++	if not active or not is_visible_in_tree():
++		return
++	var point = TouchControls.get_menu_tap(event)
++	if point == null:
++		return
++	for i in options.size():
++		if options[i].is_visible_in_tree() and TouchControls.control_has_point(options[i], point):
++			get_viewport().set_input_as_handled()
++			selected_index = i
++			option_selected()
++			return
++
+ func option_selected() -> void:
+ 	emit_signal("option_" + str(selected_index + 1) + "_selected")
+ 
+diff --git a/Scripts/UI/TitleScreenOptions.gd b/Scripts/UI/TitleScreenOptions.gd
+index 2225463..cc3b577 100644
+--- a/Scripts/UI/TitleScreenOptions.gd
++++ b/Scripts/UI/TitleScreenOptions.gd
+@@ -20,6 +20,20 @@ func _process(_delta: float) -> void:
+ 	if active:
+ 		handle_inputs()
+ 
++func _input(event: InputEvent) -> void:
++	# Tapping an option chooses it.
++	if not active or not is_visible_in_tree():
++		return
++	var point = TouchControls.get_menu_tap(event)
++	if point == null:
++		return
++	for i in options.size():
++		if options[i].visible and TouchControls.control_has_point(options[i], point):
++			get_viewport().set_input_as_handled()
++			selected_index = i
++			option_selected()
++			return
++
+ func open() -> void:
+ 	title_screen_parent.active_options = self
+ 	show()
+diff --git a/project.godot b/project.godot
+index 78c083a..d40bd4d 100644
+--- a/project.godot
++++ b/project.godot
+@@ -43,6 +43,7 @@ AudioManager="*res://Scenes/Prefabs/Autoload/AudioManager.tscn"
+ BetterTerrain="*res://addons/better-terrain/BetterTerrain.gd"
+ GameBanana="*res://Scripts/Classes/Singletons/GameBananaManager.gd"
+ SpeedrunHandler="*res://Scripts/Classes/Singletons/SpeedrunHandler.gd"
++TouchControls="*res://Scripts/Classes/Singletons/TouchControls.gd"
+ 
+ [debug]
+ 
