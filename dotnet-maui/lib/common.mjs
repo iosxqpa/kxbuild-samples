@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Build, die, exec, isDir, isExecutable, kxbuildWorkaround, needCmd, printMatches, readText, say, tail, which } from '../../lib/common.mjs';
+import { Build, die, exec, isDir, isExecutable, kxappWorkaround, needCmd, printMatches, readText, say, tail, which } from '../../lib/common.mjs';
 
 // 要这个版本或更新的：doctor 认得 .NET 11 SDK，在 Linux 上放开 iOS workload 只给 Windows、macOS 装的限制，
 // 把 kxbuild 的编译、签名接进 iOS workload；TargetFrameworks 里的 $(NetVersion) 这类 MSBuild 属性也认得。
@@ -46,7 +46,7 @@ function matchIosSdk(b) {
 export class DotnetMauiBuild extends Build {
   static stack = 'dotnet-maui';
   static hooks = ['beforeDoctor', 'afterDoctor'];
-  static workarounds = [kxbuildWorkaround('ios-sdk-older-than-dotnet-workload', matchIosSdk, () => {})];
+  static workarounds = [kxappWorkaround('ios-sdk-older-than-dotnet-workload', matchIosSdk, () => {})];
 
   /** App 的 .csproj（appDir 在 setupDirs 里才定下来） */
   get csproj() { return path.join(this.appDir, this.conf.CSPROJ); }

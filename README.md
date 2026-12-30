@@ -68,9 +68,9 @@ node build.mjs <项目> --dir <目录>   # 用 work/ 下指定的那一份
 
 `--new`、`--fresh` 时旧的那份里有要的提交，就直接从它取，不用重新下载（子模块还是从网上取）。
 
-### 等 kxbuild 修复的步骤
+### 等 kxapp 修复的步骤
 
-有几步是为了绕开 kxbuild 自己的问题（bug，或者还不支持的，比如还没有的 iOS SDK 版本），README 里标着「等 kxbuild 修复」或「等 kxapp 支持」，项目的 `prepare.mjs` 里写成 `kxbuildWorkaround('<问题>', <函数>, <撤回的函数>)`，默认都做。kxbuild 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
+有几步是为了绕开 kxbuild 自己的问题（bug，或者还不支持的，比如还没有的 iOS SDK 版本），README 里标着「等 kxapp 修复」或「等 kxapp 支持」，项目的 `prepare.mjs` 里写成 `kxappWorkaround('<问题>', <函数>, <撤回的函数>)`，默认都做。kxbuild 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
 
 ```bash
 node build.mjs <项目> --skips              # 看这个项目绕开了哪些问题、能不能跳过
@@ -89,19 +89,19 @@ node build.mjs <项目> --skip               # 不写问题：跳过所有能跳
 加这样的步骤时：写成 `prepare.mjs` 里的一个函数，再写一个撤回的函数把它改过的东西改回去（比如往 `.xcode.env.local` 里加的一行），放进它那一段的步骤里：
 
 ```js
-import { kxbuildWorkaround } from '../../lib/common.mjs';
+import { kxappWorkaround } from '../../lib/common.mjs';
 
 function linkReactNative(b) { … }     // 绕开问题的那一步，b 是这次编译（b.appDir、b.srcDir、b.run(…) 等）
 function unlinkReactNative(b) { … }   // 把它改过的东西改回去
 
 export const afterPod = [
-  kxbuildWorkaround('<问题>', linkReactNative, unlinkReactNative),
+  kxappWorkaround('<问题>', linkReactNative, unlinkReactNative),
 ];
 ```
 
-一段（`beforeDoctor`、`afterDoctor` 等）可以是一个函数，也可以是几个步骤排成的数组，普通的函数和 `kxbuildWorkaround(…)` 混着放，按顺序做。改的是每次运行都会重新生成的文件，撤回的函数写成空的 `() => {}`。改的是下载依赖时生成、又被缓存起来的文件（比如 `pod install` 时配置 glog 生成的 `config.h`，CocoaPods 缓存的是配置好的那份），撤回的函数改不回 kxbuild 修好后会生成的样子，要清掉这份缓存、在新克隆里跳过才测得准。不写撤回的函数的只能在新克隆里跳过。
+一段（`beforeDoctor`、`afterDoctor` 等）可以是一个函数，也可以是几个步骤排成的数组，普通的函数和 `kxappWorkaround(…)` 混着放，按顺序做。改的是每次运行都会重新生成的文件，撤回的函数写成空的 `() => {}`。改的是下载依赖时生成、又被缓存起来的文件（比如 `pod install` 时配置 glog 生成的 `config.h`，CocoaPods 缓存的是配置好的那份），撤回的函数改不回 kxbuild 修好后会生成的样子，要清掉这份缓存、在新克隆里跳过才测得准。不写撤回的函数的只能在新克隆里跳过。
 
-用补丁绕开的：改上游仓库里的文件的，单独存成项目目录里的 `workarounds/<问题>.patch`，一个问题一个，第一行写 `kxbuild-workaround: <问题>`，在 `project.patch` 之后打，不和别的改动混在 `project.patch` 里。改 `node_modules` 里依赖的（`patches/<包名>.patch`），整个补丁都是为了绕开一个问题的，第一行也写 `kxbuild-workaround: <问题>`。这两种 `--skip` 时都不打，打过的撤掉。
+用补丁绕开的：改上游仓库里的文件的，单独存成项目目录里的 `workarounds/<问题>.patch`，一个问题一个，第一行写 `kxapp-workaround: <问题>`，在 `project.patch` 之后打，不和别的改动混在 `project.patch` 里。改 `node_modules` 里依赖的（`patches/<包名>.patch`），整个补丁都是为了绕开一个问题的，第一行也写 `kxapp-workaround: <问题>`。这两种 `--skip` 时都不打，打过的撤掉。
 
 报错的原因写在博客 [iosxqpa.github.io](https://iosxqpa.github.io/) 的文章里，各项目的 README 只写报错原文和改法，原因链过去。
 

@@ -34,7 +34,7 @@ node build.mjs <项目> --patch-only       # 只克隆、打补丁
 node build.mjs <项目> --prepare-only     # 做到编译之前为止
 ```
 
-- 上游按提交号取，只取那一个提交。克隆、日志放在哪，怎么换一份干净的克隆，怎么跳过「等 kxbuild 修复」的步骤，见[仓库的 README](../README.md#克隆日志下载的东西放在哪)。
+- 上游按提交号取，只取那一个提交。克隆、日志放在哪，怎么换一份干净的克隆，怎么跳过「等 kxapp 修复」的步骤，见[仓库的 README](../README.md#克隆日志下载的东西放在哪)。
 - 可以重复运行：锁文件没变就不再装 JS 依赖；`platforms/ios` 已经有了就不再 platform add（换 cordova-ios 的版本要新克隆）；构建网页、`cordova prepare ios` 每次都做。
 - 每一步的输出分开放：`installN.log`（装 JS 依赖）、`webN.log`（构建网页）、`platformN.log`（platform add）、`prepareN.log`（prepare）、`doctorN.log`、`podN.log`、`buildN.log`。
 

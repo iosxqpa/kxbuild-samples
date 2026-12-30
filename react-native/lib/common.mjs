@@ -90,7 +90,7 @@ export class ReactNativeBuild extends Build {
    * 给 node_modules 里的依赖打补丁：<项目>/patches/<包名>.patch，包名里的 / 写成 +（和 patch-package 一样），
    * 路径相对于那个包的目录。从工程目录往上找 node_modules/<包名>（monorepo 的依赖可能装在仓库根目录）。
    * 重新装依赖会冲掉这些改动，所以每次运行都检查一遍，已经打过的跳过。
-   * 第一行只写着「kxbuild-workaround: <问题>」的补丁整个是绕开那个问题的，--skip <问题> 时不打（打过的撤掉）；
+   * 第一行只写着「kxapp-workaround: <问题>」的补丁整个是绕开那个问题的，--skip <问题> 时不打（打过的撤掉）；
    * 后面还有说明的（只有其中一处是）照样打。
    */
   patchNodeModules() {
@@ -99,7 +99,7 @@ export class ReactNativeBuild extends Build {
     say('给 node_modules 里的依赖打补丁');
     for (const name of fs.readdirSync(pdir).filter(f => f.endsWith('.patch')).sort()) {
       const p = path.join(pdir, name), pkg = name.slice(0, -6).replace(/\+/g, '/');
-      const id = readText(p).split('\n')[0].match(/^kxbuild-workaround: ([a-z0-9-]*)$/)?.[1];
+      const id = readText(p).split('\n')[0].match(/^kxapp-workaround: ([a-z0-9-]*)$/)?.[1];
       let d = this.appDir;
       while (!fs.existsSync(path.join(d, 'node_modules', pkg, 'package.json')) && path.dirname(d) !== d) d = path.dirname(d);
       if (!fs.existsSync(path.join(d, 'node_modules', pkg, 'package.json'))) die(`找不到依赖 ${pkg}（装依赖没成功？）`);

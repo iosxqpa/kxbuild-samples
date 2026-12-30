@@ -30,7 +30,7 @@ node build.mjs <项目> --patch-only       # 只克隆、打补丁
 node build.mjs <项目> --prepare-only     # 做到编译之前为止
 ```
 
-- 上游按提交号取，只取那一个提交。克隆、日志、下载的东西放在哪，怎么换一份干净的克隆，怎么跳过「等 kxbuild 修复」的步骤，见[仓库的 README](../README.md#克隆日志下载的东西放在哪)。
+- 上游按提交号取，只取那一个提交。克隆、日志、下载的东西放在哪，怎么换一份干净的克隆，怎么跳过「等 kxapp 修复」的步骤，见[仓库的 README](../README.md#克隆日志下载的东西放在哪)。
 - 每一步的输出分开放：`doctorN.log`、`workloadN.log`、`buildN.log`。
 
 ### .NET SDK
@@ -53,7 +53,7 @@ export DOTNET_ROOT_CMD="mise where dotnet@%s"
 
 项目特有的步骤在 `dotnet-maui/<项目>/prepare.mjs` 里，分两段：`beforeDoctor`、`afterDoctor`，各是一个函数，或者几个步骤排成的数组。要给 `kxbuild build` 另加构建设置（`-D 名字=值`，就是 MSBuild 属性）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
 
-<!-- kxbuild-workaround: ios-sdk-older-than-dotnet-workload -->
+<!-- kxapp-workaround: ios-sdk-older-than-dotnet-workload -->
 > **等 kxapp 支持**：kxapp 的 iOS SDK（现在最新是 27.2）比 .NET 11 默认的 iOS workload（27.3）旧，工程只写 `net11.0-ios` 时，Release 的托管注册器报 `MT4162: The type '…' is not available in iOS 27.2 (it was introduced in iOS 27.3)`。脚本先看 kxapp 的 iOS SDK 是哪个版本：
 >
 > - 27.2（.NET 11 有这个版本的 iOS workload）：编译时带上 `lib/ios-platform-version.props`（`-D CustomAfterMicrosoftCommonProps=…  -D KxIosPlatformVersion=27.2`），让 `net11.0-ios` 用 27.2 的 workload，等于写成 `net11.0-ios27.2`，工程文件不改。直接在命令行设 `TargetPlatformVersion` 不行：它也会传给只给 `net11.0` 的库工程，报 `MSB4184`。
