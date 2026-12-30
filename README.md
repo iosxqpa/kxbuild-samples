@@ -26,6 +26,7 @@ node build.mjs flutter-tetris --install
 | [capacitor/](capacitor/) | 1 个 Capacitor 开源项目 | [capacitor/README.md](capacitor/README.md) |
 | [dotnet-maui/](dotnet-maui/) | 3 个 .NET MAUI 开源项目 | [dotnet-maui/README.md](dotnet-maui/README.md) |
 | [kotlin-multiplatform/](kotlin-multiplatform/) | 7 个 Kotlin Multiplatform / Compose Multiplatform 开源项目 | [kotlin-multiplatform/README.md](kotlin-multiplatform/README.md) |
+| [cocos-creator/](cocos-creator/) | 1 个 Cocos Creator 开源项目 | [cocos-creator/README.md](cocos-creator/README.md) |
 | [unity/](unity/) | 1 个 Unity 开源项目 | [unity/README.md](unity/README.md) |
 
 <!-- /projects:stacks -->
