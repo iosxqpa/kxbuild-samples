@@ -36,9 +36,11 @@ node build.mjs Super-Mario-Bros.-Remastered-Public --extra touch-controls --inst
 
 ## 原版 ROM
 
-第一次启动停在 `VERIFICATION REQUIRED!`：游戏要一份原版 SMB1 的 ROM（`.nes`），比如 [Super Mario Bros. (Japan, USA).nes](https://github.com/vmartinv/nek/blob/master/roms/Super%20Mario%20Bros.%20(Japan,%20USA).nes)。`Scripts/UI/RomVerifier.gd` 去掉 16 字节的文件头，算后面 40960 字节的哈希，对得上才认。
+第一次启动停在 `VERIFICATION REQUIRED!`：游戏要一份原版 SMB1 的 ROM（`.nes`）。`Scripts/UI/RomVerifier.gd` 去掉 16 字节的文件头，算后面 40960 字节的哈希，对得上才认。
 
-游戏读的是 `user://baserom.nes`，`user://` 在手机上就是 App 沙盒的 `Documents`。装上以后用 kxapp 带的 `kxdevice` 把 ROM 放进去，再重新打开游戏：
+脚本一开始先找 `CACHE_DIR/smb1r/baserom.nes`（`CACHE_DIR` 见[仓库的 README](../../README.md#克隆日志下载的东西放在哪)），没有才从 GitHub 下载 [Super Mario Bros. (Japan, USA).nes](https://github.com/vmartinv/nek/blob/master/roms/Super%20Mario%20Bros.%20(Japan,%20USA).nes)，再照游戏的办法核对哈希。下载不了、哈希对不上就停下，提示你自己下载一份放到那个位置，再运行一次，不往下编。
+
+游戏读的是 `user://baserom.nes`，`user://` 在手机上就是 App 沙盒的 `Documents`。加 `--install` 时，脚本装完用 kxapp 带的 `kxdevice` 把 ROM 放进去，打开游戏就能玩。不加时自己放（游戏开着的话放完重新打开）：
 
 ```bash
 kxdevice file put --app com.jhdev2006.smb1r <ROM 文件> /Documents/baserom.nes
