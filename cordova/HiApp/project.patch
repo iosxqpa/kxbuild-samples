@@ -1,0 +1,27 @@
+diff --git a/src/network/index.js b/src/network/index.js
+index cc3f8f2..5ccac11 100755
+--- a/src/network/index.js
++++ b/src/network/index.js
+@@ -4,6 +4,10 @@ const DEV_BASE_URL = '/api'
+ const PROD_BASE_URL = 'https://raw.githubusercontent.com/BelinChung/api-mock/master/HiApp'
+ axios.defaults.baseURL = process.env.NODE_ENV === 'production' ? PROD_BASE_URL : DEV_BASE_URL
+ 
++// kxbuild-samples：raw.githubusercontent.com 连不上，假数据打包进 App（src/mock/ 是编译前从 BelinChung/api-mock 取来的），不发请求
++const mocks = require.context('../mock', false, /\.json$/)
++axios.defaults.adapter = config => Promise.resolve({ data: mocks('./' + config.url.split('?')[0].split('/').pop()), status: 200, statusText: 'OK', headers: {}, config })
++
+ // Add a request interceptor
+ axios.interceptors.request.use(config => {
+   return config
+diff --git a/src/utils/appFunc.js b/src/utils/appFunc.js
+index af19129..b07c3dd 100755
+--- a/src/utils/appFunc.js
++++ b/src/utils/appFunc.js
+@@ -1,5 +1,6 @@
+ export function getRemoteAvatar(id) {
+-  return `https://loremflickr.com/70/70/people?lock=${id}`
++  // kxbuild-samples：loremflickr.com 这边取不到（401），换成打包进 App 的 Framework7 占位头像（1–10，prepare.mjs 放进 public/mock/）
++  return `mock/people-100x100-${(Number(id) - 1) % 10 + 1}.jpg`
+ }
+ 
+ export function isAndroid() {

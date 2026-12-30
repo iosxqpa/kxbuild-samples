@@ -18,6 +18,7 @@ node build.mjs flutter-tetris --install
 
 | 目录 | 是什么 | 怎么编、要先装什么 |
 |---|---|---|
+| [cordova/](cordova/) | 1 个 Cordova 开源项目 | [cordova/README.md](cordova/README.md) |
 | [flutter/](flutter/) | 26 个 Flutter 开源项目 | [flutter/README.md](flutter/README.md) |
 | [react-native/](react-native/) | 10 个 React Native / Expo 开源项目（其中 1 个能编过、打不开，1 个编不过） | [react-native/README.md](react-native/README.md) |
 | [uni-app/](uni-app/) | 1 个 uni-app 开源项目 | [uni-app/README.md](uni-app/README.md) |
