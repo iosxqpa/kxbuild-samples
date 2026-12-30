@@ -22,7 +22,7 @@ Cordova 的 App 是一个网页套在原生壳里：先把网页构建到 `www/`
 
 cordova 命令不用全局装：脚本按 `app.conf` 的 `CORDOVA` 用 `npx -p cordova@<版本>` 临时取，在项目要的 Node 下运行。
 
-编过这个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026122509，iPhone X（iOS 16.7.11）。脚本要求 kxbuild 是 1.0.2026122823 或更新的版本。
+编过这个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026123014，iPhone X（iOS 16.7.11）。kxbuild 要 1.0.2026122823 或更新的版本：以前的版本编 HiApp 要多加一个头文件搜索路径，见 [HiApp 的 README](HiApp/README.md)。
 
 ## 怎么用
 
