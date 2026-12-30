@@ -40,16 +40,8 @@ node build.mjs HiApp --install
 - 假数据和图片放进 `src/mock/`、`public/mock/`（见上）。
 - `npm run build`：Vue CLI 3 把网页构建到 `www/`。
 - `cordova platform add ios@5.0.1`、`cordova prepare ios`。
-
-<!-- kxbuild-workaround: actool-launchimage-ignored -->
-> **等 kxbuild 修复**：不改的话 App 在 iPhone X 上按 320×480 显示、上下黑边，编译日志里是 `option --launch-image LaunchImage is accepted but ignored by cartool`：kxbuild 不编 cordova-ios 5 默认用的那一套启动图（`LaunchImage.launchimage`）。修好后这一步会去掉。
-
-- config.xml 里加一张 launch storyboard 用的 splash（`res/screen/ios/Default@2x~universal~anyany.png`，用 cordova-ios 模板里 iPhone X 那张启动图铺成 2732 见方），`cordova prepare ios` 把 Info.plist 的 `UILaunchStoryboardName` 设成 `CDVLaunchScreen`。
-
-<!-- kxbuild-workaround: ibtool-ib3-xib-unsupported -->
-> **等 kxbuild 修复**：不改的话报 `MainViewController.xib: error: this document uses the Interface Builder 3 format (before Xcode 5), which is not supported`：kxbuild 的 ibtool 不编 Xcode 5 以前的 xib 格式。修好后这一步会去掉。
-
-- `cordova prepare ios` 之后把 cordova-ios 5 模板的 `MainViewController.xib` 换成内容一样的新格式（`MainViewController.xib`）。
+- config.xml 里加一张 launch storyboard 用的 splash（`res/screen/ios/Default@2x~universal~anyany.png`，用 cordova-ios 模板里 iPhone X 那张启动图铺成 2732 见方），`cordova prepare ios` 把 Info.plist 的 `UILaunchStoryboardName` 设成 `CDVLaunchScreen`。不加的话 App 在 iPhone X 上按 320×480 显示、上下黑边，编译日志里是 `option --launch-image LaunchImage is accepted but ignored by cartool`：kxapp 不编 cordova-ios 5 默认用的那一套启动图（`LaunchImage.launchimage`），也不打算支持。
+- `cordova prepare ios` 之后把 cordova-ios 5 模板的 `MainViewController.xib` 换成内容一样的新格式（`MainViewController.xib`）。不换的话报 `MainViewController.xib: error: this document uses the Interface Builder 3 format (before Xcode 5), which is not supported`：kxapp 的 ibtool 不编 Xcode 5 以前的 xib 格式，也不打算支持。
 
 ## 装上以后
 
