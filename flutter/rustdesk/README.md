@@ -6,7 +6,7 @@
 |---|---|
 | 上游 | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) 的 `flutter` |
 | 提交 | `e78e6ab`（1.5.3） |
-| Flutter | 3.47.2（官方 iOS 用的是 3.24.5，kxbuild 没有这个版本的支持） |
+| Flutter | 3.47.2（官方 iOS 用的是 3.24.5，kxapp 没有这个版本的支持） |
 | Bundle ID | `com.carriez.flutterHbb` |
 
 ```bash
@@ -30,19 +30,19 @@ node build.mjs rustdesk --install
    - `ios-linux/setup.sh`，然后 `vcpkg install --triplet arm64-ios` 编 6 个库。
    - 准备桥接代码。
    - 装 Rust 1.75；系统里没有 OpenSSL 的开发文件就把 `libssl-dev` 的包下载下来解开用（不装进系统）；改 hwcodec 的 `build.rs`；`ios-linux/build_rust.sh` 编 Rust 库。
-5. `kxbuild doctor`。
+5. `kxapp doctor`。
 6. `prepare.mjs`，doctor 之后：`sqflite` 2.2.0 的一个头文件里 `fmdb` 改成大写。
-7. `pod install`，去掉能力，`kxbuild build`。
+7. `pod install`，去掉能力，`kxapp build`。
 
 ## ios-linux/ 里有什么
 
 | 文件 | 做什么 |
 |---|---|
-| `setup.sh` | 找到 kxbuild 的工具链和 iPhoneOS SDK，生成下面带路径的文件和链接 |
-| `bin/clang`、`bin/clang++` | 给 kxbuild 的 clang 包一层：没写目标时补上 `-target arm64-apple-ios` 和 `-isysroot`。只会写 `-arch arm64` 的脚本也能用（kxbuild 的 clang 不认这个写法） |
-| `bin/xcrun` | `--find clang` 返回上面的包装脚本，其余交给 kxbuild 的 `xcrun` |
-| `bin/xcode-select` | 输出 kxbuild 的 `Developer` 目录。libsodium 的构建脚本用 `xcode-select -p` 找 SDK |
-| `bin/ar`、`ranlib`、`lipo` 等 | 指向 kxbuild 工具的链接（`setup.sh` 建） |
+| `setup.sh` | 找到 kxapp 的工具链和 iPhoneOS SDK，生成下面带路径的文件和链接 |
+| `bin/clang`、`bin/clang++` | 给 kxapp 的 clang 包一层：没写目标时补上 `-target arm64-apple-ios` 和 `-isysroot`。只会写 `-arch arm64` 的脚本也能用（kxapp 的 clang 不认这个写法） |
+| `bin/xcrun` | `--find clang` 返回上面的包装脚本，其余交给 kxapp 的 `xcrun` |
+| `bin/xcode-select` | 输出 kxapp 的 `Developer` 目录。libsodium 的构建脚本用 `xcode-select -p` 找 SDK |
+| `bin/ar`、`ranlib`、`lipo` 等 | 指向 kxapp 工具的链接（`setup.sh` 建） |
 | `toolchain.cmake`、`triplets/arm64-ios.cmake` | 给 vcpkg 的工具链文件和 triplet（`setup.sh` 生成） |
 | `build_rust.sh` | 设好环境变量后运行和官方同一条命令：`cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib` |
 
@@ -75,7 +75,7 @@ Dart 和 Rust 之间的桥接代码（6 个文件：`src/bridge_generated.rs`、
 | 报错 | 原因 | 怎么改 |
 |---|---|---|
 | `failed to run custom build command for openssl-sys`，`Could not find openssl via pkg-config` | 要 OpenSSL 的开发文件，本机没装，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编) | 装上 `libssl-dev` 就行。这里没装进系统，是把它的包下载下来解开，用环境变量指过去。包里和架构有关的两个头文件在另一个目录，要拷到一起，不然报 `fatal error: openssl/opensslconf.h: No such file or directory`。只按 x86_64 的电脑写了 |
-| `failed to run custom build command for libsodium-sys`，`Os { code: 2, kind: NotFound }` | 它调 `xcode-select -p` 找 SDK，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编) | 放一个同名的小脚本，输出 kxbuild 的目录 |
+| `failed to run custom build command for libsodium-sys`，`Os { code: 2, kind: NotFound }` | 它调 `xcode-select -p` 找 SDK，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编) | 放一个同名的小脚本，输出 kxapp 的目录 |
 | `cpp/common/platform/linux/linux.cpp:10:10: fatal error: 'sys/prctl.h' file not found` | 硬件编解码库 hwcodec 给 iPhone 编时带上了 Linux 的源文件，见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编) | 改成判断目标系统（`hwcodec-build-rs.patch`，改的是 `~/.cargo/git/checkouts` 里那一份）；改完要 `cargo clean -p hwcodec` 才生效 |
 
 ### 编译

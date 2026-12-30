@@ -6,7 +6,7 @@
 node build.mjs platformer --install
 ```
 
-Godot 打 iOS 包分两步：Godot 把游戏导出成一个 Xcode 工程（引擎是编好的静态库，游戏的场景、脚本、资源打成一个 `.pck`），再用 Xcode 编译、签名。第一步 Linux 版的 Godot 就能做，用命令行（headless，不开编辑器），不在 Mac 上时它只写出 Xcode 工程、不出 ipa；第二步交给 kxbuild。
+Godot 打 iOS 包分两步：Godot 把游戏导出成一个 Xcode 工程（引擎是编好的静态库，游戏的场景、脚本、资源打成一个 `.pck`），再用 Xcode 编译、签名。第一步 Linux 版的 Godot 就能做，用命令行（headless，不开编辑器），不在 Mac 上时它只写出 Xcode 工程、不出 ipa；第二步交给 kxapp。
 
 每个项目在 `godot/<项目>/` 里放的是：编的是上游哪个提交、用哪个版本的 Godot 导出、iOS 导出预设、为了编过要打的补丁，以及遇到过的报错和改法。`godot/build.mjs` 把上游克隆下来，照着做一遍；根目录的 `build.mjs` 只是按项目名转给它。
 
@@ -14,13 +14,13 @@ Godot 打 iOS 包分两步：Godot 把游戏导出成一个 Xcode 工程（引�
 
 | 要装的 | 说明 |
 |---|---|
-| kxbuild | 装好后把它的 `bin` 目录加进 `PATH`，运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | 按 kxbuild 的方式放好；证书的 Team ID 写进 `local.env` 的 `IOS_TEAM_ID`（见下面） |
+| kxapp | 装好后把它的 `bin` 目录加进 `PATH`，运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | 按 kxapp 的方式放好；证书的 Team ID 写进 `local.env` 的 `IOS_TEAM_ID`（见下面） |
 | Godot | 每个项目要的版本见下表，Linux 版的编辑器（`Godot_v<版本>-stable_linux.x86_64`）。导出用工程写的那个版本：新版本打开老工程大多照样能导，但查得更严的地方会出事（Super-Mario-Bros.-Remastered 用 4.8 导出的一启动就崩，用它写的 4.6.1 没事）。几个版本并存时用 `GODOT_CMD_PREFIX` 切，见下面 |
 | iOS 导出模板 | 每个 Godot 版本一份，见下面 |
 | git | |
 
-编过这些项目的环境：Ubuntu 24.04，kxbuild 1.0.2026122823、1.0.2026122914，iPhone X（iOS 16.7.11）。
+编过这些项目的环境：Ubuntu 24.04，kxapp 1.0.2026122823、1.0.2026122914，iPhone X（iOS 16.7.11）。
 
 ### 导出模板
 
@@ -60,8 +60,8 @@ node build.mjs <项目> --extra <名字>     # 打上额外补丁（有的项目
 3. 写 iOS 导出预设：项目目录里有 `export_presets.cfg` 的（上游没有这个文件，Godot 默认的 `.gitignore` 也忽略它）复制进工程；上游自己有的，iOS 预设由 `project.patch` 加。再把预设里的 App Store Team ID 填成 `IOS_TEAM_ID`。Xcode 工程叫什么、导出到哪，看预设的 `export_path`（`build/ios/<名字>.ipa` 导出的就是 `build/ios/<名字>.xcodeproj`）。
 4. `godot --headless --path . --import`：导入资源，生成 `.godot/`。导出目录在工程里面，所以先在它上一级放一个空的 `.gdignore`，不然下一次导入会把导出的东西当成资源扫一遍。
 5. `godot --headless --path . --export-release iOS build/ios/<名字>.ipa`：出 Xcode 工程。最后有一句警告 `.ipa can only be built on macOS. Leaving Xcode project without building the package.`（中文系统上是「.ipa 只能在 macOS 上构建。正在离开 Xcode 项目，未构建包。」），退出码是 0。
-6. `kxbuild doctor build/ios/<名字>.xcodeproj`。
-7. `kxbuild build build/ios/<名字>.xcodeproj -c Release`（加 `--install` 就装到手机）。
+6. `kxapp doctor build/ios/<名字>.xcodeproj`。
+7. `kxapp build build/ios/<名字>.xcodeproj -c Release`（加 `--install` 就装到手机）。
 
 项目特有的步骤在 `godot/<项目>/prepare.mjs` 里，分五段：`beforeClone`（一开始，克隆之前）、`beforeExport`（导出之前）、`afterExport`（导出之后）、`afterDoctor`（doctor 之后）、`afterBuild`（编译之后），各是一个函数，或者几个步骤排成的数组。
 

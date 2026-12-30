@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { Build, die, exec, isDir, isExecutable, kxappWorkaround, needCmd, printMatches, readText, say, tail, which } from '../../lib/common.mjs';
 
 // 要这个版本或更新的：doctor 认得 .NET 11 SDK，在 Linux 上放开 iOS workload 只给 Windows、macOS 装的限制，
-// 把 kxbuild 的编译、签名接进 iOS workload；TargetFrameworks 里的 $(NetVersion) 这类 MSBuild 属性也认得。
-export const KXBUILD_MIN = '1.0.2026122509';
+// 把 kxapp 的编译、签名接进 iOS workload；TargetFrameworks 里的 $(NetVersion) 这类 MSBuild 属性也认得。
+export const KXAPP_MIN = '1.0.2026122509';
 
 const dotnetExe = root => path.join(root, process.platform === 'win32' ? 'dotnet.exe' : 'dotnet');
 
@@ -15,16 +15,16 @@ const dotnetExe = root => path.join(root, process.platform === 'win32' ? 'dotnet
 const NET11_IOS_VERSIONS = ['27.2', '27.3'];
 const IOS_VERSION_PROPS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ios-platform-version.props');
 
-/** kxbuild 的 iOS SDK 版本（KXAPP_HOME 里 iPhoneOS.sdk 的 SDKSettings.json），读不到是 '' */
-function kxbuildIosSdk() {
-  const bin = which('kxbuild');
+/** kxapp 的 iOS SDK 版本（KXAPP_HOME 里 iPhoneOS.sdk 的 SDKSettings.json），读不到是 '' */
+function kxappIosSdk() {
+  const bin = which('kxapp');
   const home = process.env.KXAPP_HOME || (bin ? path.dirname(path.dirname(fs.realpathSync(bin))) : '');
   const f = path.join(home, 'Developer', 'Platforms', 'iPhoneOS.platform', 'Developer', 'SDKs', 'iPhoneOS.sdk', 'SDKSettings.json');
   try { return JSON.parse(readText(f)).Version || ''; } catch { return ''; }
 }
 
 /**
- * kxbuild 的 iOS SDK 比 .NET 11 默认的 iOS workload（27.3）旧：Debug 报 MT180，Release 的托管注册器碰到 SDK 里没有的类型报 MT4162。
+ * kxapp 的 iOS SDK 比 .NET 11 默认的 iOS workload（27.3）旧：Debug 报 MT180，Release 的托管注册器碰到 SDK 里没有的类型报 MT4162。
  * SDK 是 27.2 这种 .NET 11 有对应 workload 的版本，就让 iOS 的 TargetFramework 用这个版本（net11.0-ios 当成 net11.0-ios27.2）：
  * 命令行带进 ios-platform-version.props，只给 iOS、没写版本的 TargetFramework 设 TargetPlatformVersion，工程文件不改
  * （直接在命令行设 TargetPlatformVersion 会传给只给 net11.0 的库工程，报 MSB4184）。
@@ -32,13 +32,13 @@ function kxbuildIosSdk() {
  * 都只是编译参数，撤回不用做什么。
  */
 function matchIosSdk(b) {
-  const sdk = kxbuildIosSdk();
+  const sdk = kxappIosSdk();
   if (NET11_IOS_VERSIONS.includes(sdk)) {
-    console.log(`kxbuild 的 iOS SDK 是 ${sdk}：iOS 的 TargetFramework 用 ${sdk} 的 workload`);
+    console.log(`kxapp 的 iOS SDK 是 ${sdk}：iOS 的 TargetFramework 用 ${sdk} 的 workload`);
     b.addBuildSetting(`CustomAfterMicrosoftCommonProps=${IOS_VERSION_PROPS}`);
     b.addBuildSetting(`KxIosPlatformVersion=${sdk}`);
   } else {
-    console.log(`kxbuild 的 iOS SDK 是 ${sdk || '（读不到）'}，.NET 11 没有这个版本的 iOS workload：改用动态注册器`);
+    console.log(`kxapp 的 iOS SDK 是 ${sdk || '（读不到）'}，.NET 11 没有这个版本的 iOS workload：改用动态注册器`);
     b.addBuildSetting('Registrar=dynamic');
   }
 }
@@ -52,14 +52,14 @@ export class DotnetMauiBuild extends Build {
   get csproj() { return path.join(this.appDir, this.conf.CSPROJ); }
 
   checkTools() {
-    needCmd('kxbuild', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
-    this.checkKxbuildVersion(KXBUILD_MIN);
+    needCmd('kxapp', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
+    this.checkKxappVersion(KXAPP_MIN);
     if (!this.conf.CSPROJ) die(`${this.app}/app.conf 里没有写 CSPROJ（App 的 .csproj，相对 SUBDIR）`);
   }
 
   /**
    * 定下用哪个 .NET SDK：app.conf 写了 DOTNET_SDK 而且设了 DOTNET_ROOT_CMD，就用它找到那个 SDK 的目录，设成 DOTNET_ROOT、放到 PATH 最前面；
-   * 不然用 PATH 上的 dotnet。doctor、workload、kxbuild build 都用它。
+   * 不然用 PATH 上的 dotnet。doctor、workload、kxapp build 都用它。
    */
   setupDotnet() {
     const { DOTNET_SDK } = this.conf, env = process.env;
@@ -80,14 +80,14 @@ export class DotnetMauiBuild extends Build {
   }
 
   /**
-   * kxbuild doctor <.csproj>：认出 .NET for iOS / .NET MAUI 工程；在 Linux 上给 iOS workload 的清单加上 Linux（不然 workload 装不上），
-   * workload 装好以后把 kxbuild 的编译、签名接进去。
+   * kxapp doctor <.csproj>：认出 .NET for iOS / .NET MAUI 工程；在 Linux 上给 iOS workload 的清单加上 Linux（不然 workload 装不上），
+   * workload 装好以后把 kxapp 的编译、签名接进去。
    */
   doctor() {
     const log = this.nextLog('doctor');
-    say(`kxbuild doctor（输出在 ${log}）`);
-    exec('kxbuild', ['doctor', '-v', this.csproj], {
-      log, fail: () => { tail(log, 20); return `kxbuild doctor 失败，看 ${log}`; },
+    say(`kxapp doctor（输出在 ${log}）`);
+    exec('kxapp', ['doctor', '-v', this.csproj], {
+      log, fail: () => { tail(log, 20); return `kxapp doctor 失败，看 ${log}`; },
     });
     const text = readText(log);
     printMatches(text, /\.NET|workload/, { width: 200, max: 5 });
@@ -108,13 +108,13 @@ export class DotnetMauiBuild extends Build {
     return true;
   }
 
-  /** kxbuild build <.csproj> -c Release，输出写到下一个 buildN.log；Release 打出签好名的 ipa，在 bin/Release/<TFM>/ios-arm64/publish/ */
+  /** kxapp build <.csproj> -c Release，输出写到下一个 buildN.log；Release 打出签好名的 ipa，在 bin/Release/<TFM>/ios-arm64/publish/ */
   buildApp(args) {
     const log = this.nextLog('build');
     const flags = this.buildFlags(args);
-    say(`kxbuild build ${this.conf.CSPROJ} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
+    say(`kxapp build ${this.conf.CSPROJ} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
     const t0 = Date.now();
-    const { code } = exec('kxbuild', ['build', this.csproj, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
+    const { code } = exec('kxapp', ['build', this.csproj, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
     const secs = Math.floor((Date.now() - t0) / 1000);
     if (code !== 0) {
       printMatches(readText(log), /error|ERROR/, { numbers: true, width: 300, max: 12 });

@@ -14,7 +14,7 @@ Twine 是 Kotlin / Compose Multiplatform 写的 RSS 阅读器：RSS、Atom、JSO
 node build.mjs twine --install
 ```
 
-iOS 工程是 `iosApp/iosApp.xcodeproj`，App 和小组件扩展的脚本阶段都调 `./gradlew :shared:embedAndSignAppleFrameworkForXcode`（`shared` 是静态 framework），kxbuild 直接支持这种接法。
+iOS 工程是 `iosApp/iosApp.xcodeproj`，App 和小组件扩展的脚本阶段都调 `./gradlew :shared:embedAndSignAppleFrameworkForXcode`（`shared` 是静态 framework），kxapp 直接支持这种接法。
 
 ## 遇到过的报错
 

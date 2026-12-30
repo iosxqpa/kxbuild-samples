@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 在 Linux 上用 kxbuild 自带的 clang 和 iPhoneOS SDK 把 liblibrustdesk.a 交叉编译到 iPhone 真机。
+# 在 Linux 上用 kxapp 自带的 clang 和 iPhoneOS SDK 把 liblibrustdesk.a 交叉编译到 iPhone 真机。
 # 代替 flutter/ios_arm64.sh（官方在 Mac 上跑）。先运行过 setup.sh。
 # 用法：VCPKG_ROOT=<vcpkg 目录> bash ios-linux/build_rust.sh [cargo 的额外参数]
 # 环境变量：FEATURES（默认 flutter,hwcodec）、RUST（默认 1.75）、DEPLOY（默认 15.0）。

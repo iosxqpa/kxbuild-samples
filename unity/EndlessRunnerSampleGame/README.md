@@ -9,7 +9,7 @@ Unity 官方做给手机的跑酷示例 Trash Dash：一只猫在街上跑，划
 | Unity | 2021.3.45f2c1（工程写的 2021.3.6f1，用同一个 LTS 里新的） |
 | Bundle ID | `com.unity.trashdash`（工程里 Android 填的就是它，iOS 空着） |
 | 导出 | Windows 11 |
-| 编译 | Ubuntu 24.04，kxbuild 1.0.2026122718 |
+| 编译 | Ubuntu 24.04，kxapp 1.0.2026122718 |
 | 试过的手机 | iPhone X（iOS 16.7.11） |
 
 `build.mjs` 还不支持 Unity，照下面一步一步做。
@@ -50,8 +50,8 @@ Unity 官方做给手机的跑酷示例 Trash Dash：一只猫在街上跑，划
 3. 把 `Builds/iOS`（约 750 MB）拷回 Linux，编译：
 
    ```bash
-   kxbuild doctor Builds/iOS/Unity-iPhone.xcodeproj
-   kxbuild build Builds/iOS/Unity-iPhone.xcodeproj -t Unity-iPhone -c Release --install
+   kxapp doctor Builds/iOS/Unity-iPhone.xcodeproj
+   kxapp build Builds/iOS/Unity-iPhone.xcodeproj -t Unity-iPhone -c Release --install
    ```
 
    导出的工程里没有 `Podfile`、没有 `.metal`。`Classes/Native/` 里是 IL2CPP 从 C# 转出来的 C/C++（C# 原文留在注释里），引擎是编好的 `Libraries/libiPhone-lib.a`。Debug 编 30 秒左右。

@@ -12,14 +12,14 @@ node build.mjs animeko --install
 
 | 要装的 | 说明 |
 |---|---|
-| kxbuild | 装好后把它的 `bin` 目录加进 `PATH`（`kxbuild`、`pod`、`xcrun` 都在里面），运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | 按 kxbuild 的方式放好 |
+| kxapp | 装好后把它的 `bin` 目录加进 `PATH`（`kxapp`、`pod`、`xcrun` 都在里面），运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | 按 kxapp 的方式放好 |
 | [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) | 修复命令，克隆后 `go build -o kxbuildfix .`，把所在目录加进 `PATH`。这里只用它去掉工程里的能力 |
 | JDK | 每个项目要的版本见下表和它的 `app.conf`（`JDK=`），见「JDK」 |
 | Node | 运行脚本用，18 或更新的版本，哪个版本都行 |
 | git | |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026121512。脚本要求 kxbuild 是 1.0.2026121619 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxapp 1.0.2026121512。脚本要求 kxapp 是 1.0.2026121619 或更新的版本。
 
 ## 怎么用
 
@@ -44,19 +44,19 @@ mise install java@jetbrains-25.0.5.1-b635.117
 export JDK_HOME_CMD="mise where java@%s"
 ```
 
-在 VS Code 里用 kxbuild 插件编时，插件起的 Gradle 拿到的是 VS Code 的环境，`JAVA_HOME` 可能是别的版本。在 `~/.gradle/gradle.properties` 写上 `org.gradle.java.installations.paths=<JDK 目录>`，Gradle 的工具链就能自己找到它。
+在 VS Code 里用 kxapp 插件编时，插件起的 Gradle 拿到的是 VS Code 的环境，`JAVA_HOME` 可能是别的版本。在 `~/.gradle/gradle.properties` 写上 `org.gradle.java.installations.paths=<JDK 目录>`，Gradle 的工具链就能自己找到它。
 
 ## 每个项目都做的步骤
 
 `lib/common.mjs`（克隆、打 `project.patch` 在仓库根目录的 `lib/common.mjs`）里，一个方法一步，顺序在 `build.mjs` 里：
 
 1. 克隆上游到指定提交，打 `project.patch`。
-2. `kxbuild doctor <iOS 工程>`：认出 Kotlin Multiplatform 工程，下载 Kotlin/Native 的 iOS 运行时，在这台电脑上打开 iOS 真机目标（日志里有 `iOS device target enabled`），在 `gradle.properties` 里加一行 `kotlin.native.binary.enableDebugTransparentStepping=false`。
+2. `kxapp doctor <iOS 工程>`：认出 Kotlin Multiplatform 工程，下载 Kotlin/Native 的 iOS 运行时，在这台电脑上打开 iOS 真机目标（日志里有 `iOS device target enabled`），在 `gradle.properties` 里加一行 `kotlin.native.binary.enableDebugTransparentStepping=false`。
 3. 有 `Podfile` 的：`pod install`。
 4. `kxbuildfix appcaps rm-cap --all`：去掉工程里声明的能力。
-5. `kxbuild build <工程>.xcworkspace -c Release`（没有 Podfile 的编 `.xcodeproj`；加 `--install` 就装到手机）。
+5. `kxapp build <工程>.xcworkspace -c Release`（没有 Podfile 的编 `.xcodeproj`；加 `--install` 就装到手机）。
 
-项目特有的步骤在 `kotlin-multiplatform/<项目>/prepare.mjs` 里，分四段：`beforeDoctor`、`afterDoctor`、`beforePod`、`afterPod`，各是一个函数，或者几个步骤排成的数组。要给 `kxbuild build` 另加构建设置（`-D 名字=值`）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
+项目特有的步骤在 `kotlin-multiplatform/<项目>/prepare.mjs` 里，分四段：`beforeDoctor`、`afterDoctor`、`beforePod`、`afterPod`，各是一个函数，或者几个步骤排成的数组。要给 `kxapp build` 另加构建设置（`-D 名字=值`）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
 
 <!-- projects:list-kotlin-multiplatform -->
 

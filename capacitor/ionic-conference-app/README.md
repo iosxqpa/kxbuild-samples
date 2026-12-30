@@ -16,7 +16,7 @@ Ionic 官方的会议 App 示例：日程、讲者、地图、关于。界面是
 node build.mjs ionic-conference-app --install
 ```
 
-`ios/` 提交在仓库里，不用 `npx cap add ios`。Capacitor 8 起新工程的 iOS 依赖默认用 Swift Package，这个项目也是：插件写在 `ios/App/CapApp-SPM/Package.swift` 里，由 `npx cap sync ios` 按装了的插件更新，kxbuild 编的时候解析，不用 CocoaPods。上游的提交一个没改，一次就编过。
+`ios/` 提交在仓库里，不用 `npx cap add ios`。Capacitor 8 起新工程的 iOS 依赖默认用 Swift Package，这个项目也是：插件写在 `ios/App/CapApp-SPM/Package.swift` 里，由 `npx cap sync ios` 按装了的插件更新，kxapp 编的时候解析，不用 CocoaPods。上游的提交一个没改，一次就编过。
 
 
 ## 脚本做的步骤（doctor 和编译之外）

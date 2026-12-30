@@ -1,6 +1,6 @@
 # Unity
 
-没有 Mac，用 [kxapp](https://www.kxapp.com) 把 Unity 写的开源游戏编译成 iOS App。Unity 打 iOS 包分两步：Unity 编辑器把游戏导出成 Xcode 工程（Windows、macOS 版都能做），再用 Xcode 编译、签名（官方说只能在 Mac 上）。第一步在 Windows 上做，导出的 Xcode 工程拷到 Linux 上交给 kxbuild。
+没有 Mac，用 [kxapp](https://www.kxapp.com) 把 Unity 写的开源游戏编译成 iOS App。Unity 打 iOS 包分两步：Unity 编辑器把游戏导出成 Xcode 工程（Windows、macOS 版都能做），再用 Xcode 编译、签名（官方说只能在 Mac 上）。第一步在 Windows 上做，导出的 Xcode 工程拷到 Linux 上交给 kxapp。
 
 `build.mjs` 还不支持 Unity（导出要在 Windows 的 Unity 里做），每个项目的 README 写了打哪些补丁、怎么导出、怎么编，照着一步一步做。
 
@@ -10,11 +10,11 @@
 |---|---|---|
 | Unity 编辑器和 iOS Build Support | Windows | 用工程写的那个大版本（`ProjectSettings/ProjectVersion.txt`），见下面 |
 | Unity 的许可证 | Windows | 个人版也要用 Unity 账号激活一次（Unity Hub 里登录），命令行、编辑器都认 |
-| kxbuild | Linux | 装好后把它的 `bin` 目录加进 `PATH`，运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | Linux | 按 kxbuild 的方式放好 |
+| kxapp | Linux | 装好后把它的 `bin` 目录加进 `PATH`，运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | Linux | 按 kxapp 的方式放好 |
 | git、git-lfs | Linux（或 Windows） | Unity 的工程常用 Git LFS 存图片、模型，克隆后要 `git lfs pull` |
 
-编过这个项目的环境：Windows 上 Unity 2021.3.45f2c1（国内下载站给的中国版构建，版本号多一个 `c1`），Linux 是 Ubuntu 24.04、kxbuild 1.0.2026122718，iPhone X（iOS 16.7.11）。
+编过这个项目的环境：Windows 上 Unity 2021.3.45f2c1（国内下载站给的中国版构建，版本号多一个 `c1`），Linux 是 Ubuntu 24.04、kxapp 1.0.2026122718，iPhone X（iOS 16.7.11）。
 
 ## 装 Unity
 
@@ -34,11 +34,11 @@
 ## 编译（Linux）
 
 ```bash
-kxbuild doctor <导出目录>/Unity-iPhone.xcodeproj
-kxbuild build <导出目录>/Unity-iPhone.xcodeproj -t Unity-iPhone -c Release --install
+kxapp doctor <导出目录>/Unity-iPhone.xcodeproj
+kxapp build <导出目录>/Unity-iPhone.xcodeproj -t Unity-iPhone -c Release --install
 ```
 
-导出时选的 Run in Xcode as（Debug、Release）不影响，kxbuild 按 `-c` 编。导出目录里有 `.metal` 文件（自己写的 Metal 着色器）、有 `Podfile`（Firebase 这类插件）的工程这里还没编过。
+导出时选的 Run in Xcode as（Debug、Release）不影响，kxapp 按 `-c` 编。导出目录里有 `.metal` 文件（自己写的 Metal 着色器）、有 `Podfile`（Firebase 这类插件）的工程这里还没编过。
 
 <!-- projects:list-unity -->
 

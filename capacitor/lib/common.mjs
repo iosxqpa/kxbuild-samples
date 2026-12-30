@@ -41,7 +41,7 @@ export class CapacitorBuild extends ReactNativeBuild {
   }
 
   /**
-   * 依赖用 CocoaPods 的（iOS 工程里有 Podfile、里面有 pod）才 pod install；用 Swift Package 的由 kxbuild 编的时候解析。
+   * 依赖用 CocoaPods 的（iOS 工程里有 Podfile、里面有 pod）才 pod install；用 Swift Package 的由 kxapp 编的时候解析。
    * cordova-ios 5 起 platforms/ios 里总有一个 Podfile，插件不带 Pod 时是空的（pods-*.xcconfig 也是空的），Cordova 自己不会 pod install；
    * 这时装了反而会往工程里加检查 Podfile.lock 的脚本阶段，可 Pods 的 xcconfig 没接进来，编的时候报 The sandbox is not in sync with the Podfile.lock
    */
@@ -74,20 +74,20 @@ export class CapacitorBuild extends ReactNativeBuild {
     return `${this.iosDir}/${ws}`;
   }
 
-  /** kxbuild doctor <工程>：检查编译要的环境 */
+  /** kxapp doctor <工程>：检查编译要的环境 */
   doctor() {
     const log = this.nextLog('doctor'), ws = this.workspace();
-    say(`kxbuild doctor ${ws}（输出在 ${log}）`);
-    this.run('kxbuild', ['doctor', '-v', path.join(this.appDir, ws)], { log, fail: () => { tail(log, 20); return `kxbuild doctor 失败，看 ${log}`; } });
+    say(`kxapp doctor ${ws}（输出在 ${log}）`);
+    this.run('kxapp', ['doctor', '-v', path.join(this.appDir, ws)], { log, fail: () => { tail(log, 20); return `kxapp doctor 失败，看 ${log}`; } });
   }
 
-  /** kxbuild build，输出写到下一个 buildN.log；ipa 在 iOS 工程目录的 build/ 里 */
+  /** kxapp build，输出写到下一个 buildN.log；ipa 在 iOS 工程目录的 build/ 里 */
   buildApp(args) {
     const log = this.nextLog('build'), ws = this.workspace();
     const flags = this.buildFlags(args);
-    say(`kxbuild build ${ws} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
+    say(`kxapp build ${ws} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
     const t0 = Date.now();
-    const { code } = this.run('kxbuild', ['build', ws, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
+    const { code } = this.run('kxapp', ['build', ws, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
     const secs = Math.floor((Date.now() - t0) / 1000);
     if (code !== 0) {
       // 只挑报错行：行首的 error:，或者「文件:行:列: error:」；方法名里的 …Error:（didFailLoadWithError:）不算

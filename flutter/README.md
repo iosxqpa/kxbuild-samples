@@ -14,8 +14,8 @@ node build.mjs flutter-tetris --install
 
 | 要装的 | 说明 |
 |---|---|
-| kxbuild | 装好后把它的 `bin` 目录加进 `PATH`（`kxbuild`、`pod`、`xcrun` 都在里面），运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | 按 kxbuild 的说明放好。见下面「签名和能力」 |
+| kxapp | 装好后把它的 `bin` 目录加进 `PATH`（`kxapp`、`pod`、`xcrun` 都在里面），运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | 按 kxapp 的说明放好。见下面「签名和能力」 |
 | [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) | 修复命令，克隆后 `go build -o kxbuildfix .`，把所在目录加进 `PATH` |
 | Flutter | 每个项目要的版本见下表：3.47.2、3.50.0、3.50.1 三种。怎么装都行，见「Flutter 版本」 |
 | Node | 运行脚本用，18 或更新的版本，哪个版本都行 |
@@ -24,9 +24,9 @@ node build.mjs flutter-tetris --install
 
 AppFlowy、rustdesk、NipaPlay-Reload 还要别的，写在它们各自的 README 里。AppFlowy、rustdesk 的准备步骤要运行几个 bash 脚本（`files/` 里放进上游的，和上游自己的），这两个还要 bash。
 
-编过前 24 个的环境：Ubuntu 24.04，kxbuild 1.0.2026120105 和 1.0.2026120116，iPhone X（iOS 16.7）。NipaPlay-Reload 是后来加的，用的是 kxbuild 1.0.2026120810。
+编过前 24 个的环境：Ubuntu 24.04，kxapp 1.0.2026120105 和 1.0.2026120116，iPhone X（iOS 16.7）。NipaPlay-Reload 是后来加的，用的是 kxapp 1.0.2026120810。
 
-脚本要求 kxbuild 1.0.2026120416 或更新的版本，旧的会直接报错退出：从这个版本起，`kxbuild doctor` 自己会把插件包接进工程、在 Flutter 3.50.x 上改好 Flutter 工具。编前 24 个时用的是之前的版本，要另外跑 `kxbuildfix flutter spm-link`、`spm-enable`，这两个命令现在已经废弃，脚本里也去掉了；各项目 README 里提到它们的地方是当时的记录。
+脚本要求 kxapp 1.0.2026120416 或更新的版本，旧的会直接报错退出：从这个版本起，`kxapp doctor` 自己会把插件包接进工程、在 Flutter 3.50.x 上改好 Flutter 工具。编前 24 个时用的是之前的版本，要另外跑 `kxbuildfix flutter spm-link`、`spm-enable`，这两个命令现在已经废弃，脚本里也去掉了；各项目 README 里提到它们的地方是当时的记录。
 
 ## 怎么用
 
@@ -53,21 +53,21 @@ export FLUTTER_CMD_PREFIX="mise exec flutter@%s --"
 node build.mjs Rain --install      # 自己切到 3.50.0
 ```
 
-每个版本的 Flutter 都要先被 kxbuild 改过才能用：新装一个版本后，先用它运行一次 `kxbuild doctor`（用 mise 时是 `mise exec flutter@<版本> -- kxbuild doctor`）。kxbuild 不支持的版本（比如很多老项目写的 3.24、3.27、3.29）编不了，所以有几个项目用的不是它自己写的版本，补丁里有一部分就是为了跟上新 Flutter。
+每个版本的 Flutter 都要先被 kxapp 改过才能用：新装一个版本后，先用它运行一次 `kxapp doctor`（用 mise 时是 `mise exec flutter@<版本> -- kxapp doctor`）。kxapp 不支持的版本（比如很多老项目写的 3.24、3.27、3.29）编不了，所以有几个项目用的不是它自己写的版本，补丁里有一部分就是为了跟上新 Flutter。
 
 ## 每个项目都做的步骤
 
 `lib/common.mjs`（克隆、打 `project.patch` 在仓库根目录的 `lib/common.mjs`）里，一个方法一步，顺序在 `build.mjs` 里：
 
 1. 克隆上游到指定提交，打 `project.patch`，把 `files/` 里的文件放进去。
-2. `kxbuild doctor <工程>`：装依赖、生成 Flutter 的文件，把 Flutter 生成的插件包接进 iOS 工程；Flutter 3.50.x 上还会改好 Flutter 工具，不然插件包是空的。依赖没解出来时它的退出码也是 0，脚本会看输出，见[依赖解不出来](https://iosxqpa.github.io/blog/flutter-apps-without-mac/#依赖解不出来)。
+2. `kxapp doctor <工程>`：装依赖、生成 Flutter 的文件，把 Flutter 生成的插件包接进 iOS 工程；Flutter 3.50.x 上还会改好 Flutter 工具，不然插件包是空的。依赖没解出来时它的退出码也是 0，脚本会看输出，见[依赖解不出来](https://iosxqpa.github.io/blog/flutter-apps-without-mac/#依赖解不出来)。
 3. `kxbuildfix flutter sdk-path`：让工程里记的 Flutter SDK 路径跟上当前的 flutter。
 4. `kxbuildfix flutter sh-to-bash`：把插件里用 `sh` 运行 bash 脚本的地方改成用 `bash`（插件在 pub 缓存里的，改的是缓存里那一份），不改的话报 `cargokit/build_pod.sh: 40: Syntax error: "(" unexpected`，见[Ubuntu 上的 sh 不是 bash](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#ubuntu-上的-sh-不是-bash)。已经把这台电脑的 `sh` 链到 bash（`sudo ln -sf bash /usr/bin/sh`）的话，这一步什么都不会改。
 5. `pod install`：有插件只支持 CocoaPods，或者工程里留着 CocoaPods 的检查步骤时才做；后一种不做的话报 `The sandbox is not in sync with the Podfile.lock`，见[CocoaPods](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#cocoapods)。
 6. `kxbuildfix appcaps rm-cap --all`：去掉工程里声明的能力，见「签名和能力」。
-7. `kxbuild build ios/Runner.xcworkspace -c Release`（加 `--install` 就装到手机）。
+7. `kxapp build ios/Runner.xcworkspace -c Release`（加 `--install` 就装到手机）。
 
-项目特有的步骤在 `flutter/<项目>/prepare.mjs` 里，分两段：`beforeDoctor`（第 2 步之前）和 `afterDoctor`（第 4 步之后），各是一个函数，或者几个步骤排成的数组。要给 `kxbuild build` 另加构建设置（`-D 名字=值`）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
+项目特有的步骤在 `flutter/<项目>/prepare.mjs` 里，分两段：`beforeDoctor`（第 2 步之前）和 `afterDoctor`（第 4 步之后），各是一个函数，或者几个步骤排成的数组。要给 `kxapp build` 另加构建设置（`-D 名字=值`）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
 
 <!-- projects:list-flutter -->
 
@@ -99,7 +99,7 @@ node build.mjs Rain --install      # 自己切到 3.50.0
 | [E-commerce-Complete-Flutter-UI](E-commerce-Complete-Flutter-UI/) | 电商界面 | [abuanwar072/E-commerce-Complete-Flutter-UI](https://github.com/abuanwar072/E-commerce-Complete-Flutter-UI) | 3.47.2 |  |
 | [AppFlowy](AppFlowy/) | 笔记和知识库 | [AppFlowy-IO/AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) 的 `frontend/appflowy_flutter` | 3.47.2 | 有补丁；Rust 核心单独编；要 Flutter 3.27.4 生成代码；去掉 3 项能力 |
 | [rustdesk](rustdesk/) | 远程桌面 | [rustdesk/rustdesk](https://github.com/rustdesk/rustdesk) 的 `flutter` | 3.47.2 | 有补丁；vcpkg、Rust 库单独编；桥接代码要另外准备；去掉 2 项能力 |
-| [NipaPlay-Reload](NipaPlay-Reload/) | 视频播放器 | [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | 3.47.2 | 带 Rust；有补丁：工程里用 CMake 编的 C++ 改用 kxbuild 的 clang |
+| [NipaPlay-Reload](NipaPlay-Reload/) | 视频播放器 | [AimesSoft/NipaPlay-Reload](https://github.com/AimesSoft/NipaPlay-Reload) | 3.47.2 | 带 Rust；有补丁：工程里用 CMake 编的 C++ 改用 kxapp 的 clang |
 | [Cashew](Cashew/) | 记账 | [jameskokoska/Cashew](https://github.com/jameskokoska/Cashew) 的 `budget` | 3.50.1 | 有补丁：升级一批依赖（带上 pubspec.lock）；给缓存里的 app_settings 打补丁；去掉 2 项能力 |
 
 <!-- /projects:list-flutter -->
@@ -110,7 +110,7 @@ node build.mjs Rain --install      # 自己切到 3.50.0
 
 ## 签名和能力
 
-脚本不管签名的细节：证书和描述文件由你按 kxbuild 的方式准备，`kxbuild build` 自己去找。
+脚本不管签名的细节：证书和描述文件由你按 kxapp 的方式准备，`kxapp build` 自己去找。
 
 编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上（`Provisioning profile "dev" doesn't include the App Groups capability`），见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`，把工程里声明的能力全去掉。<!-- projects:count-flutter -->26<!-- /projects:count-flutter --> 个里有 7 个声明了能力：
 
@@ -147,7 +147,7 @@ node build.mjs Rain --install      # 自己切到 3.50.0
 | [fluttercandies/wechat_flutter](https://github.com/fluttercandies/wechat_flutter) | 原生部分编过了，卡在 Dart 代码：项目 8 个月没更新，依赖一个接一个跟不上新 Flutter（`wechat_camera_picker-4.6.0/...: Error: Type 'VideoViewType' not found.`）。和有没有 Mac 无关 |
 | [Chevey339/kelivo](https://github.com/Chevey339/kelivo) | Flutter 部分编完了，卡在工程里另一步要用 meson 把 iSH 编成 iPhone 的库（`error: missing meson llvm; install with: brew install meson ninja llvm lld`） |
 
-kelivo 卡住的这一类见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)。NipaPlay-Reload 原来也在这张表里，后来让它的 CMake 用 kxbuild 的 clang 就编过了；kelivo 没有回头再试。
+kelivo 卡住的这一类见[构建脚本默认在 Mac 上给 iPhone 编](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#构建脚本默认在-mac-上给-iphone-编)。NipaPlay-Reload 原来也在这张表里，后来让它的 CMake 用 kxapp 的 clang 就编过了；kelivo 没有回头再试。
 
 ## 加一个项目
 

@@ -1,6 +1,6 @@
 # Cocos Creator
 
-没有 Mac，用 [kxapp](https://www.kxapp.com) 把 Cocos Creator 写的开源游戏编译成 iOS App。Creator 的编辑器只有 Windows、macOS 版，官方文档说发布到 iOS 的选项只在 macOS 上出现；Windows 版的构建面板里确实没有 iOS，但命令行照样能导出 iOS 的 Xcode 工程。所以在 Windows 上用 Creator 的命令行导出，把工程拷到 Linux 上交给 kxbuild。
+没有 Mac，用 [kxapp](https://www.kxapp.com) 把 Cocos Creator 写的开源游戏编译成 iOS App。Creator 的编辑器只有 Windows、macOS 版，官方文档说发布到 iOS 的选项只在 macOS 上出现；Windows 版的构建面板里确实没有 iOS，但命令行照样能导出 iOS 的 Xcode 工程。所以在 Windows 上用 Creator 的命令行导出，把工程拷到 Linux 上交给 kxapp。
 
 `build.mjs` 还不支持 Cocos Creator（导出要在 Windows 的 Creator 里做），每个项目的 README 写了打哪些补丁、怎么导出、怎么编，照着一步一步做。
 
@@ -9,11 +9,11 @@
 | 要装的 | 在哪 | 说明 |
 |---|---|---|
 | Cocos Creator | Windows | 用工程当时用的那个版本（2.x 的工程里不一定写着，看提交记录、README），见下面 |
-| kxbuild | Linux | 装好后把它的 `bin` 目录加进 `PATH`，运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | Linux | 按 kxbuild 的方式放好 |
+| kxapp | Linux | 装好后把它的 `bin` 目录加进 `PATH`，运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | Linux | 按 kxapp 的方式放好 |
 | git | Linux（或 Windows） | |
 
-编过这个项目的环境：Windows 上 Cocos Creator 2.0.2，Linux 是 Ubuntu 24.04、kxbuild 1.0.2026122718，iPhone X（iOS 16.7.11）。
+编过这个项目的环境：Windows 上 Cocos Creator 2.0.2，Linux 是 Ubuntu 24.04、kxapp 1.0.2026122718，iPhone X（iOS 16.7.11）。
 
 ## 2.x：装老版本的编辑器
 
@@ -39,8 +39,8 @@
 
 ```bash
 cd build/jsb-default/frameworks/runtime-src/proj.ios_mac
-kxbuild doctor <工程名>.xcodeproj
-kxbuild build <工程名>.xcodeproj -t <工程名>-mobile -c Release --install
+kxapp doctor <工程名>.xcodeproj
+kxapp build <工程名>.xcodeproj -t <工程名>-mobile -c Release --install
 ```
 
 <!-- projects:list-cocos-creator -->

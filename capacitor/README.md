@@ -6,7 +6,7 @@
 node build.mjs ionic-conference-app --install
 ```
 
-Capacitor 的 App 是一个网页（Ionic、Angular、React、Vue……）套在原生壳里：先把网页构建出来，`npx cap sync ios` 把网页和插件同步进 iOS 工程，再像普通的 Xcode 工程一样编。前两步只要 Node，Linux 上照常能跑；第三步交给 kxbuild。
+Capacitor 的 App 是一个网页（Ionic、Angular、React、Vue……）套在原生壳里：先把网页构建出来，`npx cap sync ios` 把网页和插件同步进 iOS 工程，再像普通的 Xcode 工程一样编。前两步只要 Node，Linux 上照常能跑；第三步交给 kxapp。
 
 每个项目在 `capacitor/<项目>/` 里放的是：编的是上游哪个提交、用哪个版本的 Node 和包管理器、为了编过要打的补丁、这个项目特有的准备步骤，以及遇到过的报错和改法。`capacitor/build.mjs` 把上游克隆下来，照着做一遍；根目录的 `build.mjs` 只是按项目名转给它。
 
@@ -14,13 +14,13 @@ Capacitor 的 App 是一个网页（Ionic、Angular、React、Vue……）套在
 
 | 要装的 | 说明 |
 |---|---|
-| kxbuild | 装好后把它的 `bin` 目录加进 `PATH`（`kxbuild`、`pod`、`xcrun` 都在里面），运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | 按 kxbuild 的方式放好 |
+| kxapp | 装好后把它的 `bin` 目录加进 `PATH`（`kxapp`、`pod`、`xcrun` 都在里面），运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | 按 kxapp 的方式放好 |
 | [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) | 修复命令，克隆后 `go build -o kxbuildfix .`，把所在目录加进 `PATH`。这里只用它去掉工程里的能力 |
 | Node | 每个项目要的版本见下表，怎么装都行，切版本的办法和 React Native 的一样，见 [React Native 的「Node 版本」](../react-native/README.md#node-版本)。脚本本身用哪个版本的 Node 运行都行（18 或更新的） |
 | git | |
 
-编过这个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026122509，iPhone X（iOS 16.7.11）。脚本要求 kxbuild 是 1.0.2026122509 或更新的版本。
+编过这个项目的环境：Ubuntu 24.04，kxapp 1.0.2026122509，iPhone X（iOS 16.7.11）。脚本要求 kxapp 是 1.0.2026122509 或更新的版本。
 
 ## 怎么用
 
@@ -44,10 +44,10 @@ node build.mjs <项目> --prepare-only     # 做到编译之前为止
 2. 装 JS 依赖，按锁文件装，和 React Native 的一样（npm 是 `npm ci`）。
 3. 给 `node_modules` 里的依赖打补丁：`patches/<包名>.patch`，写法和 React Native 的一样。
 4. 构建网页：`npm run build`（别的包管理器用 corepack 运行），输出到 `capacitor.config` 的 `webDir`。
-5. `npx cap sync ios`：把网页复制进 iOS 工程，按装了的插件更新依赖。Capacitor 8 起新工程用 Swift Package（`ios/App/CapApp-SPM/Package.swift`），kxbuild 编的时候解析；老工程用 CocoaPods，iOS 工程里的 `Podfile` 有依赖时才 `pod install`。
-6. `kxbuild doctor <工程>`：有 `.xcworkspace` 用它，没有用 `.xcodeproj`。
+5. `npx cap sync ios`：把网页复制进 iOS 工程，按装了的插件更新依赖。Capacitor 8 起新工程用 Swift Package（`ios/App/CapApp-SPM/Package.swift`），kxapp 编的时候解析；老工程用 CocoaPods，iOS 工程里的 `Podfile` 有依赖时才 `pod install`。
+6. `kxapp doctor <工程>`：有 `.xcworkspace` 用它，没有用 `.xcodeproj`。
 7. `kxbuildfix appcaps rm-cap --all`：去掉工程里声明的能力（编这些项目用的是不带能力的通配符描述文件）。
-8. `kxbuild build <工程> -c Release`（加 `--install` 就装到手机）。
+8. `kxapp build <工程> -c Release`（加 `--install` 就装到手机）。
 
 iOS 工程不在 `ios/App` 的，`app.conf` 里写 `IOS_DIR=`。项目特有的步骤在 `capacitor/<项目>/prepare.mjs` 里，分三段：`beforeWeb`（装完依赖、构建网页之前）、`afterSync`（`cap sync` 之后）、`afterDoctor`（doctor 之后），各是一个函数，或者几个步骤排成的数组。
 

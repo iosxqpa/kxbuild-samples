@@ -8,7 +8,7 @@ node build.mjs flutter-tetris --install
 
 这个仓库不 fork 上游。每个项目一个目录，放的是：编的是上游哪个提交、为了编过要打的补丁、这个项目特有的准备步骤，以及遇到过的报错和改法。`build.mjs` 把上游克隆下来，照着做一遍。
 
-脚本用 Node 写，只用 Node 自带的模块，不用 `npm install`；要 Node 18 或更新的版本。脚本自己只调用 git 和 kxbuild 带的工具（`kxbuild`、`pod`）、[kxbuildfix](https://github.com/iosxqpa/kxbuildfix)，不用 bash、sed、patch、curl、unzip 这些；各项目还要装的（Flutter、JDK、rustup 等，AppFlowy、rustdesk 还要 bash）见各技术栈目录里的 README。
+脚本用 Node 写，只用 Node 自带的模块，不用 `npm install`；要 Node 18 或更新的版本。脚本自己只调用 git 和 kxapp 带的工具（`kxapp`、`pod`）、[kxbuildfix](https://github.com/iosxqpa/kxbuildfix)，不用 bash、sed、patch、curl、unzip 这些；各项目还要装的（Flutter、JDK、rustup 等，AppFlowy、rustdesk 还要 bash）见各技术栈目录里的 README。
 
 这个仓库原来叫 `flutter-ios-without-mac`，只放 Flutter 项目；旧地址会自动跳到这里。以前的命令 `./build.sh <项目>` 也照样能用（有 sh 的系统上），它只是转给 `node build.mjs`。
 
@@ -70,7 +70,7 @@ node build.mjs <项目> --dir <目录>   # 用 work/ 下指定的那一份
 
 ### 等 kxapp 修复的步骤
 
-有几步是为了绕开 kxbuild 自己的问题（bug，或者还不支持的，比如还没有的 iOS SDK 版本），README 里标着「等 kxapp 修复」或「等 kxapp 支持」，项目的 `prepare.mjs` 里写成 `kxappWorkaround('<问题>', <函数>, <撤回的函数>)`，默认都做。kxbuild 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
+有几步是为了绕开 kxapp 自己的问题（bug，或者还不支持的，比如还没有的 iOS SDK 版本），README 里标着「等 kxapp 修复」或「等 kxapp 支持」，项目的 `prepare.mjs` 里写成 `kxappWorkaround('<问题>', <函数>, <撤回的函数>)`，默认都做。kxapp 更新后想看修没修好，加 `--skip <问题>` 跳过那一步（可以写几次），上次留下的改动也会改回去：
 
 ```bash
 node build.mjs <项目> --skips              # 看这个项目绕开了哪些问题、能不能跳过
@@ -99,7 +99,7 @@ export const afterPod = [
 ];
 ```
 
-一段（`beforeDoctor`、`afterDoctor` 等）可以是一个函数，也可以是几个步骤排成的数组，普通的函数和 `kxappWorkaround(…)` 混着放，按顺序做。改的是每次运行都会重新生成的文件，撤回的函数写成空的 `() => {}`。改的是下载依赖时生成、又被缓存起来的文件（比如 `pod install` 时配置 glog 生成的 `config.h`，CocoaPods 缓存的是配置好的那份），撤回的函数改不回 kxbuild 修好后会生成的样子，要清掉这份缓存、在新克隆里跳过才测得准。不写撤回的函数的只能在新克隆里跳过。
+一段（`beforeDoctor`、`afterDoctor` 等）可以是一个函数，也可以是几个步骤排成的数组，普通的函数和 `kxappWorkaround(…)` 混着放，按顺序做。改的是每次运行都会重新生成的文件，撤回的函数写成空的 `() => {}`。改的是下载依赖时生成、又被缓存起来的文件（比如 `pod install` 时配置 glog 生成的 `config.h`，CocoaPods 缓存的是配置好的那份），撤回的函数改不回 kxapp 修好后会生成的样子，要清掉这份缓存、在新克隆里跳过才测得准。不写撤回的函数的只能在新克隆里跳过。
 
 用补丁绕开的：改上游仓库里的文件的，单独存成项目目录里的 `workarounds/<问题>.patch`，一个问题一个，第一行写 `kxapp-workaround: <问题>`，在 `project.patch` 之后打，不和别的改动混在 `project.patch` 里。改 `node_modules` 里依赖的（`patches/<包名>.patch`），整个补丁都是为了绕开一个问题的，第一行也写 `kxapp-workaround: <问题>`。这两种 `--skip` 时都不打，打过的撤掉。
 

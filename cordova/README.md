@@ -6,7 +6,7 @@
 node build.mjs HiApp --install
 ```
 
-Cordova 的 App 是一个网页套在原生壳里：先把网页构建到 `www/`，`cordova platform add ios` 生成 `platforms/ios`（一个普通的 Xcode 工程，一般不进仓库），`cordova prepare ios` 把 `www/` 和插件放进 iOS 工程，再像普通的 Xcode 工程一样编。前几步只要 Node，Linux 上照常能跑；`cordova build ios` 要调 Xcode，这一步交给 kxbuild。
+Cordova 的 App 是一个网页套在原生壳里：先把网页构建到 `www/`，`cordova platform add ios` 生成 `platforms/ios`（一个普通的 Xcode 工程，一般不进仓库），`cordova prepare ios` 把 `www/` 和插件放进 iOS 工程，再像普通的 Xcode 工程一样编。前几步只要 Node，Linux 上照常能跑；`cordova build ios` 要调 Xcode，这一步交给 kxapp。
 
 每个项目在 `cordova/<项目>/` 里放的是：编的是上游哪个提交、用哪个版本的 cordova、cordova-ios、Node 和包管理器、为了编过要打的补丁、这个项目特有的准备步骤，以及遇到过的报错和改法。`cordova/build.mjs` 把上游克隆下来，照着做一遍；根目录的 `build.mjs` 只是按项目名转给它。
 
@@ -14,15 +14,15 @@ Cordova 的 App 是一个网页套在原生壳里：先把网页构建到 `www/`
 
 | 要装的 | 说明 |
 |---|---|
-| kxbuild | 装好后把它的 `bin` 目录加进 `PATH`（`kxbuild`、`pod`、`xcrun` 都在里面），运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | 按 kxbuild 的方式放好 |
+| kxapp | 装好后把它的 `bin` 目录加进 `PATH`（`kxapp`、`pod`、`xcrun` 都在里面），运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | 按 kxapp 的方式放好 |
 | [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) | 修复命令，克隆后 `go build -o kxbuildfix .`，把所在目录加进 `PATH`。这里只用它去掉工程里的能力 |
 | Node | 每个项目要的版本见下表，怎么装都行，切版本的办法和 React Native 的一样，见 [React Native 的「Node 版本」](../react-native/README.md#node-版本)。脚本本身用哪个版本的 Node 运行都行（18 或更新的） |
 | git | |
 
 cordova 命令不用全局装：脚本按 `app.conf` 的 `CORDOVA` 用 `npx -p cordova@<版本>` 临时取，在项目要的 Node 下运行。
 
-编过这个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026123014，iPhone X（iOS 16.7.11）。kxbuild 要 1.0.2026122823 或更新的版本：以前的版本编 HiApp 要多加一个头文件搜索路径，见 [HiApp 的 README](HiApp/README.md)。
+编过这个项目的环境：Ubuntu 24.04，kxapp 1.0.2026123014，iPhone X（iOS 16.7.11）。kxapp 要 1.0.2026122823 或更新的版本：以前的版本编 HiApp 要多加一个头文件搜索路径，见 [HiApp 的 README](HiApp/README.md)。
 
 ## 怎么用
 
@@ -48,9 +48,9 @@ node build.mjs <项目> --prepare-only     # 做到编译之前为止
 4. `cordova platform add ios@<CORDOVA_IOS>`：生成 `platforms/ios`，`config.xml`、`package.json` 里记着的插件跟着装进工程。
 5. `cordova prepare ios`：把 `www/` 复制进 `platforms/ios/www`，按 `config.xml` 写 Info.plist、图标、启动图。
 6. `platforms/ios/Podfile` 里有 `pod` 才跑 `pod install`：cordova-ios 5 总会放一个 Podfile，插件不带 Pod 时是空的，Cordova 自己这时也不装。
-7. `kxbuild doctor platforms/ios/<App>.xcworkspace`。
+7. `kxapp doctor platforms/ios/<App>.xcworkspace`。
 8. `kxbuildfix appcaps rm-cap --all`：去掉工程里声明的能力（编这些项目用的是不带能力的通配符描述文件）。
-9. `kxbuild build platforms/ios/<App>.xcworkspace -c Release`（加 `--install` 就装到手机）。
+9. `kxapp build platforms/ios/<App>.xcworkspace -c Release`（加 `--install` 就装到手机）。
 
 项目特有的步骤在 `cordova/<项目>/prepare.mjs` 里，分三段：`beforeWeb`（装完依赖、构建网页之前）、`afterPrepare`（`cordova prepare ios` 之后）、`afterDoctor`（doctor 之后），各是一个函数，或者几个步骤排成的数组。
 

@@ -17,7 +17,7 @@
 node build.mjs HiApp --install
 ```
 
-`platforms/ios` 不在仓库里，脚本用 `cordova platform add ios@5.0.1` 生成，7 个插件（camera、file、file-transfer、geolocation、inappbrowser、network-information、statusbar）跟着装进工程。插件都不带 CocoaPods 依赖：cordova-ios 5 总会放一个 Podfile，里面没有 `pod` 就不跑 `pod install`。工程写的最低 iOS 是 10.0，kxbuild 按 SDK 支持的最低 15.0 编。
+`platforms/ios` 不在仓库里，脚本用 `cordova platform add ios@5.0.1` 生成，7 个插件（camera、file、file-transfer、geolocation、inappbrowser、network-information、statusbar）跟着装进工程。插件都不带 CocoaPods 依赖：cordova-ios 5 总会放一个 Podfile，里面没有 `pod` 就不跑 `pod install`。工程写的最低 iOS 是 10.0，kxapp 按 SDK 支持的最低 15.0 编。
 
 ## 遇到过的报错
 

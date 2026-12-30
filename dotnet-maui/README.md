@@ -12,13 +12,13 @@ node build.mjs dotnet-podcasts --install
 
 | 要装的 | 说明 |
 |---|---|
-| kxbuild | 装好后把它的 `bin` 目录加进 `PATH`，运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | 按 kxbuild 的方式放好 |
+| kxapp | 装好后把它的 `bin` 目录加进 `PATH`，运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | 按 kxapp 的方式放好 |
 | .NET SDK | 每个项目要的版本见它的 `app.conf`（`DOTNET_SDK=`），见「.NET SDK」。`maui-ios` workload 脚本会装 |
 | Node | 运行脚本用，18 或更新的版本，哪个版本都行 |
 | git | |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026122403（HackerNews 是 1.0.2026122413），.NET SDK 11.0.101，iPhone X（iOS 16.7.11）。脚本要求 kxbuild 是 1.0.2026122303 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxapp 1.0.2026122403（HackerNews 是 1.0.2026122413），.NET SDK 11.0.101，iPhone X（iOS 16.7.11）。脚本要求 kxapp 是 1.0.2026122303 或更新的版本。
 
 ## 怎么用
 
@@ -47,11 +47,11 @@ export DOTNET_ROOT_CMD="mise where dotnet@%s"
 `lib/common.mjs`（克隆、打 `project.patch` 在仓库根目录的 `lib/common.mjs`）里，一个方法一步，顺序在 `build.mjs` 里：
 
 1. 克隆上游到指定提交，打 `project.patch`。
-2. `kxbuild doctor <App>.csproj`：认出 .NET for iOS / .NET MAUI 工程。在 Linux 上它还会让 iOS 的 workload 能装上：.NET SDK 自带的清单里，iOS 要的 Mono 运行时只写了 Windows 和 macOS，不先 doctor 的话 `dotnet workload install maui-ios` 报「此平台不受支持」。
-3. 没装 `app.conf` 里的 `WORKLOAD`（默认 `maui-ios`）就 `dotnet workload install`，装完再 `kxbuild doctor` 一次，把 kxbuild 的编译、签名接进 workload。
-4. `kxbuild build <App>.csproj -c Release`（加 `--install` 就装到手机）。
+2. `kxapp doctor <App>.csproj`：认出 .NET for iOS / .NET MAUI 工程。在 Linux 上它还会让 iOS 的 workload 能装上：.NET SDK 自带的清单里，iOS 要的 Mono 运行时只写了 Windows 和 macOS，不先 doctor 的话 `dotnet workload install maui-ios` 报「此平台不受支持」。
+3. 没装 `app.conf` 里的 `WORKLOAD`（默认 `maui-ios`）就 `dotnet workload install`，装完再 `kxapp doctor` 一次，把 kxapp 的编译、签名接进 workload。
+4. `kxapp build <App>.csproj -c Release`（加 `--install` 就装到手机）。
 
-项目特有的步骤在 `dotnet-maui/<项目>/prepare.mjs` 里，分两段：`beforeDoctor`、`afterDoctor`，各是一个函数，或者几个步骤排成的数组。要给 `kxbuild build` 另加构建设置（`-D 名字=值`，就是 MSBuild 属性）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
+项目特有的步骤在 `dotnet-maui/<项目>/prepare.mjs` 里，分两段：`beforeDoctor`、`afterDoctor`，各是一个函数，或者几个步骤排成的数组。要给 `kxapp build` 另加构建设置（`-D 名字=值`，就是 MSBuild 属性）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
 
 <!-- kxapp-workaround: ios-sdk-older-than-dotnet-workload -->
 > **等 kxapp 支持**：kxapp 的 iOS SDK（现在最新是 27.2）比 .NET 11 默认的 iOS workload（27.3）旧，工程只写 `net11.0-ios` 时，Release 的托管注册器报 `MT4162: The type '…' is not available in iOS 27.2 (it was introduced in iOS 27.3)`。脚本先看 kxapp 的 iOS SDK 是哪个版本：
@@ -59,7 +59,7 @@ export DOTNET_ROOT_CMD="mise where dotnet@%s"
 > - 27.2（.NET 11 有这个版本的 iOS workload）：编译时带上 `lib/ios-platform-version.props`（`-D CustomAfterMicrosoftCommonProps=…  -D KxIosPlatformVersion=27.2`），让 `net11.0-ios` 用 27.2 的 workload，等于写成 `net11.0-ios27.2`，工程文件不改。直接在命令行设 `TargetPlatformVersion` 不行：它也会传给只给 `net11.0` 的库工程，报 `MSB4184`。
 > - 27.1（.NET 11 没有这个版本的）：加 `-D Registrar=dynamic`，改用动态注册器（运行时再注册，编译时不生成注册代码）。换成 `partial-static` 也能编过，但 App 一打开就崩。
 >
-> kxapp 的 iOS SDK 换成更新的版本：把 [ios-sdk](https://github.com/iosnative557/ios-sdk) 的 `iPhoneOS.platform.zip`、`toolchain.zip` 放进 kxbuild 的 `sharedcomponents` 目录再跑 doctor；27.2 要 Swift 6.4.2，doctor 会说。kxapp 支持以后这一步会去掉。
+> kxapp 的 iOS SDK 换成更新的版本：把 [ios-sdk](https://github.com/iosnative557/ios-sdk) 的 `iPhoneOS.platform.zip`、`toolchain.zip` 放进 kxapp 的 `sharedcomponents` 目录再跑 doctor；27.2 要 Swift 6.4.2，doctor 会说。kxapp 支持以后这一步会去掉。
 
 <!-- projects:list-dotnet-maui -->
 

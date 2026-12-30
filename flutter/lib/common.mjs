@@ -6,9 +6,9 @@ import {
   Build, copyEntry, die, exec, execWithPrefix, gitApplyIn, isDir, listFiles, needCmd, printMatches, readIfExists, readText, say, tail,
 } from '../../lib/common.mjs';
 
-// 1.0.2026120416 起 kxbuild doctor 自己把插件包接进工程、在 Flutter 3.50.x 上也能改好 Flutter 工具，
+// 1.0.2026120416 起 kxapp doctor 自己把插件包接进工程、在 Flutter 3.50.x 上也能改好 Flutter 工具，
 // 之前的版本要另外跑 kxbuildfix flutter spm-link、spm-enable（已废弃），所以要求这个版本以上。
-export const KXBUILD_MIN = '1.0.2026120416';
+export const KXAPP_MIN = '1.0.2026120416';
 
 const MISE_HINT = '用 mise 的话设 FLUTTER_CMD_PREFIX="mise exec flutter@%s --"';
 
@@ -29,8 +29,8 @@ export class FlutterBuild extends Build {
 
   checkTools() {
     needCmd('git', '请先安装 git。');
-    needCmd('kxbuild', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
-    this.checkKxbuildVersion(KXBUILD_MIN);
+    needCmd('kxapp', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
+    this.checkKxappVersion(KXAPP_MIN);
     needCmd('kxbuildfix', '它在 https://github.com/iosxqpa/kxbuildfix ，克隆后 go build -o kxbuildfix . ，再把所在目录加进 PATH。');
   }
 
@@ -63,13 +63,13 @@ export class FlutterBuild extends Build {
   }
 
   /**
-   * kxbuild doctor <工程>：装依赖、生成 Flutter 的文件。依赖没解出来时它的退出码也是 0，所以要看输出。
+   * kxapp doctor <工程>：装依赖、生成 Flutter 的文件。依赖没解出来时它的退出码也是 0，所以要看输出。
    * 输出在下一个 doctorN.log，记在 doctorLog 里（podInstall 要看）。
    */
   doctor() {
     const log = this.doctorLog = this.nextLog('doctor');
-    say(`kxbuild doctor（输出在 ${log}）`);
-    this.run('kxbuild', ['doctor', this.appDir], { log, fail: () => { tail(log, 20); return `kxbuild doctor 失败，看 ${log}`; } });
+    say(`kxapp doctor（输出在 ${log}）`);
+    this.run('kxapp', ['doctor', this.appDir], { log, fail: () => { tail(log, 20); return `kxapp doctor 失败，看 ${log}`; } });
     const text = readText(log);
     if (/version solving failed|pub get failed/.test(text)) {
       printMatches(text, /version solving failed|Because |because |requires /, { width: 300, max: 10 });
@@ -95,7 +95,7 @@ export class FlutterBuild extends Build {
     if (!fs.existsSync(path.join(ios, 'Podfile'))) return;
     if (readText(this.doctorLog).includes('No plugin needs CocoaPods') &&
         !readIfExists(path.join(ios, 'Runner.xcodeproj/project.pbxproj')).includes('Check Pods Manifest.lock')) return;
-    needCmd('pod', 'CocoaPods 随 kxbuild 一起装，在 kxbuild 的 bin 目录里。');
+    needCmd('pod', 'CocoaPods 随 kxapp 一起装，在 kxapp 的 bin 目录里。');
     const log = this.nextLog('pod');
     say(`pod install（输出在 ${log}）`);
     this.run('pod', ['install'], {
@@ -105,20 +105,20 @@ export class FlutterBuild extends Build {
     printMatches(readText(log), /Pod installation complete/);
   }
 
-  /** 去掉工程里声明的能力（通配符描述文件给不了）。放在 pod install 之后：工程引用了 Pods 而 Pods 还没装时，kxbuild 会多输出一行警告，kxbuildfix 读不了。 */
+  /** 去掉工程里声明的能力（通配符描述文件给不了）。放在 pod install 之后：工程引用了 Pods 而 Pods 还没装时，kxapp 会多输出一行警告，kxbuildfix 读不了。 */
   removeCaps() {
     say('kxbuildfix appcaps rm-cap --all（去掉工程里声明的能力）');
     this.runTail('kxbuildfix', ['appcaps', 'rm-cap', this.appDir, '--all'], 6);
   }
 
-  /** kxbuild build，输出写到下一个 buildN.log。 */
+  /** kxapp build，输出写到下一个 buildN.log。 */
   buildApp(args) {
     const log = this.nextLog('build');
     const ws = isDir(path.join(this.appDir, 'ios/Runner.xcworkspace')) ? 'ios/Runner.xcworkspace' : 'ios/Runner.xcodeproj';
     const flags = this.buildFlags(args);
-    say(`kxbuild build ${ws} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
+    say(`kxapp build ${ws} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
     const t0 = Date.now();
-    const { code } = this.run('kxbuild', ['build', ws, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
+    const { code } = this.run('kxapp', ['build', ws, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
     const secs = Math.floor((Date.now() - t0) / 1000);
     if (code !== 0) {
       printMatches(readText(log), /Error:|error:|fatal/, { numbers: true, exclude: /frontend_server|flutter --verbose assemble|gen_snapshot|impellerc/, width: 300, max: 12 });
@@ -131,7 +131,7 @@ export class FlutterBuild extends Build {
   }
 
   /**
-   * 用另一个版本的 Flutter 运行一条命令（只用来生成代码，不参与编译，所以不用被 kxbuild 支持）。
+   * 用另一个版本的 Flutter 运行一条命令（只用来生成代码，不参与编译，所以不用被 kxapp 支持）。
    * 设了 FLUTTER_CMD_PREFIX 就用它切；没设就要用环境变量 sdkVar 指出那个 SDK 的目录。
    */
   runFlutter(version, sdkVar, cmd, args, opts = {}) {

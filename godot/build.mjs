@@ -38,7 +38,7 @@ async function flow(b) {
   b.applyExtras();
   if (b.stopAfter === 'patch') return;
 
-  needCmd('kxbuild', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
+  needCmd('kxapp', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
   b.checkTools();
   b.writePreset();
   await b.hook('beforeExport', '导出之前');

@@ -30,7 +30,7 @@ node build.mjs lx-music-mobile-ios
 
 - `ios/Vendor/LXLibFLAC/build_xcframework.sh`：这个分支自带 libFLAC 的源码，`pod install` 时先编成 XCFramework。脚本按 Mac 写，改成没有模拟器 SDK 时只编真机，XCFramework 里只放真机一份。有模拟器 SDK 时（Mac 上）照旧。
 
-  kxbuild 暂时只支持真机，没有模拟器 SDK，所以只编真机那一份；装到 iPhone 上本来也只用这一份。
+  kxapp 暂时只支持真机，没有模拟器 SDK，所以只编真机那一份；装到 iPhone 上本来也只用这一份。
 
 - `patches/ios/LXEqualizerAudioMix.swift`：给 `react-native-track-player` 加的均衡器，`npm ci` 后由仓库的 `dependencies-patch.js` 拷进 `node_modules`。按编译器版本分开写 `MTAudioProcessingTapCreate` 的出参，新旧 Xcode 都能编。
 

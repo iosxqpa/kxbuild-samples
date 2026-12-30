@@ -9,7 +9,7 @@
 | Cocos Creator | 2.0.2（2018-09-20，工程那时的版本） |
 | Bundle ID | `org.cocos2d.so-many-games`（工程 `settings/builder.json` 里的 `packageName`） |
 | 导出 | Windows 11 |
-| 编译 | Ubuntu 24.04，kxbuild 1.0.2026122718 |
+| 编译 | Ubuntu 24.04，kxapp 1.0.2026122718 |
 | 试过的手机 | iPhone X（iOS 16.7.11） |
 
 `build.mjs` 还不支持 Cocos Creator，照下面一步一步做。
@@ -50,8 +50,8 @@
    ```bash
    git apply --directory=build/jsb-default <本目录>/engine.patch
    cd build/jsb-default/frameworks/runtime-src/proj.ios_mac
-   kxbuild doctor so-many-games.xcodeproj
-   kxbuild build so-many-games.xcodeproj -t so-many-games-mobile -c Release --install
+   kxapp doctor so-many-games.xcodeproj
+   kxapp build so-many-games.xcodeproj -t so-many-games-mobile -c Release --install
    ```
 
    以后再在 Windows 上导出，不会覆盖 `frameworks/cocos2d-x` 里改过的 `document.h`；换一个新的 `build/` 目录要再打一次。

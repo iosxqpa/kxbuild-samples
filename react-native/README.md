@@ -14,14 +14,14 @@ node build.mjs MusicFree --install
 
 | 要装的 | 说明 |
 |---|---|
-| kxbuild | 装好后把它的 `bin` 目录加进 `PATH`（`kxbuild`、`pod`、`xcrun` 都在里面），运行一次 `kxbuild doctor` |
-| 签名用的证书和描述文件 | 按 kxbuild 的说明放好。见下面「签名和能力」 |
+| kxapp | 装好后把它的 `bin` 目录加进 `PATH`（`kxapp`、`pod`、`xcrun` 都在里面），运行一次 `kxapp doctor` |
+| 签名用的证书和描述文件 | 按 kxapp 的说明放好。见下面「签名和能力」 |
 | [kxbuildfix](https://github.com/iosxqpa/kxbuildfix) | 修复命令，克隆后 `go build -o kxbuildfix .`，把所在目录加进 `PATH`。这里只用它去掉工程里的能力 |
 | Node | 每个项目要的版本见下表，怎么装都行，见「Node 版本」。yarn、pnpm 用 Node 自带的 corepack 运行，bun 用 npx 取 `packageManager` 写的那个版本运行，都不用另外装。脚本本身用哪个版本的 Node 运行都行（18 或更新的） |
 | git | |
 | cmake、ninja | ReadAny、JKVideo 要（`sudo apt install cmake ninja-build`） |
 
-编过这几个项目的环境：Ubuntu 24.04，kxbuild 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxbuild 1.0.2026120810。tamagui-kitchen-sink、react-native-paper-example、heroui-native-example、react-native-reusables-showcase 是 2026-12-18 用 kxbuild 1.0.2026121815、iPhone XR（iOS 18.7）编的。脚本要求 kxbuild 是 1.0.2026122914 或更新的版本。
+编过这几个项目的环境：Ubuntu 24.04，kxapp 1.0.2026120609，iPhone X（iOS 16.7）。后来用这里的脚本从头再编一遍时是 kxapp 1.0.2026120810。tamagui-kitchen-sink、react-native-paper-example、heroui-native-example、react-native-reusables-showcase 是 2026-12-18 用 kxapp 1.0.2026121815、iPhone XR（iOS 18.7）编的。脚本要求 kxapp 是 1.0.2026122914 或更新的版本。
 
 ## 怎么用
 
@@ -60,12 +60,12 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 1. 克隆上游到指定提交（有子模块的连子模块的子模块一起取），打 `project.patch`。
 2. 装 JS 依赖，按锁文件装：npm 是 `npm ci`，yarn 是 `corepack yarn install --frozen-lockfile`，pnpm 是 `corepack pnpm install --frozen-lockfile`，bun 是 `npx bun@<版本> install --frozen-lockfile`（版本取 `package.json` 的 `packageManager`）。上游没提交锁文件的就不带 `--frozen-lockfile`。
 3. 给 `node_modules` 里的依赖打补丁（`git apply`）：`patches/<包名>.patch`，包名里的 `/` 写成 `+`，和 patch-package 的写法一样。重新装依赖会冲掉，所以每次运行都检查一遍。
-4. `kxbuild doctor <工程>`：认出是 React Native 还是 Expo 工程，改好工程里的几处；没有 `ios/` 的 Expo 工程由它跑 `expo prebuild` 生成。
+4. `kxapp doctor <工程>`：认出是 React Native 还是 Expo 工程，改好工程里的几处；没有 `ios/` 的 Expo 工程由它跑 `expo prebuild` 生成。
 5. `pod install`。
 6. `kxbuildfix appcaps rm-cap --all`：去掉工程里声明的能力，见「签名和能力」。
-7. `kxbuild build ios/<工程>.xcworkspace -c Release`（加 `--install` 就装到手机）。编译时设了 `CI=1`，打包 JS 时 Metro 就不监视文件：开着 VS Code 之类的编辑器时 inotify 的额度可能被占满，Metro 一监视就报 `ENOSPC: System limit for number of file watchers reached`。
+7. `kxapp build ios/<工程>.xcworkspace -c Release`（加 `--install` 就装到手机）。编译时设了 `CI=1`，打包 JS 时 Metro 就不监视文件：开着 VS Code 之类的编辑器时 inotify 的额度可能被占满，Metro 一监视就报 `ENOSPC: System limit for number of file watchers reached`。
 
-项目特有的步骤在 `react-native/<项目>/prepare.mjs` 里，分三段：`beforeDoctor`（第 3 步之后、doctor 之前）、`afterDoctor`（doctor 之后）、`afterPod`（`pod install` 之后），各是一个函数，或者几个步骤排成的数组。要给 `kxbuild build` 另加构建设置（`-D 名字=值`）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
+项目特有的步骤在 `react-native/<项目>/prepare.mjs` 里，分三段：`beforeDoctor`（第 3 步之后、doctor 之前）、`afterDoctor`（doctor 之后）、`afterPod`（`pod install` 之后），各是一个函数，或者几个步骤排成的数组。要给 `kxapp build` 另加构建设置（`-D 名字=值`）的，在编译之前的某一段里调 `b.addBuildSetting('名字=值')`。
 
 <!-- projects:list-react-native -->
 
@@ -92,7 +92,7 @@ doctor 会把当时的 `node` 路径写进 `ios/.xcode.env.local`，编译时打
 
 ## 签名和能力
 
-脚本不管签名的细节：证书和描述文件由你按 kxbuild 的方式准备，`kxbuild build` 自己去找。
+脚本不管签名的细节：证书和描述文件由你按 kxapp 的方式准备，`kxapp build` 自己去找。
 
 编这些项目时用的是**不带能力的通配符描述文件**，工程里声明了能力就签不上，见[能力要去掉](https://iosxqpa.github.io/blog/ios-build-without-mac-errors/#能力要去掉)。所以脚本对每个项目都运行 `kxbuildfix appcaps rm-cap --all`。声明了能力的有这几个：
 

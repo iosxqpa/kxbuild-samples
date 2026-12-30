@@ -6,7 +6,7 @@ import { Build, die, exec, isDir, isExecutable, needCmd, printMatches, readText,
 
 // 要这个版本或更新的：doctor 认得 Kotlin 2.5，会下 Kotlin/Native 的 iOS 运行时、在 Linux 上打开 iOS 真机目标，
 // 也放开了 Kotlin CocoaPods 插件只在 macOS 上跑的任务。
-export const KXBUILD_MIN = '1.0.2026121619';
+export const KXAPP_MIN = '1.0.2026121619';
 
 const java = home => path.join(home, 'bin', process.platform === 'win32' ? 'java.exe' : 'java');
 
@@ -25,9 +25,9 @@ export class KotlinMultiplatformBuild extends Build {
 
   checkTools() {
     needCmd('git', '请先安装 git。');
-    needCmd('kxbuild', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
-    this.checkKxbuildVersion(KXBUILD_MIN);
-    needCmd('pod', 'CocoaPods 随 kxbuild 一起装，在 kxbuild 的 bin 目录里。');
+    needCmd('kxapp', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
+    this.checkKxappVersion(KXAPP_MIN);
+    needCmd('pod', 'CocoaPods 随 kxapp 一起装，在 kxapp 的 bin 目录里。');
     needCmd('kxbuildfix', '它在 https://github.com/iosxqpa/kxbuildfix ，克隆后 go build -o kxbuildfix . ，再把所在目录加进 PATH。');
   }
 
@@ -68,14 +68,14 @@ export class KotlinMultiplatformBuild extends Build {
   }
 
   /**
-   * kxbuild doctor <iOS 工程>：认出 Kotlin Multiplatform 工程，下 Kotlin/Native 的 iOS 运行时，在这台电脑上打开 iOS 真机目标；
+   * kxapp doctor <iOS 工程>：认出 Kotlin Multiplatform 工程，下 Kotlin/Native 的 iOS 运行时，在这台电脑上打开 iOS 真机目标；
    * 在 gradle.properties 里加一行 kotlin.native.binary.enableDebugTransparentStepping=false。
    */
   doctor() {
     const log = this.nextLog('doctor');
-    say(`kxbuild doctor（输出在 ${log}）`);
-    exec('kxbuild', ['doctor', '-v', path.join(this.appDir, this.iosDir, this.conf.XCODEPROJ)], {
-      log, fail: () => { tail(log, 20); return `kxbuild doctor 失败，看 ${log}`; },
+    say(`kxapp doctor（输出在 ${log}）`);
+    exec('kxapp', ['doctor', '-v', path.join(this.appDir, this.iosDir, this.conf.XCODEPROJ)], {
+      log, fail: () => { tail(log, 20); return `kxapp doctor 失败，看 ${log}`; },
     });
     const text = readText(log);
     printMatches(text, /Detected Kotlin|Kotlin\/Native/, { width: 200, max: 5 });
@@ -109,13 +109,13 @@ export class KotlinMultiplatformBuild extends Build {
     this.runTail('kxbuildfix', ['appcaps', 'rm-cap', path.join(this.appDir, this.workspace()), '--all'], 6);
   }
 
-  /** kxbuild build，输出写到下一个 buildN.log。Xcode 的脚本阶段会调 Gradle 编 Kotlin，第一次要几十分钟。 */
+  /** kxapp build，输出写到下一个 buildN.log。Xcode 的脚本阶段会调 Gradle 编 Kotlin，第一次要几十分钟。 */
   buildApp(args) {
     const log = this.nextLog('build'), ws = this.workspace();
     const flags = this.buildFlags(args);
-    say(`kxbuild build ${ws} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
+    say(`kxapp build ${ws} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
     const t0 = Date.now();
-    const { code } = exec('kxbuild', ['build', ws, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
+    const { code } = exec('kxapp', ['build', ws, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
     const secs = Math.floor((Date.now() - t0) / 1000);
     if (code !== 0) {
       printMatches(readText(log), /error:|ERROR|^e: |FAILED/, { numbers: true, width: 300, max: 12 });

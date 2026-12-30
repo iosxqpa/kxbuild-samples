@@ -1,6 +1,6 @@
 // Cordova 的步骤。由 cordova/build.mjs 引入，不单独运行。
 // Cordova 的工程是网页套在原生壳里：先把网页构建到 www/，cordova platform add ios 生成 platforms/ios（一般不进仓库），
-// cordova prepare ios 把 www/ 和插件放进 iOS 工程，再按普通 Xcode 工程编。不用 cordova build ios：编译、出 ipa 交给 kxbuild build。
+// cordova prepare ios 把 www/ 和插件放进 iOS 工程，再按普通 Xcode 工程编。不用 cordova build ios：编译、出 ipa 交给 kxapp build。
 // 装 JS 依赖、构建网页、pod install、doctor、编译和 Capacitor 的一样，继承它的，只是 iOS 工程在 platforms/ios。
 // 用到 app.conf 的 REPO COMMIT SUBDIR SUBMODULES NODE PKG_MANAGER INSTALL_DIR INSTALL_ENV POD_ENV CORDOVA CORDOVA_IOS。
 import fs from 'node:fs';

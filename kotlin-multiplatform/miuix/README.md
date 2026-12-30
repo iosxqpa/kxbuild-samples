@@ -15,7 +15,7 @@ miuix 是 Compose Multiplatform 的组件库，风格接近小米 HyperOS（不�
 node build.mjs miuix --install
 ```
 
-iOS 工程是 `example/ios/iosApp.xcodeproj`，脚本阶段调 Gradle 的 `embedAndSignAppleFrameworkForXcode`，kxbuild 直接支持这种接法。
+iOS 工程是 `example/ios/iosApp.xcodeproj`，脚本阶段调 Gradle 的 `embedAndSignAppleFrameworkForXcode`，kxapp 直接支持这种接法。
 
 不用改，一次编过。
 

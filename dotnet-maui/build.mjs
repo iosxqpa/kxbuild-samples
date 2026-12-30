@@ -39,7 +39,7 @@ async function flow(b) {
   b.checkTools();
   b.setupDotnet();
   await b.hook('beforeDoctor', 'doctor 之前');
-  // 在 Linux 上要先 doctor 再装 workload：doctor 给 iOS workload 的清单加上 Linux，装好以后再 doctor 一次把 kxbuild 接进去
+  // 在 Linux 上要先 doctor 再装 workload：doctor 给 iOS workload 的清单加上 Linux，装好以后再 doctor 一次把 kxapp 接进去
   b.doctor();
   if (b.installWorkload()) b.doctor();
   await b.hook('afterDoctor', 'doctor 之后');

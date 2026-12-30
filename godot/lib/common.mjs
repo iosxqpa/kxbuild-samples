@@ -1,6 +1,6 @@
 // Godot 的步骤。由 godot/build.mjs 引入，不单独运行。
-// kxbuild 编的是 Godot 导出的 Xcode 工程：先用 Godot 的命令行（headless，不开编辑器）导入资源、按 iOS 导出预设导出，
-// 不在 Mac 上时 Godot 只写出 Xcode 工程、不出 ipa，再把这个工程交给 kxbuild doctor、kxbuild build。
+// kxapp 编的是 Godot 导出的 Xcode 工程：先用 Godot 的命令行（headless，不开编辑器）导入资源、按 iOS 导出预设导出，
+// 不在 Mac 上时 Godot 只写出 Xcode 工程、不出 ipa，再把这个工程交给 kxapp doctor、kxapp build。
 // 用到 app.conf 的 REPO COMMIT SUBDIR GODOT，和 Build 算出来的 srcDir appDir confDir appLogDir。
 import fs from 'node:fs';
 import os from 'node:os';
@@ -111,20 +111,20 @@ export class GodotBuild extends Build {
     console.log(`导出完，${Math.floor((Date.now() - t0) / 1000)} 秒：${this.xcodeproj}`);
   }
 
-  /** kxbuild doctor <工程> */
+  /** kxapp doctor <工程> */
   doctor() {
     const log = this.nextLog('doctor');
-    say(`kxbuild doctor ${this.xcodeproj}（输出在 ${log}）`);
-    exec('kxbuild', ['doctor', '-v', path.join(this.appDir, this.xcodeproj)], { log, fail: () => { tail(log, 20); return `kxbuild doctor 失败，看 ${log}`; } });
+    say(`kxapp doctor ${this.xcodeproj}（输出在 ${log}）`);
+    exec('kxapp', ['doctor', '-v', path.join(this.appDir, this.xcodeproj)], { log, fail: () => { tail(log, 20); return `kxapp doctor 失败，看 ${log}`; } });
   }
 
-  /** kxbuild build <工程> -c Release，输出写到下一个 buildN.log；ipa 在导出目录的 build/ 里 */
+  /** kxapp build <工程> -c Release，输出写到下一个 buildN.log；ipa 在导出目录的 build/ 里 */
   buildApp(args) {
     const log = this.nextLog('build');
     const flags = this.buildFlags(args);
-    say(`kxbuild build ${this.xcodeproj} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
+    say(`kxapp build ${this.xcodeproj} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
     const t0 = Date.now();
-    const { code } = exec('kxbuild', ['build', this.xcodeproj, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
+    const { code } = exec('kxapp', ['build', this.xcodeproj, '-c', 'Release', ...flags], { cwd: this.appDir, log, check: false });
     const secs = Math.floor((Date.now() - t0) / 1000);
     if (code !== 0) {
       printMatches(readText(log), /(^|: )(fatal )?error: |^ERROR /, { numbers: true, width: 300, max: 12 });

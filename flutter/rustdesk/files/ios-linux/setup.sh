@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# 准备一套面向 iPhone 真机的交叉编译环境，用的是 kxbuild 自带的 clang 和 iPhoneOS SDK。可以重复运行。
-# 生成：bin/ 里指向 kxbuild 工具的链接、toolchain.cmake、triplets/arm64-ios.cmake（都带本机的绝对路径，所以不放进仓库）。
+# 准备一套面向 iPhone 真机的交叉编译环境，用的是 kxapp 自带的 clang 和 iPhoneOS SDK。可以重复运行。
+# 生成：bin/ 里指向 kxapp 工具的链接、toolchain.cmake、triplets/arm64-ios.cmake（都带本机的绝对路径，所以不放进仓库）。
 # 用法：VCPKG_ROOT=<vcpkg 目录> bash ios-linux/setup.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${VCPKG_ROOT:?先设 VCPKG_ROOT（vcpkg 的目录）}"
 DEPLOY=${DEPLOY:-15.0}
 
-KX_BIN="$(dirname "$(readlink -f "$(command -v kxbuild)")")"
-TC="$(dirname "$("$KX_BIN/xcrun" --find clang)")"                 # kxbuild 的工具链 .../usr/bin
+KX_BIN="$(dirname "$(readlink -f "$(command -v kxapp)")")"
+TC="$(dirname "$("$KX_BIN/xcrun" --find clang)")"                 # kxapp 的工具链 .../usr/bin
 SDK="$("$KX_BIN/xcrun" --sdk iphoneos --show-sdk-path)"           # iPhoneOS.sdk
 DEVELOPER="${SDK%%/Platforms/*}"                                   # .../Developer
 
@@ -27,7 +27,7 @@ ln -sfn "$KX_BIN/lipo" "$HERE/bin/lipo"
 chmod +x "$HERE/bin/clang" "$HERE/bin/clang++" "$HERE/bin/xcrun" "$HERE/bin/xcode-select"
 
 cat > "$HERE/toolchain.cmake" <<CMAKE
-# 由 setup.sh 生成。面向 iPhone 真机，用 kxbuild 自带的 clang（经 bin/ 里的包装脚本）和 iPhoneOS SDK
+# 由 setup.sh 生成。面向 iPhone 真机，用 kxapp 自带的 clang（经 bin/ 里的包装脚本）和 iPhoneOS SDK
 set(_KX_BIN "$HERE/bin")
 set(_KX_TC "$TC")
 set(CMAKE_OSX_SYSROOT "$SDK" CACHE PATH "")

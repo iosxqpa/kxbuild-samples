@@ -7,13 +7,13 @@ import {
   Build, die, envWords, execWithPrefix, gitApplyIn, isDir, markOf, needCmd, printMatches, readMark, readText, removeLines, say, setLine, tail,
 } from '../../lib/common.mjs';
 
-// 要这个版本或更新的：更早的版本会碰上 kxbuild 的几个问题（hermesc 用成 macOS 版、-Wdocumentation 让 clang 崩溃、
+// 要这个版本或更新的：更早的版本会碰上 kxapp 的几个问题（hermesc 用成 macOS 版、-Wdocumentation 让 clang 崩溃、
 // doctor 不再改 react-native-screens、C++ 文件带上依赖的 module map、xcrun 给的 clang 不认 -arch、
 // 脚本阶段里本机 cc 链接到 Mach-O 的 ld、monorepo 里的 Expo 工程找不到上层的 node_modules、
 // PATH 上没有苹果的 libtool、没有 xcodebuild -create-xcframework；依赖提升到根目录时 ExpoModulesJSI 找不到 react-native、
 // 从源码编 expo-modules-core 时 Swift 编译器崩溃、Expo 的宏插件没有 Linux 版、
 // 打开 C++ 互通的 Swift 代码引用了 iOS 18 才有的符号，装到更老的系统上一启动就退），到这个版本都修好了。
-export const KXBUILD_MIN = '1.0.2026122914';
+export const KXAPP_MIN = '1.0.2026122914';
 
 const MISE_HINT = '用 mise 的话设 NODE_CMD_PREFIX="mise exec node@%s --"';
 
@@ -35,9 +35,9 @@ export class ReactNativeBuild extends Build {
 
   checkTools() {
     needCmd('git', '请先安装 git。');
-    needCmd('kxbuild', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
-    this.checkKxbuildVersion(KXBUILD_MIN);
-    needCmd('pod', 'CocoaPods 随 kxbuild 一起装，在 kxbuild 的 bin 目录里。');
+    needCmd('kxapp', '请先安装 kxapp（https://www.kxapp.com），并把它的 bin 目录加进 PATH。');
+    this.checkKxappVersion(KXAPP_MIN);
+    needCmd('pod', 'CocoaPods 随 kxapp 一起装，在 kxapp 的 bin 目录里。');
     needCmd('kxbuildfix', '它在 https://github.com/iosxqpa/kxbuildfix ，克隆后 go build -o kxbuildfix . ，再把所在目录加进 PATH。');
   }
 
@@ -118,11 +118,11 @@ export class ReactNativeBuild extends Build {
     }
   }
 
-  /** kxbuild doctor <工程>：识别 React Native / Expo 工程，改好工程里的几处；没有 ios/ 的 Expo 工程由它跑 expo prebuild 生成。 */
+  /** kxapp doctor <工程>：识别 React Native / Expo 工程，改好工程里的几处；没有 ios/ 的 Expo 工程由它跑 expo prebuild 生成。 */
   doctor() {
     const log = this.nextLog('doctor');
-    say(`kxbuild doctor（输出在 ${log}）`);
-    this.run('kxbuild', ['doctor', '-v', this.appDir], { log, fail: () => { tail(log, 20); return `kxbuild doctor 失败，看 ${log}`; } });
+    say(`kxapp doctor（输出在 ${log}）`);
+    this.run('kxapp', ['doctor', '-v', this.appDir], { log, fail: () => { tail(log, 20); return `kxapp doctor 失败，看 ${log}`; } });
     if (!fs.existsSync(path.join(this.appDir, 'ios/Podfile'))) die(`doctor 之后没有 ios/Podfile，看 ${log}`);
     printMatches(readText(log), /Detected (React Native|Expo)|prebuild/, { width: 200, max: 5 });
   }
@@ -154,15 +154,15 @@ export class ReactNativeBuild extends Build {
     this.runTail('kxbuildfix', ['appcaps', 'rm-cap', path.join(this.appDir, this.workspace()), '--all'], 6);
   }
 
-  /** kxbuild build，输出写到下一个 buildN.log。 */
+  /** kxapp build，输出写到下一个 buildN.log。 */
   buildApp(args) {
     const log = this.nextLog('build'), ws = this.workspace();
     const flags = this.buildFlags(args);
-    say(`kxbuild build ${ws} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
+    say(`kxapp build ${ws} -c Release${flags.length ? ` ${flags.join(' ')}` : ''}（输出在 ${log}）`);
     const t0 = Date.now();
     // CI=1：打包 JS 时 Metro 不监视文件（编 Release 用不到）。开着 VS Code 之类的编辑器时 inotify 的额度可能被占满，
     // Metro 一监视就报 ENOSPC: System limit for number of file watchers reached。
-    const { code } = this.run('kxbuild', ['build', ws, '-c', 'Release', ...flags], { cwd: this.appDir, log, env: { CI: '1' }, check: false });
+    const { code } = this.run('kxapp', ['build', ws, '-c', 'Release', ...flags], { cwd: this.appDir, log, env: { CI: '1' }, check: false });
     const secs = Math.floor((Date.now() - t0) / 1000);
     if (code !== 0) {
       printMatches(readText(log), /error:|Error:|fatal/, { numbers: true, width: 300, max: 12 });
